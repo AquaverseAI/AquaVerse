@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import io
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Query, UploadFile, File
+from fastapi import APIRouter, File, HTTPException, Query, UploadFile
+from PIL import Image
 from sqlalchemy import and_, case, func, or_, select
 
 from app.core import rbac
@@ -23,7 +25,6 @@ from app.db.models.crop import Crop
 from app.db.models.log import Log
 from app.db.models.model_registry import ModelRegistry
 from app.db.models.pond import Pond
-from app.db.models.model_registry import ModelRegistry
 from app.deps import CurrentStaff, CurrentUser, DbSession
 from app.ml_inference.drift import compute_drift_report
 from app.ml_inference.model_registry_sync import ensure_active_model_registered
@@ -43,8 +44,6 @@ from app.ml_inference.schemas import (
     ShapContribution,
     WorklistItem,
 )
-from PIL import Image
-import io
 
 router = APIRouter(tags=["Ponds & ML"])
 
@@ -858,12 +857,14 @@ async def get_data_quality(
         evaluated_at=now,
     )
 
+
 # ---------------------------------------------------------------------------
 # Multimodal M2
 # ---------------------------------------------------------------------------
 @router.post(
     "/ponds/{pond_id}/multimodal_risk",
     summary="Compute multimodal risk score using PyTorch Fusion (M2)",
+    response_model=None,
     description="Fuses Tabular Sensor Data with Image Concept Bottleneck outputs.",
 )
 async def compute_multimodal_risk(
@@ -871,8 +872,8 @@ async def compute_multimodal_risk(
     user: CurrentUser,
     session: DbSession,
     image: UploadFile | None = File(default=None),
-    image_age_hours: float = Query(default=0.0)
-):
+    image_age_hours: float = Query(default=0.0),
+) -> object:
     if user.role not in ("staff", "admin"):
         rbac.require_pond_scope(user.pond_ids, pond_id)
     pond = await session.get(Pond, pond_id)
@@ -908,15 +909,14 @@ async def compute_multimodal_risk(
     ]
 
     from app.ml_inference.multimodal_m2_engine import score_multimodal
-    
+
     result = score_multimodal(
         points=points,
         doc_value=doc_value,
         stocking_count=stocking_count,
         now=now,
         image=pil_image,
-        image_age_hours=image_age_hours
+        image_age_hours=image_age_hours,
     )
 
     return result
-

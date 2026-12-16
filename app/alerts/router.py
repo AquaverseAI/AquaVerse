@@ -158,7 +158,7 @@ async def ack_alert(
             return AlertAckOut.model_validate(cached)
 
     alert = await _get_scoped_alert(session, user, alert_id)
-    
+
     alert.acked = True
     alert.acked_by = UUID(user.sub)
     alert.acked_at = utcnow()
@@ -187,7 +187,7 @@ async def alert_feedback(
     alert_id: UUID, body: AlertFeedbackIn, user: CurrentUser, session: DbSession
 ) -> AlertFeedbackOut:
     alert = await _get_scoped_alert(session, user, alert_id)
-    
+
     alert.feedback_useful = body.useful
     alert.feedback_comment = body.comment
     alert.feedback_false_positive = body.false_positive

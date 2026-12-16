@@ -7,11 +7,9 @@ from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
 import structlog
-from fastapi import APIRouter, HTTPException, Query, status, Depends
-from fastapi.responses import JSONResponse
+from fastapi import APIRouter, HTTPException, Query, status
 
 from app.core import rbac
-from app.core.timezones import utcnow
 from app.core.s3 import generate_presigned_get_url
 from app.db.models.pond import Pond
 from app.db.models.report_job import ReportJob

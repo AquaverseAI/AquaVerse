@@ -20,7 +20,6 @@ from app.ml_inference.router import _RISK_LOOKBACK_DAYS, _fetch_active_crop, _fe
 from app.twin import simulator_adapter
 from app.twin.schemas import StateVector, WhatIfOut, WhatIfScenario
 
-
 if TYPE_CHECKING:
     from app.db.models.log import Log
 

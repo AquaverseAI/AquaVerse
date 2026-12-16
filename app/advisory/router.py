@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 from uuid import UUID
 
 from fastapi import APIRouter, Query, status
+from pydantic import BaseModel
 from sqlalchemy import and_, or_, select
 
 from app.advisory.number_validator import validate_llm_output
@@ -307,10 +308,10 @@ def _advisory_out(advisory: Advisory) -> AdvisoryOut:
         expires_at=advisory.expires_at,
     )
 
+
 # ---------------------------------------------------------------------------
 # POST /v1/advisories/multimodal_reason
 # ---------------------------------------------------------------------------
-from pydantic import BaseModel
 class MultimodalReasonIn(BaseModel):
     calibrated_risk_score: float
     gate_vision: float
@@ -319,23 +320,24 @@ class MultimodalReasonIn(BaseModel):
     stress_hours: float
     stocking_density: float | None = None
 
+
 class MultimodalReasonOut(BaseModel):
     advisory_text: str
+
 
 @router.post(
     "/advisories/multimodal_reason",
     response_model=MultimodalReasonOut,
     summary="Generate farmer-facing reasoning from GMU output",
 )
-async def multimodal_reason(body: MultimodalReasonIn):
+async def multimodal_reason(body: MultimodalReasonIn) -> MultimodalReasonOut:
     from app.ml_inference.llm.qlora_inference import generate_advisory
-    
+
     # 1. Generate text
     text = await generate_advisory(body.model_dump())
-    
+
     # 2. Enforce Number Validation (Rule R1)
     # validate_llm_output ensures the LLM did not hallucinate new numbers
     validate_llm_output(text, body.model_dump())
-    
-    return MultimodalReasonOut(advisory_text=text)
 
+    return MultimodalReasonOut(advisory_text=text)

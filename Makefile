@@ -108,6 +108,19 @@ typecheck: ## Run mypy strict type check
 check: lint typecheck ## Run lint + type check (CI equivalent)
 
 # ─────────────────────────────────────────────────────────
+# Evaluation
+# ─────────────────────────────────────────────────────────
+
+N ?= 0
+
+.PHONY: eval eval-selftest
+eval: ## Run cumulative acceptance checks up to build N
+	$(PYTHON) -m evals.runner --build "$(N)"
+
+eval-selftest: ## Verify that the evaluator catches planted errors
+	$(PYTHON) -m evals.runner --selftest
+
+# ─────────────────────────────────────────────────────────
 # Utilities
 # ─────────────────────────────────────────────────────────
 

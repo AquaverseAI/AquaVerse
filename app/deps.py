@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Annotated
 
 from fastapi import Depends, Header, HTTPException, status
+from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import Settings, get_settings
@@ -12,10 +13,10 @@ from app.config import Settings, get_settings
 if TYPE_CHECKING:
     from collections.abc import AsyncGenerator
     from uuid import UUID
-    
-    # Optional typing if we want to type hint Redis
-    # but we will just use object or Any to avoid strict deps if it's dynamic
-    from redis.asyncio import Redis
+
+    RedisBytes = Redis[bytes]
+else:
+    RedisBytes = Redis
 
 
 # ---------------------------------------------------------------------------
@@ -41,10 +42,10 @@ AppSettings = Annotated[Settings, Depends(get_settings)]
 # ---------------------------------------------------------------------------
 # Redis client
 # ---------------------------------------------------------------------------
-_redis_client: Redis | None = None
+_redis_client: RedisBytes | None = None
 
 
-async def get_redis() -> Redis:
+async def get_redis() -> RedisBytes:
     """Return a shared Redis async client."""
     global _redis_client
     if _redis_client is None:
@@ -55,7 +56,7 @@ async def get_redis() -> Redis:
     return _redis_client
 
 
-RedisClient = Annotated["Redis", Depends(get_redis)]
+RedisClient = Annotated[RedisBytes, Depends(get_redis)]
 
 
 # ---------------------------------------------------------------------------

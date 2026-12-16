@@ -76,7 +76,7 @@ async def otp_request(body: OtpRequestIn, redis: RedisClient) -> OtpRequestOut:
         )
 
     try:
-        request_id, raw_otp = await create_otp(body.phone, redis)  # type: ignore[arg-type]
+        request_id, raw_otp = await create_otp(body.phone, redis)
     except RateLimitExceeded as exc:
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
@@ -104,7 +104,7 @@ async def otp_request(body: OtpRequestIn, redis: RedisClient) -> OtpRequestOut:
 async def otp_verify(body: OtpVerifyIn, redis: RedisClient) -> OtpVerifyOut:
 
     try:
-        await verify_otp(body.request_id, body.phone, body.otp, redis)  # type: ignore[arg-type]
+        await verify_otp(body.request_id, body.phone, body.otp, redis)
     except OtpExpiredOrNotFound as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

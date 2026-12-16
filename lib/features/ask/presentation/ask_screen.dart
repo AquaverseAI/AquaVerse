@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:speech_to_text/speech_to_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +11,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/aurora_ai_orb.dart';
+import '../../../shared/widgets/aqua_generating_loader.dart';
 import '../../../shared/widgets/bottom_nav_bar.dart';
 import '../../../shared/widgets/offline_banner.dart';
 import '../../../shared/widgets/speaker_button.dart';
@@ -41,9 +43,11 @@ class AskScreen extends ConsumerStatefulWidget {
   ConsumerState<AskScreen> createState() => _AskScreenState();
 }
 
-class _AskScreenState extends ConsumerState<AskScreen> with TickerProviderStateMixin {
+class _AskScreenState extends ConsumerState<AskScreen>
+    with TickerProviderStateMixin {
   late AnimationController _waveController;
   final TextEditingController _textController = TextEditingController();
+  final SpeechToText _speech = SpeechToText();
 
   @override
   void initState() {
@@ -56,45 +60,79 @@ class _AskScreenState extends ConsumerState<AskScreen> with TickerProviderStateM
 
   @override
   void dispose() {
+    _speech.cancel();
     _waveController.dispose();
     _textController.dispose();
     super.dispose();
   }
 
   Future<void> _onMicTap() async {
-    final currentState = ref.read(askStateProvider);
-    final currentLang = ref.read(appLanguageProvider);
+    final lang = ref.read(appLanguageProvider);
+    final current = ref.read(askStateProvider);
+    if (current == AskState.thinking) return;
+    if (current == AskState.listening) {
+      await _speech.stop();
+      return;
+    }
+    void finish() {
+      if (!mounted) return;
+      if (ref.read(askStateProvider) == AskState.listening) {
+        ref.read(askStateProvider.notifier).state = AskState.idle;
+        _waveController.stop();
+      }
+    }
 
-    if (currentState == AskState.idle || currentState == AskState.response) {
+    try {
+      final available = await _speech.initialize(
+        onStatus: (status) {
+          if (status == 'done' || status == 'notListening') finish();
+        },
+        onError: (_) => finish(),
+      );
+      if (!mounted) return;
+      final locales = available ? await _speech.locales() : <LocaleName>[];
+      if (!mounted) return;
+      final matching = locales
+          .where(
+            (l) => l.localeId.toLowerCase().split(RegExp('[-_]')).first == lang,
+          )
+          .toList();
+      if (!available || matching.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              lang == 'ta'
+                  ? 'குரல் உள்ளீடு கிடைக்கவில்லை'
+                  : 'Speech input unavailable for this language',
+            ),
+          ),
+        );
+        return;
+      }
       ref.read(askStateProvider.notifier).state = AskState.listening;
-      _waveController.repeat();
-      await Future.delayed(const Duration(seconds: 2));
-      await Future.delayed(const Duration(milliseconds: 1500));
-      if (!mounted) return;
-
-      final sampleQuestion = currentLang == 'ta'
-          ? 'இன்று மீன்களுக்கு எவ்வளவு தீவனம் போட வேண்டும்?'
-          : 'How much feed should I give today?';
-
-      ref.read(recognizedTextProvider.notifier).state = sampleQuestion;
-      ref.read(askStateProvider.notifier).state = AskState.thinking;
-      _waveController.stop();
-      await Future.delayed(const Duration(seconds: 1));
-      if (!mounted) return;
-
-      // Honest offline / unreachable state: Ask requires an internet connection
-      final offlineNotice = currentLang == 'ta'
-          ? 'அக்வா AI நேரலை செயலாக்கத்திற்கு இணைய இணைப்பு தேவை. உங்கள் பிணைய இணைப்பைச் சரிபார்க்கவும்.'
-          : 'Aqua AI requires an active internet connection to backend server. Please check your connection and try again.';
-
-      ref.read(answerTextProvider.notifier).state = offlineNotice;
-      ref.read(askStateProvider.notifier).state = AskState.response;
-      await _executeAsk(sampleQuestion, currentLang);
-    } else {
-      ref.read(askStateProvider.notifier).state = AskState.idle;
-      ref.read(recognizedTextProvider.notifier).state = null;
       ref.read(answerTextProvider.notifier).state = null;
-      _waveController.stop();
+      ref.read(recognizedTextProvider.notifier).state = null;
+      _waveController.repeat();
+      await _speech.listen(
+        listenOptions: SpeechListenOptions(
+          localeId: matching.first.localeId,
+          partialResults: true,
+        ),
+        onResult: (result) {
+          if (!mounted) return;
+          _textController.text = result.recognizedWords;
+          ref.read(recognizedTextProvider.notifier).state =
+              result.recognizedWords;
+          if (result.finalResult) finish();
+        },
+      );
+    } catch (_) {
+      finish();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Speech input unavailable')),
+        );
+      }
     }
   }
 
@@ -117,11 +155,15 @@ class _AskScreenState extends ConsumerState<AskScreen> with TickerProviderStateM
       final currentPondId = ref.read(currentPondIdProvider);
       final api = ref.read(apiClientProvider);
 
-      final response = await api.askAqua(AskRequest(
-        question: question,
-        language: currentLang,
-        pondId: currentPondId,
-      )).timeout(const Duration(seconds: 15));
+      final response = await api
+          .askAqua(
+            AskRequest(
+              question: question,
+              language: currentLang,
+              pondId: currentPondId,
+            ),
+          )
+          .timeout(const Duration(seconds: 15));
 
       if (!mounted) return;
       ref.read(answerTextProvider.notifier).state = response.answer;
@@ -153,12 +195,18 @@ class _AskScreenState extends ConsumerState<AskScreen> with TickerProviderStateM
         leading: BackButton(onPressed: () => context.go('/today')),
         title: Text(
           AppTranslations.getText('askTitle', currentLang),
-          style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold),
+          style: const TextStyle(
+            color: AppColors.textPrimary,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         actions: [
           IconButton(
             onPressed: () => context.go('/alerts'),
-            icon: const Icon(Icons.notifications_outlined, color: AppColors.textPrimary),
+            icon: const Icon(
+              Icons.notifications_outlined,
+              color: AppColors.textPrimary,
+            ),
           ),
         ],
       ),
@@ -183,19 +231,34 @@ class _AskScreenState extends ConsumerState<AskScreen> with TickerProviderStateM
                       type: CardType.info,
                       child: Row(
                         children: [
-                          const Icon(Icons.record_voice_over_rounded, color: AppColors.primary700, size: 20),
+                          const Icon(
+                            Icons.record_voice_over_rounded,
+                            color: AppColors.primary700,
+                            size: 20,
+                          ),
                           const SizedBox(width: 10),
-                          Expanded(child: Text(recognized, style: const TextStyle(fontSize: 14, color: AppColors.textPrimary))),
+                          Expanded(
+                            child: Text(
+                              recognized,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     ),
                     const SizedBox(height: 12),
                   ],
 
-                  // ── Thinking state indicator ────────────────────────────────
+                  // ── Generating state indicator (FAANG-grade CSS keyframe motion) ────────
                   if (askState == AskState.thinking) ...[
-                    const _ThinkingIndicator(),
-                    const SizedBox(height: 12),
+                    AquaGeneratingLoader(
+                      isTamil: currentLang == 'ta',
+                      size: 170,
+                    ),
+                    const SizedBox(height: 18),
                   ],
 
                   // ── AI Answer Response Card ─────────────────────────────────
@@ -212,13 +275,24 @@ class _AskScreenState extends ConsumerState<AskScreen> with TickerProviderStateM
                                   color: AppColors.primary100,
                                   borderRadius: BorderRadius.circular(8),
                                 ),
-                                child: const Icon(Icons.assistant_rounded, color: AppColors.primary700, size: 18),
+                                child: const Icon(
+                                  Icons.assistant_rounded,
+                                  color: AppColors.primary700,
+                                  size: 18,
+                                ),
                               ),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  AppTranslations.getText('aquaAnswer', currentLang),
-                                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                                  AppTranslations.getText(
+                                    'aquaAnswer',
+                                    currentLang,
+                                  ),
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.textPrimary,
+                                  ),
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),
@@ -228,10 +302,12 @@ class _AskScreenState extends ConsumerState<AskScreen> with TickerProviderStateM
                           const SizedBox(height: 10),
                           Text(
                             answer,
-                            style: const TextStyle(fontSize: 13, color: AppColors.textPrimary, height: 1.6),
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: AppColors.textPrimary,
+                              height: 1.6,
+                            ),
                           ),
-                          const SizedBox(height: 12),
-                          _buildSymptomTriageCard(currentLang),
                           const SizedBox(height: 12),
                           SizedBox(
                             width: double.infinity,
@@ -239,14 +315,23 @@ class _AskScreenState extends ConsumerState<AskScreen> with TickerProviderStateM
                               onPressed: () {},
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: AppColors.critical,
-                                side: const BorderSide(color: AppColors.criticalBorder),
+                                side: const BorderSide(
+                                  color: AppColors.criticalBorder,
+                                ),
                                 backgroundColor: AppColors.criticalSurface,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
                               ),
                               icon: const Icon(Icons.phone_rounded, size: 16),
                               label: Text(
-                                AppTranslations.getText('callOfficer', currentLang),
-                                style: const TextStyle(fontWeight: FontWeight.w600),
+                                AppTranslations.getText(
+                                  'callOfficer',
+                                  currentLang,
+                                ),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
                           ),
@@ -264,7 +349,10 @@ class _AskScreenState extends ConsumerState<AskScreen> with TickerProviderStateM
                           child: TextField(
                             controller: _textController,
                             decoration: InputDecoration(
-                              hintText: AppTranslations.getText('typeQuestion', currentLang),
+                              hintText: AppTranslations.getText(
+                                'typeQuestion',
+                                currentLang,
+                              ),
                               border: InputBorder.none,
                               enabledBorder: InputBorder.none,
                               focusedBorder: InputBorder.none,
@@ -276,7 +364,10 @@ class _AskScreenState extends ConsumerState<AskScreen> with TickerProviderStateM
                         ),
                         IconButton(
                           onPressed: () => _onTextSubmit(),
-                          icon: const Icon(Icons.send_rounded, color: AppColors.primary500),
+                          icon: const Icon(
+                            Icons.send_rounded,
+                            color: AppColors.primary500,
+                          ),
                         ),
                       ],
                     ),
@@ -288,14 +379,18 @@ class _AskScreenState extends ConsumerState<AskScreen> with TickerProviderStateM
                     alignment: Alignment.centerLeft,
                     child: Text(
                       AppTranslations.getText('recentQuestions', currentLang),
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 10),
-                  ...recentQuestionsList.map((q) => _RecentQuestion(
-                        text: q,
-                        onTap: () => _onTextSubmit(q),
-                      )),
+                  ...recentQuestionsList.map(
+                    (q) =>
+                        _RecentQuestion(text: q, onTap: () => _onTextSubmit(q)),
+                  ),
                   const SizedBox(height: 24),
                 ],
               ),
@@ -410,33 +505,6 @@ class _AskScreenState extends ConsumerState<AskScreen> with TickerProviderStateM
       ],
     );
   }
-
-  Widget _buildSymptomTriageCard(String currentLang) {
-    final triageText = currentLang == 'ta'
-        ? 'வெள்ளைப்புள்ளி நோய் அறிகுறி கண்டறியப்பட்டது — குளத்தைப் பிரிக்கவும், நீர் மாற்றத்தை உடனடியாக நிறுத்தவும்.'
-        : 'Consistent with white spot — isolate pond, stop water exchange, confirm with officer.';
-
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: AppColors.warningSurface,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.warningBorder),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.info_outline_rounded, color: AppColors.warning, size: 16),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              triageText,
-              style: const TextStyle(fontSize: 12, color: AppColors.textPrimary, height: 1.4),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _ThinkingIndicator extends StatefulWidget {
@@ -445,15 +513,23 @@ class _ThinkingIndicator extends StatefulWidget {
   State<_ThinkingIndicator> createState() => _ThinkingIndicatorState();
 }
 
-class _ThinkingIndicatorState extends State<_ThinkingIndicator> with SingleTickerProviderStateMixin {
+class _ThinkingIndicatorState extends State<_ThinkingIndicator>
+    with SingleTickerProviderStateMixin {
   late AnimationController _ctrl;
   @override
   void initState() {
     super.initState();
-    _ctrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200))..repeat();
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat();
   }
+
   @override
-  void dispose() { _ctrl.dispose(); super.dispose(); }
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -465,9 +541,12 @@ class _ThinkingIndicatorState extends State<_ThinkingIndicator> with SingleTicke
           final t = (_ctrl.value * 3 - i).clamp(0.0, 1.0);
           return Container(
             margin: const EdgeInsets.symmetric(horizontal: 3),
-            width: 8, height: 8,
+            width: 8,
+            height: 8,
             decoration: BoxDecoration(
-              color: AppColors.primary500.withValues(alpha: 0.3 + 0.7 * math.sin(t * math.pi)),
+              color: AppColors.primary500.withValues(
+                alpha: 0.3 + 0.7 * math.sin(t * math.pi),
+              ),
               shape: BoxShape.circle,
             ),
           );
@@ -528,12 +607,26 @@ class _RecentQuestion extends StatelessWidget {
           ),
           child: Row(
             children: [
-              const Icon(Icons.history_rounded, size: 16, color: AppColors.textSecondary),
+              const Icon(
+                Icons.history_rounded,
+                size: 16,
+                color: AppColors.textSecondary,
+              ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(text, style: const TextStyle(fontSize: 13, color: AppColors.textPrimary)),
+                child: Text(
+                  text,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
               ),
-              const Icon(Icons.chevron_right_rounded, size: 16, color: AppColors.textSecondary),
+              const Icon(
+                Icons.chevron_right_rounded,
+                size: 16,
+                color: AppColors.textSecondary,
+              ),
             ],
           ),
         ),

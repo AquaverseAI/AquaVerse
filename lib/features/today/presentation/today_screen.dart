@@ -1,3 +1,4 @@
+import '../../../shared/widgets/data_screen_state.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -81,7 +82,8 @@ class _TodayDashboardView extends ConsumerStatefulWidget {
   const _TodayDashboardView();
 
   @override
-  ConsumerState<_TodayDashboardView> createState() => _TodayDashboardViewState();
+  ConsumerState<_TodayDashboardView> createState() =>
+      _TodayDashboardViewState();
 }
 
 class _TodayDashboardViewState extends ConsumerState<_TodayDashboardView>
@@ -95,20 +97,30 @@ class _TodayDashboardViewState extends ConsumerState<_TodayDashboardView>
   @override
   void initState() {
     super.initState();
-    _isReducedMotion =
-        WidgetsBinding.instance.platformDispatcher.accessibilityFeatures.disableAnimations;
+    _isReducedMotion = WidgetsBinding
+        .instance
+        .platformDispatcher
+        .accessibilityFeatures
+        .disableAnimations;
 
     // 10-section staggered entrance (~60ms stagger)
     _loadInControllers = List.generate(
       10,
-      (i) => AnimationController(vsync: this, duration: const Duration(milliseconds: 280)),
+      (i) => AnimationController(
+        vsync: this,
+        duration: const Duration(milliseconds: 280),
+      ),
     );
     _loadInFades = _loadInControllers
         .map((c) => CurvedAnimation(parent: c, curve: Curves.easeOut))
         .toList();
     _loadInRises = _loadInControllers
-        .map((c) => Tween<double>(begin: 10.0, end: 0.0)
-            .animate(CurvedAnimation(parent: c, curve: Curves.easeOut)))
+        .map(
+          (c) => Tween<double>(
+            begin: 10.0,
+            end: 0.0,
+          ).animate(CurvedAnimation(parent: c, curve: Curves.easeOut)),
+        )
         .toList();
 
     _startLoadInChoreography();
@@ -160,17 +172,31 @@ class _TodayDashboardViewState extends ConsumerState<_TodayDashboardView>
     final advisoriesAsync = ref.watch(advisoriesProvider);
     final logsAsync = ref.watch(pondLogsProvider);
 
-    final activePondId = ref.watch(currentPondIdProvider);
-    final pond = pondAsync.valueOrNull ??
-        Pond(
-          id: activePondId,
-          name: 'Pond $activePondId',
-          status: PondStatus.good,
-        );
-    final ponds = pondsAsync.valueOrNull ?? [pond];
+    final currentLang = ref.watch(appLanguageProvider);
+    final ponds = pondsAsync.valueOrNull ?? const <Pond>[];
+    final pond = pondAsync.valueOrNull;
+    if (pond == null || ponds.isEmpty) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('AquaVerse')),
+        body: DataScreenState(
+          loading:
+              pondsAsync.isLoading || (ponds.isNotEmpty && pondAsync.isLoading),
+          error:
+              pondsAsync.hasError || (ponds.isNotEmpty && pondAsync.hasError),
+          emptyTitle: currentLang == 'ta'
+              ? 'பதிவு செய்யப்பட்ட குளங்கள் இல்லை'
+              : 'No registered ponds',
+          onRetry: () {
+            ref.invalidate(allPondsProvider);
+            ref.invalidate(currentPondProvider);
+          },
+        ),
+      );
+    }
     final me = meAsync.valueOrNull;
-    final risk = riskAsync.valueOrNull ?? const PondRisk(tier: 'low');
-    final dataQuality = dataQualityAsync.valueOrNull ?? const DataQualitySignal(isBlind: false);
+    final risk = riskAsync.valueOrNull;
+    final dataQuality =
+        dataQualityAsync.valueOrNull ?? const DataQualitySignal(isBlind: true);
     final events = eventsAsync.valueOrNull ?? const [];
     final alerts = alertsAsync.valueOrNull ?? const [];
     final advisories = advisoriesAsync.valueOrNull ?? const [];
@@ -188,6 +214,36 @@ class _TodayDashboardViewState extends ConsumerState<_TodayDashboardView>
           Expanded(
             child: CustomScrollView(
               slivers: [
+                if ([
+                  riskAsync,
+                  dataQualityAsync,
+                  eventsAsync,
+                  alertsAsync,
+                  advisoriesAsync,
+                  logsAsync,
+                ].any((v) => v.hasError))
+                  SliverToBoxAdapter(
+                    child: ListTile(
+                      leading: const Icon(Icons.cloud_off_outlined),
+                      title: Text(
+                        currentLang == 'ta'
+                            ? 'சில தரவுகள் கிடைக்கவில்லை'
+                            : 'Some farm data is unavailable',
+                      ),
+                      trailing: IconButton(
+                        tooltip: 'Retry',
+                        icon: const Icon(Icons.refresh),
+                        onPressed: () {
+                          ref.invalidate(pondRiskProvider);
+                          ref.invalidate(dataQualityProvider);
+                          ref.invalidate(pondEventsProvider);
+                          ref.invalidate(alertsListProvider);
+                          ref.invalidate(advisoriesProvider);
+                          ref.invalidate(pondLogsProvider);
+                        },
+                      ),
+                    ),
+                  ),
                 // §3.2 Header — Tier 0 (flat against background, no card)
                 SliverToBoxAdapter(
                   child: _sectionFadeRise(
@@ -209,7 +265,13 @@ class _TodayDashboardViewState extends ConsumerState<_TodayDashboardView>
                     1,
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                      child: _RiskDiscBlock(risk: risk),
+                      child: risk == null || risk.suppressed
+                          ? Text(
+                              currentLang == 'ta'
+                                  ? 'அபாயத் தகவல் கிடைக்கவில்லை'
+                                  : 'Risk assessment unavailable',
+                            )
+                          : _RiskDiscBlock(risk: risk),
                     ),
                   ),
                 ),
@@ -237,12 +299,15 @@ class _TodayDashboardViewState extends ConsumerState<_TodayDashboardView>
                               padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
                               child: _Tier2Wrapper(
                                 child: BlindStateBanner(
-                                  suppressionReason: dataQuality.suppressionReason ??
+                                  suppressionReason:
+                                      dataQuality.suppressionReason ??
                                       'Data unreliable — no recent log. Alerts paused until fresh data arrives.',
                                 ),
                               ),
                             )
-                          : const SizedBox.shrink(key: ValueKey('blind-inactive')),
+                          : const SizedBox.shrink(
+                              key: ValueKey('blind-inactive'),
+                            ),
                     ),
                   ),
                 ),
@@ -264,9 +329,12 @@ class _TodayDashboardViewState extends ConsumerState<_TodayDashboardView>
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text(
-                                'Latest Parameters',
-                                style: TextStyle(
+                              Text(
+                                AppTranslations.getText(
+                                  'latestParameters',
+                                  currentLang,
+                                ),
+                                style: const TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.textPrimary,
@@ -275,9 +343,12 @@ class _TodayDashboardViewState extends ConsumerState<_TodayDashboardView>
                               ),
                               GestureDetector(
                                 onTap: () => context.go('/log'),
-                                child: const Text(
-                                  'Field Check →',
-                                  style: TextStyle(
+                                child: Text(
+                                  AppTranslations.getText(
+                                    'fieldCheck',
+                                    currentLang,
+                                  ),
+                                  style: const TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
                                     color: AppColors.langAccentPrimary,
@@ -314,6 +385,7 @@ class _TodayDashboardViewState extends ConsumerState<_TodayDashboardView>
                       child: _AlertsCard(
                         unackedCount: unackedAlertsCount,
                         totalAlerts: alerts.length,
+                        currentLang: currentLang,
                       ),
                     ),
                   ),
@@ -323,9 +395,9 @@ class _TodayDashboardViewState extends ConsumerState<_TodayDashboardView>
                 SliverToBoxAdapter(
                   child: _sectionFadeRise(
                     7,
-                    const Padding(
-                      padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
-                      child: _ForecastStubCard(),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                      child: _ForecastStubCard(currentLang: currentLang),
                     ),
                   ),
                 ),
@@ -336,7 +408,10 @@ class _TodayDashboardViewState extends ConsumerState<_TodayDashboardView>
                     8,
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                      child: _AdvisoriesCard(advisories: advisories),
+                      child: _AdvisoriesCard(
+                        advisories: advisories,
+                        currentLang: currentLang,
+                      ),
                     ),
                   ),
                 ),
@@ -345,10 +420,7 @@ class _TodayDashboardViewState extends ConsumerState<_TodayDashboardView>
           ),
 
           // §3.10 Sticky Footer Bar — Clean steady CTA bar
-          _sectionFadeRise(
-            9,
-            const _StickyFooterBar(),
-          ),
+          _sectionFadeRise(9, _StickyFooterBar(currentLang: currentLang)),
         ],
       ),
     );
@@ -377,7 +449,35 @@ class _DashboardHeader extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final hasMultiplePonds = ponds.length > 1;
     final currentLang = ref.watch(appLanguageProvider);
+    final isTamil = currentLang == 'ta';
     final greeting = AppTranslations.getText('vanakkam', currentLang);
+    String resolvedFarmerName = farmerName;
+    if (resolvedFarmerName.isEmpty ||
+        resolvedFarmerName.toLowerCase() == 'farmer') {
+      resolvedFarmerName = isTamil ? 'விவசாயி' : 'Farmer';
+    } else if (isTamil) {
+      resolvedFarmerName = resolvedFarmerName.replaceAll(
+        '(Farmer)',
+        '(விவசாயி)',
+      );
+    }
+
+    final String pondDisplay;
+    final pondName = selectedPond.name;
+    final pondId = selectedPond.id;
+    if (isTamil) {
+      String tName = pondName
+          .replaceAll('Pond', 'குளம்')
+          .replaceAll('pond', 'குளம்');
+      if (!tName.contains('குளம்')) {
+        tName = 'குளம் $tName';
+      }
+      pondDisplay = tName.contains(pondId) ? tName : '$tName · $pondId';
+    } else {
+      pondDisplay = pondName.contains(pondId)
+          ? pondName
+          : '$pondName · $pondId';
+    }
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 12, 8),
@@ -391,7 +491,7 @@ class _DashboardHeader extends ConsumerWidget {
                   children: [
                     Flexible(
                       child: Text(
-                        '$greeting $farmerName 👋',
+                        '$greeting $resolvedFarmerName 👋',
                         style: const TextStyle(
                           fontSize: 19,
                           fontWeight: FontWeight.bold,
@@ -409,13 +509,24 @@ class _DashboardHeader extends ConsumerWidget {
                     child: DropdownButton<String>(
                       value: selectedPond.id,
                       isDense: true,
-                      icon: const Icon(Icons.arrow_drop_down_rounded,
-                          color: AppColors.langAccentPrimary, size: 18),
+                      icon: const Icon(
+                        Icons.arrow_drop_down_rounded,
+                        color: AppColors.langAccentPrimary,
+                        size: 18,
+                      ),
                       items: ponds.map((p) {
                         return DropdownMenuItem<String>(
                           value: p.id,
                           child: Text(
-                            '${p.name} · ${p.id}',
+                            isTamil
+                                ? (p.name.contains(p.id)
+                                      ? p.name.replaceAll('Pond', 'குளம்')
+                                      : '${p.name.replaceAll("Pond", "குளம்")} · ${p.id}')
+                                : (p.name.contains(p.id)
+                                      ? p.name
+                                      : '${p.name} · ${p.id}'),
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
@@ -424,6 +535,26 @@ class _DashboardHeader extends ConsumerWidget {
                           ),
                         );
                       }).toList(),
+                      selectedItemBuilder: (context) {
+                        return ponds.map((p) {
+                          return Text(
+                            isTamil
+                                ? (p.name.contains(p.id)
+                                      ? p.name.replaceAll('Pond', 'குளம்')
+                                      : '${p.name.replaceAll("Pond", "குளம்")} · ${p.id}')
+                                : (p.name.contains(p.id)
+                                      ? p.name
+                                      : '${p.name} · ${p.id}'),
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.langAccentPrimary,
+                            ),
+                          );
+                        }).toList();
+                      },
                       onChanged: (val) {
                         if (val != null) onPondChanged(val);
                       },
@@ -431,7 +562,7 @@ class _DashboardHeader extends ConsumerWidget {
                   )
                 else
                   Text(
-                    '${selectedPond.name} · ${selectedPond.id}',
+                    pondDisplay,
                     style: const TextStyle(
                       fontSize: 13,
                       color: AppColors.textSecondary,
@@ -448,8 +579,11 @@ class _DashboardHeader extends ConsumerWidget {
             icon: Stack(
               clipBehavior: Clip.none,
               children: [
-                const Icon(Icons.notifications_outlined,
-                    color: AppColors.textPrimary, size: 24),
+                const Icon(
+                  Icons.notifications_outlined,
+                  color: AppColors.textPrimary,
+                  size: 24,
+                ),
                 if (hasUnackedAlerts)
                   Positioned(
                     top: -2,
@@ -579,8 +713,9 @@ class _RiskDiscBlock extends ConsumerWidget {
     final tierLabel = _getTierLabel(currentLang);
     final tierDesc = _getTierDescription(currentLang);
 
-    final scoreDisplay =
-        risk.score != null ? '${(risk.score! * 100).toInt()}%' : null;
+    final scoreDisplay = risk.score != null
+        ? '${(risk.score! * 100).toInt()}%'
+        : null;
 
     return _Tier2GlassCard(
       child: Row(
@@ -668,19 +803,23 @@ class _RiskDiscBlock extends ConsumerWidget {
                     ),
                     const SizedBox(width: 4),
                     SpeakerButton(
-                        textToSpeak:
-                            'Overall pond risk is $tierLabel. $tierDesc'),
+                      textToSpeak: 'Overall pond risk is $tierLabel. $tierDesc',
+                    ),
                   ],
                 ),
                 const SizedBox(height: 6),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: _tierGlowColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                        color: _tierGlowColor.withValues(alpha: 0.3), width: 1),
+                      color: _tierGlowColor.withValues(alpha: 0.3),
+                      width: 1,
+                    ),
                   ),
                   child: Text(
                     tierLabel.toUpperCase(),
@@ -702,7 +841,7 @@ class _RiskDiscBlock extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 10),
-                StalenessBadge(syncedAt: risk.syncedAt),
+                StalenessBadge(syncedAt: risk.syncedAt, language: currentLang),
               ],
             ),
           ),
@@ -744,6 +883,7 @@ class _MetricsScrollRow extends ConsumerWidget {
             unit: 'mg/L',
             syncedAt: syncedAt,
             isAlert: doVal < 4.0,
+            language: currentLang,
           ),
           const SizedBox(width: 10),
           MetricChip(
@@ -751,6 +891,7 @@ class _MetricsScrollRow extends ConsumerWidget {
             value: ph.toStringAsFixed(1),
             syncedAt: syncedAt,
             isAlert: ph < 6.5 || ph > 8.5,
+            language: currentLang,
           ),
           const SizedBox(width: 10),
           MetricChip(
@@ -758,6 +899,7 @@ class _MetricsScrollRow extends ConsumerWidget {
             value: temp.toStringAsFixed(0),
             unit: '°C',
             syncedAt: syncedAt,
+            language: currentLang,
           ),
           const SizedBox(width: 10),
           MetricChip(
@@ -765,6 +907,7 @@ class _MetricsScrollRow extends ConsumerWidget {
             value: sal.toStringAsFixed(1),
             unit: 'ppt',
             syncedAt: syncedAt,
+            language: currentLang,
           ),
           const SizedBox(width: 4),
         ],
@@ -823,24 +966,41 @@ class _EventTimelineCard extends ConsumerWidget {
                 ),
               ),
               Text(
-                currentLang == 'ta' ? '${displayEvents.length} நிகழ்வுகள்' : '${displayEvents.length} events',
+                currentLang == 'ta'
+                    ? '${displayEvents.length} நிகழ்வுகள்'
+                    : '${displayEvents.length} events',
                 style: const TextStyle(
-                    fontSize: 12, color: AppColors.textMuted),
+                  fontSize: 12,
+                  color: AppColors.textMuted,
+                ),
               ),
             ],
           ),
           const SizedBox(height: 14),
-          ...displayEvents.map((e) => _buildEventRow(e)),
+          ...displayEvents.map((e) => _buildEventRow(e, currentLang)),
         ],
       ),
     );
   }
 
-  Widget _buildEventRow(PondEvent e) {
+  Widget _buildEventRow(PondEvent e, String currentLang) {
+    final isTamil = currentLang == 'ta';
     IconData icon;
     Color iconColor;
 
     switch (e.type.toLowerCase()) {
+      case 'aeration':
+        icon = Icons.air_rounded;
+        iconColor = AppColors.langAccentPrimary;
+        break;
+      case 'feeding':
+        icon = Icons.restaurant_rounded;
+        iconColor = AppColors.green600;
+        break;
+      case 'probiotic':
+        icon = Icons.biotech_rounded;
+        iconColor = AppColors.swatchTealDeep;
+        break;
       case 'photo':
       case 'photo_submitted':
         icon = Icons.camera_alt_rounded;
@@ -862,9 +1022,42 @@ class _EventTimelineCard extends ConsumerWidget {
     }
 
     final diff = DateTime.now().difference(e.timestamp);
-    final timeStr = diff.inHours < 1
-        ? '${diff.inMinutes}m ago'
-        : '${diff.inHours}h ago';
+    String timeStr;
+    if (diff.inMinutes < 1) {
+      timeStr = isTamil ? 'இப்போது' : 'just now';
+    } else if (diff.inMinutes < 60) {
+      timeStr = isTamil
+          ? '${diff.inMinutes} நிமி முன்'
+          : '${diff.inMinutes}m ago';
+    } else if (diff.inHours < 24) {
+      timeStr = isTamil ? '${diff.inHours} மணி முன்' : '${diff.inHours}h ago';
+    } else {
+      timeStr = isTamil ? '${diff.inDays} நாள் முன்' : '${diff.inDays}d ago';
+    }
+
+    // Localize event summary into natural Tamil
+    String localizedSummary = e.summary;
+    if (isTamil) {
+      final s = e.summary.toLowerCase();
+      final t = e.type.toLowerCase();
+      if (s.contains('aerator') || t.contains('aerat')) {
+        localizedSummary = 'காற்றோட்டிகள் இயக்கப்பட்டன';
+      } else if (s.contains('morning feed') || s.contains('morning feeding')) {
+        localizedSummary = 'காலைத் தீவனம் வழங்கப்பட்டது';
+      } else if (s.contains('feed') || t.contains('feed')) {
+        localizedSummary = 'தீவனம் வழங்கப்பட்டது';
+      } else if (s.contains('probiotic') ||
+          t.contains('probiotic') ||
+          t.contains('treatment')) {
+        localizedSummary = 'நீர் புரோபயாடிக் இடப்பட்டது';
+      } else if (s.contains('lime') || s.contains('சுண்ணாம்பு')) {
+        localizedSummary = 'விவசாய சுண்ணாம்பு இடப்பட்டது';
+      } else if (s.contains('photo') || t.contains('photo')) {
+        localizedSummary = 'குளத்துப் படம் பதிவேற்றப்பட்டது';
+      } else if (s.contains('sensor') || s.contains('calibrat')) {
+        localizedSummary = 'சென்சார் அளவீடு வெற்றிகரமாக முடிந்தது';
+      }
+    }
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 11),
@@ -876,14 +1069,16 @@ class _EventTimelineCard extends ConsumerWidget {
               color: iconColor.withValues(alpha: 0.10),
               shape: BoxShape.circle,
               border: Border.all(
-                  color: iconColor.withValues(alpha: 0.2), width: 0.5),
+                color: iconColor.withValues(alpha: 0.2),
+                width: 0.5,
+              ),
             ),
             child: Icon(icon, size: 15, color: iconColor),
           ),
           const SizedBox(width: 11),
           Expanded(
             child: Text(
-              e.summary,
+              localizedSummary,
               style: const TextStyle(
                 fontSize: 13,
                 color: AppColors.textPrimary,
@@ -895,8 +1090,7 @@ class _EventTimelineCard extends ConsumerWidget {
           const SizedBox(width: 8),
           Text(
             timeStr,
-            style: const TextStyle(
-                fontSize: 11, color: AppColors.textMuted),
+            style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
           ),
         ],
       ),
@@ -910,15 +1104,18 @@ class _EventTimelineCard extends ConsumerWidget {
 class _AlertsCard extends StatelessWidget {
   final int unackedCount;
   final int totalAlerts;
+  final String currentLang;
 
   const _AlertsCard({
     required this.unackedCount,
     required this.totalAlerts,
+    required this.currentLang,
   });
 
   @override
   Widget build(BuildContext context) {
     final hasUnacked = unackedCount > 0;
+    final isTamil = currentLang == 'ta';
 
     return _Tier1GlassCard(
       onTap: () => context.go('/alerts'),
@@ -947,21 +1144,32 @@ class _AlertsCard extends StatelessWidget {
               children: [
                 Text(
                   hasUnacked
-                      ? '$unackedCount Unacknowledged Alert${unackedCount > 1 ? 's' : ''}'
-                      : 'Alert System Clear',
+                      ? (isTamil
+                            ? '$unackedCount கவனிக்கப்படாத எச்சரிக்கைகள்'
+                            : '$unackedCount Unacknowledged Alert${unackedCount > 1 ? 's' : ''}')
+                      : AppTranslations.getText(
+                          'alertsSystemClear',
+                          currentLang,
+                        ),
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: hasUnacked ? AppColors.riskHigh : AppColors.textPrimary,
+                    color: hasUnacked
+                        ? AppColors.riskHigh
+                        : AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   hasUnacked
-                      ? 'Tap to review urgent alerts and action steps'
-                      : 'All parameters normal. $totalAlerts alerts total.',
+                      ? AppTranslations.getText('reviewAlerts', currentLang)
+                      : (isTamil
+                            ? 'அனைத்து அளவீடுகளும் சீராக உள்ளன. மொத்தம் $totalAlerts.'
+                            : 'All parameters normal. $totalAlerts alerts total.'),
                   style: const TextStyle(
-                      fontSize: 12, color: AppColors.textSecondary),
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ],
             ),
@@ -976,7 +1184,8 @@ class _AlertsCard extends StatelessWidget {
 // TODO(contract): Dedicated forecast endpoint (/v1/forecast/do) is missing from confirmed endpoint contract.
 // Displaying a calm "Forecast Unavailable" state until response shape inside /v1/ponds/{pond_id}/risk is confirmed.
 class _ForecastStubCard extends StatelessWidget {
-  const _ForecastStubCard();
+  final String currentLang;
+  const _ForecastStubCard({required this.currentLang});
 
   @override
   Widget build(BuildContext context) {
@@ -989,25 +1198,32 @@ class _ForecastStubCard extends StatelessWidget {
               color: AppColors.textMuted.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.show_chart_rounded, color: AppColors.textSecondary, size: 20),
+            child: const Icon(
+              Icons.show_chart_rounded,
+              color: AppColors.textSecondary,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '24-Hour DO Forecast',
-                  style: TextStyle(
+                  AppTranslations.getText('forecastDo', currentLang),
+                  style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textPrimary,
                   ),
                 ),
-                SizedBox(height: 2),
+                const SizedBox(height: 2),
                 Text(
-                  'Forecast band pending backend contract confirmation',
-                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  AppTranslations.getText('forecastPending', currentLang),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ],
             ),
@@ -1023,8 +1239,9 @@ class _ForecastStubCard extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 class _AdvisoriesCard extends StatelessWidget {
   final List<Recommendation> advisories;
+  final String currentLang;
 
-  const _AdvisoriesCard({required this.advisories});
+  const _AdvisoriesCard({required this.advisories, required this.currentLang});
 
   @override
   Widget build(BuildContext context) {
@@ -1034,14 +1251,17 @@ class _AdvisoriesCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.auto_awesome_rounded,
-                  color: AppColors.langAccentPrimary, size: 16),
-              SizedBox(width: 6),
+              const Icon(
+                Icons.auto_awesome_rounded,
+                color: AppColors.langAccentPrimary,
+                size: 16,
+              ),
+              const SizedBox(width: 6),
               Text(
-                "Today's Advisories",
-                style: TextStyle(
+                AppTranslations.getText('todaysAdvisories', currentLang),
+                style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
@@ -1070,7 +1290,8 @@ class _AdvisoriesCard extends StatelessWidget {
 // §3.9 Sticky Footer Bar — Clean steady CTA bar with touch feedback
 // ─────────────────────────────────────────────────────────────────────────────
 class _StickyFooterBar extends StatefulWidget {
-  const _StickyFooterBar();
+  final String currentLang;
+  const _StickyFooterBar({required this.currentLang});
 
   @override
   State<_StickyFooterBar> createState() => _StickyFooterBarState();
@@ -1128,22 +1349,34 @@ class _StickyFooterBarState extends State<_StickyFooterBar> {
                       ),
                     ],
                   ),
-                  child: const Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.camera_alt_rounded,
-                          color: Colors.white, size: 20),
-                      SizedBox(width: 8),
-                      Text(
-                        'Check your pond',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                          letterSpacing: 0.2,
-                        ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.camera_alt_rounded,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            AppTranslations.getText(
+                              'checkYourPond',
+                              widget.currentLang,
+                            ),
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                              letterSpacing: 0.2,
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -1213,7 +1446,9 @@ class _Tier1GlassCard extends StatelessWidget {
         gradient: AppColors.gradientCardGlass,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-            color: AppColors.border.withValues(alpha: 0.7), width: 0.8),
+          color: AppColors.border.withValues(alpha: 0.7),
+          width: 0.8,
+        ),
         boxShadow: [
           BoxShadow(
             color: AppColors.shadowTier1,
@@ -1226,15 +1461,9 @@ class _Tier1GlassCard extends StatelessWidget {
           ? InkWell(
               onTap: onTap,
               borderRadius: BorderRadius.circular(18),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: child,
-              ),
+              child: Padding(padding: const EdgeInsets.all(16), child: child),
             )
-          : Padding(
-              padding: const EdgeInsets.all(16),
-              child: child,
-            ),
+          : Padding(padding: const EdgeInsets.all(16), child: child),
     );
   }
 }
@@ -1252,8 +1481,9 @@ class _Tier2GlassCard extends StatelessWidget {
         gradient: AppColors.gradientCardGlass,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-            color: AppColors.langAccentPrimary.withValues(alpha: 0.2),
-            width: 1.0),
+          color: AppColors.langAccentPrimary.withValues(alpha: 0.2),
+          width: 1.0,
+        ),
         boxShadow: [
           BoxShadow(
             color: AppColors.shadowTier2,
@@ -1262,10 +1492,7 @@ class _Tier2GlassCard extends StatelessWidget {
           ),
         ],
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: child,
-      ),
+      child: Padding(padding: const EdgeInsets.all(18), child: child),
     );
   }
 }

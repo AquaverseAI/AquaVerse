@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 
@@ -48,10 +49,7 @@ class ErrorStateWidget extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.criticalSurface,
                   shape: BoxShape.circle,
-                  border: Border.all(
-                    color: AppColors.criticalBorder,
-                    width: 1,
-                  ),
+                  border: Border.all(color: AppColors.criticalBorder, width: 1),
                 ),
                 child: Icon(
                   icon,
@@ -87,8 +85,13 @@ class ErrorStateWidget extends StatelessWidget {
                   height: AppTouchTarget.buttonHeight,
                   child: ElevatedButton.icon(
                     onPressed: onRetry,
-                    icon: const Icon(Icons.refresh_rounded, size: AppIconSize.md),
-                    label: const Text('Try Again'),
+                    icon: const Icon(
+                      Icons.refresh_rounded,
+                      size: AppIconSize.md,
+                    ),
+                    label: Text(
+                      AppLocalizations.of(context)?.retry ?? 'Try Again',
+                    ),
                   ),
                 ),
               ],
@@ -99,4 +102,3 @@ class ErrorStateWidget extends StatelessWidget {
     );
   }
 }
-

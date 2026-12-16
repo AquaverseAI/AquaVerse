@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../shared/widgets/primary_button.dart';
 import '../../../shared/widgets/speaker_button.dart';
 import 'controllers/onboarding_controller.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// PhoneEntryScreen — second step of the two-step authentication flow.
 ///
@@ -71,12 +73,16 @@ class _PhoneEntryScreenState extends ConsumerState<PhoneEntryScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(onboardingControllerProvider);
 
-    const restBorderColor = Color(0xFFD8E8E4);
-    const focusBorderColor = Color(0xFF0E9488);
+    const restBorderColor = AppColors.border;
+    const focusBorderColor = AppColors.swatchTealDeep;
 
     final currentBorderColor = state.errorMessage != null
         ? AppColors.critical
-        : (_isFocused || state.isMobileValid ? focusBorderColor : restBorderColor);
+        : (_isFocused || state.isMobileValid
+              ? focusBorderColor
+              : restBorderColor);
+
+    final l10n = lookupAppLocalizations(Locale(state.selectedLanguage));
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -91,7 +97,9 @@ class _PhoneEntryScreenState extends ConsumerState<PhoneEntryScreen> {
               children: [
                 // ── Top navigation bar ────────────────────────────────────────
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                  ),
                   child: Row(
                     children: [
                       IconButton(
@@ -99,13 +107,13 @@ class _PhoneEntryScreenState extends ConsumerState<PhoneEntryScreen> {
                           Icons.arrow_back_rounded,
                           color: AppColors.textPrimary,
                         ),
-                        tooltip: 'Back to role selection',
+                        tooltip: l10n.back,
                         onPressed: _onChangeRole,
                       ),
                       const Spacer(),
-                      const SpeakerButton(
-                        textToSpeak:
-                            'Enter your mobile number to receive a one-time password.',
+                      SpeakerButton(
+                        textToSpeak: l10n.phoneSubtitle,
+                        languageCode: state.selectedLanguage,
                       ),
                       const SizedBox(width: 8),
                     ],
@@ -128,11 +136,11 @@ class _PhoneEntryScreenState extends ConsumerState<PhoneEntryScreen> {
                               const SizedBox(height: AppSpacing.lg),
 
                               // ── Title ──────────────────────────────────────────
-                              const Text(
-                                'Enter your phone number',
+                              Text(
+                                l10n.phoneTitle,
                                 textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 28,
+                                style: const TextStyle(
+                                  fontSize: 26,
                                   fontWeight: FontWeight.bold,
                                   color: Color(0xFF0D2B3E),
                                   letterSpacing: -0.4,
@@ -141,11 +149,11 @@ class _PhoneEntryScreenState extends ConsumerState<PhoneEntryScreen> {
 
                               const SizedBox(height: AppSpacing.sm),
 
-                              const Text(
-                                'We\'ll send a verification code to this number',
+                              Text(
+                                l10n.phoneSubtitle,
                                 textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 15,
+                                style: const TextStyle(
+                                  fontSize: 14,
                                   fontWeight: FontWeight.w500,
                                   color: AppColors.textPrimary,
                                 ),
@@ -156,18 +164,19 @@ class _PhoneEntryScreenState extends ConsumerState<PhoneEntryScreen> {
                               // ── Selected-role summary chip ────────────────────
                               _RoleSummaryChip(
                                 role: state.selectedRole,
+                                l10n: l10n,
                                 onChangeRole: _onChangeRole,
                               ),
 
                               const SizedBox(height: AppSpacing.xl),
 
                               // ── Mobile number input ───────────────────────────
-                              const Align(
+                              Align(
                                 alignment: Alignment.center,
                                 child: Text(
-                                  'MOBILE NUMBER',
+                                  l10n.phoneNumberLabel,
                                   textAlign: TextAlign.center,
-                                  style: TextStyle(
+                                  style: const TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.bold,
                                     letterSpacing: 1.0,
@@ -182,16 +191,21 @@ class _PhoneEntryScreenState extends ConsumerState<PhoneEntryScreen> {
                               AnimatedContainer(
                                 duration: const Duration(milliseconds: 200),
                                 height: 64,
-                                constraints: const BoxConstraints(maxWidth: 360),
+                                constraints: const BoxConstraints(
+                                  maxWidth: 360,
+                                ),
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: AppSpacing.lg,
                                 ),
                                 decoration: BoxDecoration(
                                   color: Colors.white,
-                                  borderRadius: BorderRadius.circular(AppRadius.card),
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadius.card,
+                                  ),
                                   border: Border.all(
                                     color: currentBorderColor,
-                                    width: _isFocused ||
+                                    width:
+                                        _isFocused ||
                                             state.isMobileValid ||
                                             state.errorMessage != null
                                         ? 2.0
@@ -200,9 +214,12 @@ class _PhoneEntryScreenState extends ConsumerState<PhoneEntryScreen> {
                                   boxShadow: [
                                     BoxShadow(
                                       color: _isFocused || state.isMobileValid
-                                          ? focusBorderColor
-                                              .withValues(alpha: 0.18)
-                                          : Colors.black.withValues(alpha: 0.05),
+                                          ? focusBorderColor.withValues(
+                                              alpha: 0.18,
+                                            )
+                                          : Colors.black.withValues(
+                                              alpha: 0.05,
+                                            ),
                                       blurRadius: 16,
                                       offset: const Offset(0, 4),
                                     ),
@@ -244,8 +261,19 @@ class _PhoneEntryScreenState extends ConsumerState<PhoneEntryScreen> {
                                         controller: _phoneController,
                                         focusNode: _phoneFocusNode,
                                         keyboardType: TextInputType.phone,
+                                        textInputAction: TextInputAction.done,
+                                        onSubmitted: (_) {
+                                          if (state.isMobileValid &&
+                                              !state.isLoading) {
+                                            _onSendOtp();
+                                          }
+                                        },
+                                        autofillHints: const [
+                                          AutofillHints.telephoneNumberNational,
+                                        ],
                                         inputFormatters: [
-                                          FilteringTextInputFormatter.digitsOnly,
+                                          FilteringTextInputFormatter
+                                              .digitsOnly,
                                           LengthLimitingTextInputFormatter(10),
                                         ],
                                         style: const TextStyle(
@@ -254,9 +282,9 @@ class _PhoneEntryScreenState extends ConsumerState<PhoneEntryScreen> {
                                           letterSpacing: 2.0,
                                           color: AppColors.textPrimary,
                                         ),
-                                        decoration: const InputDecoration(
-                                          hintText: 'Enter mobile number',
-                                          hintStyle: TextStyle(
+                                        decoration: InputDecoration(
+                                          hintText: l10n.phoneNumberHint,
+                                          hintStyle: const TextStyle(
                                             fontSize: 16,
                                             fontWeight: FontWeight.w400,
                                             letterSpacing: 0.2,
@@ -302,7 +330,9 @@ class _PhoneEntryScreenState extends ConsumerState<PhoneEntryScreen> {
 
                               // ── Send OTP button ──────────────────────────────
                               _SendOtpButton(
-                                isEnabled: state.isMobileValid && !state.isLoading,
+                                l10n: l10n,
+                                isEnabled:
+                                    state.isMobileValid && !state.isLoading,
                                 isLoading: state.isLoading,
                                 onTap: _onSendOtp,
                               ),
@@ -328,20 +358,21 @@ class _PhoneEntryScreenState extends ConsumerState<PhoneEntryScreen> {
 
 class _RoleSummaryChip extends StatelessWidget {
   final String role;
+  final AppLocalizations l10n;
   final VoidCallback onChangeRole;
 
   const _RoleSummaryChip({
     required this.role,
+    required this.l10n,
     required this.onChangeRole,
   });
 
   String get _roleLabel =>
-      role == 'officer' ? 'Extension Officer' : 'Farmer';
+      role == 'officer' ? l10n.roleOfficer : l10n.roleFarmer;
 
-  IconData get _roleIcon =>
-      role == 'officer'
-          ? Icons.assignment_ind_rounded
-          : Icons.water_drop_rounded;
+  IconData get _roleIcon => role == 'officer'
+      ? Icons.assignment_ind_rounded
+      : Icons.water_drop_rounded;
 
   @override
   Widget build(BuildContext context) {
@@ -349,7 +380,7 @@ class _RoleSummaryChip extends StatelessWidget {
     const chipBg = Color(0xFFE6F4F1);
 
     return Semantics(
-      label: 'Selected role: $_roleLabel. Tap Change to go back.',
+      label: '${l10n.selectedRoleLabel}: $_roleLabel. ${l10n.changeRole}',
       child: Container(
         constraints: const BoxConstraints(maxWidth: 360),
         padding: const EdgeInsets.symmetric(
@@ -361,36 +392,43 @@ class _RoleSummaryChip extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadius.pill),
           border: Border.all(color: chipColor.withValues(alpha: 0.4)),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(_roleIcon, size: AppIconSize.sm, color: chipColor),
-            const SizedBox(width: AppSpacing.xs),
-            Text(
-              _roleLabel,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: chipColor,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Container(width: 1, height: 16, color: chipColor.withValues(alpha: 0.3)),
-            const SizedBox(width: AppSpacing.md),
-            GestureDetector(
-              onTap: onChangeRole,
-              child: const Text(
-                'Change',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(_roleIcon, size: AppIconSize.sm, color: chipColor),
+              const SizedBox(width: AppSpacing.xs),
+              Text(
+                _roleLabel,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
                   color: chipColor,
-                  decoration: TextDecoration.underline,
                 ),
               ),
-            ),
-          ],
+              const SizedBox(width: AppSpacing.md),
+              Container(
+                width: 1,
+                height: 16,
+                color: chipColor.withValues(alpha: 0.3),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              GestureDetector(
+                onTap: onChangeRole,
+                child: Text(
+                  l10n.changeRole,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: chipColor,
+                    decoration: TextDecoration.underline,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -402,74 +440,30 @@ class _RoleSummaryChip extends StatelessWidget {
 class _SendOtpButton extends StatelessWidget {
   final bool isEnabled;
   final bool isLoading;
+  final AppLocalizations l10n;
   final VoidCallback onTap;
 
   const _SendOtpButton({
     required this.isEnabled,
     required this.isLoading,
+    required this.l10n,
     required this.onTap,
   });
-
-  static const _focusBorderColor = Color(0xFF0E9488);
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
       enabled: isEnabled,
-      label: 'Send OTP to mobile number',
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        width: double.infinity,
+      label: l10n.sendOtp,
+      child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 360),
-        height: 54,
-        decoration: BoxDecoration(
-          gradient: isEnabled
-              ? AppColors.langCtaGradient
-              : LinearGradient(
-                  colors: [
-                    AppColors.primary500.withValues(alpha: 0.5),
-                    AppColors.primary600.withValues(alpha: 0.5),
-                  ],
-                ),
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          boxShadow: isEnabled
-              ? [
-                  BoxShadow(
-                    color: _focusBorderColor.withValues(alpha: 0.3),
-                    blurRadius: 14,
-                    offset: const Offset(0, 4),
-                  ),
-                ]
-              : null,
-        ),
-        child: ElevatedButton(
+        child: PrimaryButton(
+          label: l10n.localeName == 'ta' ? 'OTP அனுப்பவும்' : l10n.sendOtp,
+          icon: Icons.arrow_forward_rounded,
+          isLoading: isLoading,
           onPressed: isEnabled ? onTap : null,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.transparent,
-            shadowColor: Colors.transparent,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.pill),
-            ),
-          ),
-          child: isLoading
-              ? const SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: CircularProgressIndicator(
-                    color: Colors.white,
-                    strokeWidth: 2.5,
-                  ),
-                )
-              : const Text(
-                  'Send OTP',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                    letterSpacing: 0.3,
-                  ),
-                ),
+          height: 52,
         ),
       ),
     );

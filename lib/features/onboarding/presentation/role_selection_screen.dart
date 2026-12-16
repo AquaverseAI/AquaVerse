@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../shared/widgets/onboarding_scaffold.dart';
+import '../../../shared/widgets/primary_button.dart';
 import 'controllers/onboarding_controller.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// RoleSelectionScreen — first step of the two-screen authentication flow.
 ///
@@ -22,6 +24,7 @@ class RoleSelectionScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(onboardingControllerProvider);
     final controller = ref.read(onboardingControllerProvider.notifier);
+    final l10n = lookupAppLocalizations(Locale(state.selectedLanguage));
 
     return OnboardingScaffold(
       body: SafeArea(
@@ -38,7 +41,7 @@ class RoleSelectionScreen extends ConsumerWidget {
                       Icons.arrow_back_rounded,
                       color: AppColors.textPrimary,
                     ),
-                    tooltip: 'Back',
+                    tooltip: l10n.back,
                     onPressed: () {
                       if (context.canPop()) {
                         context.pop();
@@ -95,11 +98,11 @@ class RoleSelectionScreen extends ConsumerWidget {
                           const SizedBox(height: AppSpacing.xl),
 
                           // ── Title ────────────────────────────────────────────
-                          const Text(
-                            'Who are you?',
+                          Text(
+                            l10n.roleSelectionTitle,
                             textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 28,
+                            style: const TextStyle(
+                              fontSize: 26,
                               fontWeight: FontWeight.bold,
                               color: Color(0xFF0D2B3E),
                               letterSpacing: -0.4,
@@ -109,11 +112,11 @@ class RoleSelectionScreen extends ConsumerWidget {
                           const SizedBox(height: AppSpacing.sm),
 
                           // ── Subtitle ─────────────────────────────────────────
-                          const Text(
-                            'Select your role to get started',
+                          Text(
+                            l10n.roleSelectionSubtitle,
                             textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 15,
+                            style: const TextStyle(
+                              fontSize: 14,
                               fontWeight: FontWeight.w500,
                               color: AppColors.textPrimary,
                             ),
@@ -124,10 +127,11 @@ class RoleSelectionScreen extends ConsumerWidget {
                           // ── Role cards ───────────────────────────────────────
                           _RoleCard(
                             roleKey: 'farmer',
-                            label: 'Farmer',
-                            sublabel: 'Manage your pond and get daily recommendations',
+                            label: l10n.roleFarmer,
+                            sublabel: l10n.farmerSublabel,
                             icon: Icons.water_drop_rounded,
-                            isSelected: state.selectedRole == 'farmer' &&
+                            isSelected:
+                                state.selectedRole == 'farmer' &&
                                 state.isRoleExplicitlySet,
                             onTap: () => controller.selectRole('farmer'),
                           ),
@@ -136,10 +140,11 @@ class RoleSelectionScreen extends ConsumerWidget {
 
                           _RoleCard(
                             roleKey: 'officer',
-                            label: 'Extension Officer',
-                            sublabel: 'Oversee multiple ponds and log field visits',
+                            label: l10n.roleOfficer,
+                            sublabel: l10n.officerSublabel,
                             icon: Icons.assignment_ind_rounded,
-                            isSelected: state.selectedRole == 'officer' &&
+                            isSelected:
+                                state.selectedRole == 'officer' &&
                                 state.isRoleExplicitlySet,
                             onTap: () => controller.selectRole('officer'),
                           ),
@@ -147,10 +152,10 @@ class RoleSelectionScreen extends ConsumerWidget {
                           // ── Validation message ───────────────────────────────
                           if (!state.isRoleExplicitlySet) ...[
                             const SizedBox(height: AppSpacing.lg),
-                            const Text(
-                              'Please select a role to continue',
+                            Text(
+                              l10n.selectRolePrompt,
                               textAlign: TextAlign.center,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 fontSize: 13,
                                 color: AppColors.textMuted,
                               ),
@@ -161,6 +166,7 @@ class RoleSelectionScreen extends ConsumerWidget {
 
                           // ── Continue button ──────────────────────────────────
                           _ContinueButton(
+                            l10n: l10n,
                             enabled: state.canContinueFromRoleSelection,
                             onTap: () => context.push('/onboarding/mobile'),
                           ),
@@ -199,9 +205,9 @@ class _RoleCard extends StatelessWidget {
     required this.onTap,
   });
 
-  static const _selectedBorder = Color(0xFF0E9488);
-  static const _restBorder = Color(0xFFD8E8E4);
-  static const _selectedBg = Color(0xFFE6F4F1);
+  static const _selectedBorder = AppColors.swatchTealDeep;
+  static const _restBorder = AppColors.border;
+  static const _selectedBg = AppColors.surfaceAqua;
 
   @override
   Widget build(BuildContext context) {
@@ -334,66 +340,30 @@ class _RoleCard extends StatelessWidget {
 
 class _ContinueButton extends StatelessWidget {
   final bool enabled;
+  final AppLocalizations l10n;
   final VoidCallback onTap;
 
-  const _ContinueButton({required this.enabled, required this.onTap});
-
-  static const _activeGradient = LinearGradient(
-    colors: [Color(0xFF0E9488), Color(0xFF1495AE)],
-  );
+  const _ContinueButton({
+    required this.enabled,
+    required this.l10n,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
       enabled: enabled,
-      label: 'Continue to phone number entry',
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        width: double.infinity,
+      label: l10n.continueBtn,
+      child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 360),
-        height: AppTouchTarget.buttonHeight + 6, // 54dp
-        decoration: BoxDecoration(
-          gradient: enabled
-              ? _activeGradient
-              : LinearGradient(
-                  colors: [
-                    AppColors.primary500.withValues(alpha: 0.45),
-                    AppColors.primary600.withValues(alpha: 0.45),
-                  ],
-                ),
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          boxShadow: enabled
-              ? [
-                  BoxShadow(
-                    color: AppColors.primary500.withValues(alpha: 0.30),
-                    blurRadius: 14,
-                    offset: const Offset(0, 4),
-                  ),
-                ]
-              : null,
-        ),
-        child: ElevatedButton(
+        child: PrimaryButton(
+          label: l10n.continueBtn,
+          icon: Icons.arrow_forward_rounded,
           onPressed: enabled ? onTap : null,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.transparent,
-            shadowColor: Colors.transparent,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.pill),
-            ),
-          ),
-          child: const Text(
-            'Continue',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-              letterSpacing: 0.3,
-            ),
-          ),
+          height: 52,
         ),
       ),
     );
   }
 }
-

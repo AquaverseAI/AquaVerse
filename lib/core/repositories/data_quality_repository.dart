@@ -1,3 +1,4 @@
+import '../network/network_failure.dart';
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/models.dart';
@@ -21,7 +22,8 @@ class DataQualityRepository {
       final res = await _api.getDataQuality();
       await _cache.write(_cacheKey, res.toJson());
       return res;
-    } catch (_) {
+    } catch (error) {
+      if (!isTransportFailure(error)) rethrow;
       final cached = await _cache.read(_cacheKey);
       if (cached != null) {
         try {
@@ -33,7 +35,8 @@ class DataQualityRepository {
       // rather than a false "healthy" signal.
       return const DataQualitySignal(
         isBlind: true,
-        suppressionReason: 'No cached data available. Connect to network to verify pond health.',
+        suppressionReason:
+            'No cached data available. Connect to network to verify pond health.',
       );
     }
   }

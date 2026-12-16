@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../config/environment_config.dart';
 import 'interceptors/auth_interceptor.dart';
 import 'interceptors/error_interceptor.dart';
+import 'interceptors/remote_test_interceptor.dart';
 import 'interceptors/logging_interceptor.dart';
 
 /// Creates and configures a Dio instance for AquaVerse API
@@ -19,20 +20,21 @@ class DioConfig {
       return _instance!;
     }
 
-    _instance = Dio(BaseOptions(
-      baseUrl: baseUrl,
-      connectTimeout: const Duration(seconds: 5),
-      receiveTimeout: const Duration(seconds: 10),
-      contentType: 'application/json',
-      validateStatus: (status) => status != null && status < 500,
-    ));
+    _instance = Dio(
+      BaseOptions(
+        baseUrl: baseUrl,
+        connectTimeout: const Duration(seconds: 5),
+        receiveTimeout: const Duration(seconds: 10),
+        contentType: 'application/json',
+        validateStatus: (status) =>
+            status != null && status >= 200 && status < 300,
+      ),
+    );
 
+    attachRemoteTestAccess(_instance!);
     // Add interceptors in order (outermost first)
     _instance!.interceptors.add(
-      AuthInterceptor(
-        secureStorage: secureStorage,
-        preferences: preferences,
-      ),
+      AuthInterceptor(secureStorage: secureStorage, preferences: preferences),
     );
 
     if (EnvironmentConfig.isDevelopment) {

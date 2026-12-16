@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'connection/connection.dart' as connection;
 
@@ -12,9 +13,10 @@ class PondsTable extends Table {
   RealColumn get depthM => real().nullable()();
   TextColumn get linerType => text().nullable()();
   TextColumn get waterSource => text().nullable()();
-  DateTimeColumn get stockingDate => dateTime().nullable()();                                                                                                                                                                                                                                                                                                                                                                                        
+  DateTimeColumn get stockingDate => dateTime().nullable()();
   TextColumn get species => text().nullable()();
-  IntColumn get status => integer().withDefault(const Constant(0))(); // enum PondStatus
+  IntColumn get status =>
+      integer().withDefault(const Constant(0))(); // enum PondStatus
   DateTimeColumn get lastUpdated => dateTime().nullable()();
 
   @override
@@ -70,13 +72,18 @@ class DashboardCacheTable extends Table {
   Set<Column> get primaryKey => {cacheKey};
 }
 
-@DriftDatabase(tables: [PondsTable, LogsTable, AlertsTable, DashboardCacheTable])
+@DriftDatabase(
+  tables: [PondsTable, LogsTable, AlertsTable, DashboardCacheTable],
+)
 class OutboxTable extends Table {
   TextColumn get id => text()();
   TextColumn get clientLogId => text()(); // Idempotency key
-  TextColumn get entityType => text()(); // 'log', 'media_commit', 'alert_ack', 'alert_feedback'
+  TextColumn get entityType =>
+      text()(); // 'log', 'media_commit', 'alert_ack', 'alert_feedback'
   TextColumn get payloadJson => text()();
-  TextColumn get status => text().withDefault(const Constant('pending'))(); // pending, syncing, synced, failed
+  TextColumn get status => text().withDefault(
+    const Constant('pending'),
+  )(); // pending, syncing, synced, failed
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get syncedAt => dateTime().nullable()();
   IntColumn get retryCount => integer().withDefault(const Constant(0))();
@@ -99,7 +106,9 @@ class LocalLogsTable extends Table {
   RealColumn get temperature => real().nullable()();
   RealColumn get salinity => real().nullable()();
   TextColumn get photoUrlsJson => text().withDefault(const Constant('[]'))();
-  IntColumn get syncStatus => integer().withDefault(const Constant(1))(); // 0=synced, 1=pending, 2=uploading, 3=failed
+  IntColumn get syncStatus => integer().withDefault(
+    const Constant(1),
+  )(); // 0=synced, 1=pending, 2=uploading, 3=failed
   TextColumn get notes => text().nullable()();
   DateTimeColumn get createdAt => dateTime()();
 
@@ -112,7 +121,9 @@ class PendingMediaTable extends Table {
   TextColumn get serverMediaId => text().nullable()();
   TextColumn get localFilePath => text()();
   TextColumn get uploadUrl => text().nullable()();
-  TextColumn get status => text().withDefault(const Constant('pending'))(); // pending, uploading, uploaded, committed, failed
+  TextColumn get status => text().withDefault(
+    const Constant('pending'),
+  )(); // pending, uploading, uploaded, committed, failed
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get committedAt => dateTime().nullable()();
 
@@ -126,25 +137,29 @@ class CachedUsersTable extends Table {
   TextColumn get phone => text().nullable()();
   TextColumn get role => text()();
   TextColumn get district => text().nullable()();
-  TextColumn get preferredLanguage => text().withDefault(const Constant('ta'))();
+  TextColumn get preferredLanguage =>
+      text().withDefault(const Constant('ta'))();
   DateTimeColumn get syncedAt => dateTime()();
 
   @override
   Set<Column> get primaryKey => {id};
 }
 
-@DriftDatabase(tables: [
-  PondsTable,
-  LogsTable,
-  AlertsTable,
-  DashboardCacheTable,
-  OutboxTable,
-  LocalLogsTable,
-  PendingMediaTable,
-  CachedUsersTable,
-])
+@DriftDatabase(
+  tables: [
+    PondsTable,
+    LogsTable,
+    AlertsTable,
+    DashboardCacheTable,
+    OutboxTable,
+    LocalLogsTable,
+    PendingMediaTable,
+    CachedUsersTable,
+  ],
+)
 class AppDatabase extends _$AppDatabase {
-  AppDatabase() : super(connection.openConnection());
+  AppDatabase({String? accountId})
+    : super(connection.openConnection(accountId));
   AppDatabase.forTesting(super.executor);
 
   @override
@@ -152,25 +167,25 @@ class AppDatabase extends _$AppDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) async {
-          await m.createAll();
-        },
-        onUpgrade: (m, from, to) async {
-          if (from < 2) {
-            await m.createTable(dashboardCacheTable);
-          }
-          if (from < 3) {
-            await m.createTable(outboxTable);
-            await m.createTable(localLogsTable);
-            await m.createTable(pendingMediaTable);
-            await m.createTable(cachedUsersTable);
-          }
-          if (from < 4) {
-            await m.deleteTable('alerts_table');
-            await m.createTable(alertsTable);
-          }
-        },
-      );
+    onCreate: (m) async {
+      await m.createAll();
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.createTable(dashboardCacheTable);
+      }
+      if (from < 3) {
+        await m.createTable(outboxTable);
+        await m.createTable(localLogsTable);
+        await m.createTable(pendingMediaTable);
+        await m.createTable(cachedUsersTable);
+      }
+      if (from < 4) {
+        await m.deleteTable('alerts_table');
+        await m.createTable(alertsTable);
+      }
+    },
+  );
 
   // -- Ponds Queries --
   Future<List<PondsTableData>> getAllPonds() => select(pondsTable).get();
@@ -184,33 +199,50 @@ class AppDatabase extends _$AppDatabase {
   Future<List<LogsTableData>> getLogsForPond(String pondId) {
     return (select(logsTable)
           ..where((t) => t.pondId.equals(pondId))
-          ..orderBy([(t) => OrderingTerm(expression: t.loggedAt, mode: OrderingMode.desc)]))
+          ..orderBy([
+            (t) =>
+                OrderingTerm(expression: t.loggedAt, mode: OrderingMode.desc),
+          ]))
         .get();
   }
-  Future<void> insertLog(LogsTableCompanion log) => into(logsTable).insert(log);
+
+  Future<void> insertLog(LogsTableCompanion log) =>
+      into(logsTable).insertOnConflictUpdate(log);
   Future<void> updateLogSyncStatus(String id, int syncStatus) {
-    return (update(logsTable)..where((t) => t.id.equals(id)))
-        .write(LogsTableCompanion(syncStatus: Value(syncStatus)));
+    return (update(logsTable)..where((t) => t.id.equals(id))).write(
+      LogsTableCompanion(syncStatus: Value(syncStatus)),
+    );
   }
 
   // -- Alerts Queries --
   Future<List<AlertsTableData>> getAllAlerts() {
-    return (select(alertsTable)..orderBy([(t) => OrderingTerm(expression: t.createdAt, mode: OrderingMode.desc)])).get();
+    return (select(alertsTable)..orderBy([
+          (t) => OrderingTerm(expression: t.createdAt, mode: OrderingMode.desc),
+        ]))
+        .get();
   }
+
   Future<void> insertAlerts(List<AlertsTableCompanion> alerts) async {
     await batch((batch) {
       batch.insertAllOnConflictUpdate(alertsTable, alerts);
     });
   }
+
   Future<void> markAlertAcknowledged(String id) {
-    return (update(alertsTable)..where((t) => t.id.equals(id))).write(AlertsTableCompanion(
-      acked: const Value(true),
-      ackedAt: Value(DateTime.now()),
-    ));
+    return (update(alertsTable)..where((t) => t.id.equals(id))).write(
+      AlertsTableCompanion(
+        acked: const Value(true),
+        ackedAt: Value(DateTime.now()),
+      ),
+    );
   }
 
   // -- Dashboard Cache Queries --
-  Future<void> upsertDashboardCache(String key, String blob, DateTime syncedAt) {
+  Future<void> upsertDashboardCache(
+    String key,
+    String blob,
+    DateTime syncedAt,
+  ) {
     return into(dashboardCacheTable).insertOnConflictUpdate(
       DashboardCacheTableCompanion(
         cacheKey: Value(key),
@@ -221,13 +253,17 @@ class AppDatabase extends _$AppDatabase {
   }
 
   Future<DashboardCacheTableData?> getDashboardCache(String key) {
-    return (select(dashboardCacheTable)..where((t) => t.cacheKey.equals(key))).getSingleOrNull();
+    return (select(
+      dashboardCacheTable,
+    )..where((t) => t.cacheKey.equals(key))).getSingleOrNull();
   }
 
   // -- Outbox Queries --
   Future<List<OutboxTableData>> getPendingOutboxItems() {
     return (select(outboxTable)
-          ..where((t) => t.status.equals('pending') | t.status.equals('syncing'))
+          ..where(
+            (t) => t.status.equals('pending') | t.status.equals('syncing'),
+          )
           ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
         .get();
   }
@@ -235,12 +271,37 @@ class AppDatabase extends _$AppDatabase {
   Future<void> insertOutboxItem(OutboxTableCompanion item) =>
       into(outboxTable).insertOnConflictUpdate(item);
 
+  Future<void> updateOutboxPayload(String id, String json) =>
+      (update(outboxTable)..where((t) => t.id.equals(id))).write(
+        OutboxTableCompanion(payloadJson: Value(json)),
+      );
+
+  Future<void> replaceLocalPhotoReference(
+    String logId,
+    String localId,
+    String mediaId,
+  ) async {
+    final local = await getLocalLogByClientLogId(logId);
+    if (local == null) return;
+    final ids = List<String>.from(jsonDecode(local.photoUrlsJson));
+    final next = jsonEncode(
+      ids.map((id) => id == localId ? mediaId : id).toList(),
+    );
+    await (update(localLogsTable)..where((t) => t.clientLogId.equals(logId)))
+        .write(LocalLogsTableCompanion(photoUrlsJson: Value(next)));
+    await (update(logsTable)..where((t) => t.id.equals(logId))).write(
+      LogsTableCompanion(photoUrlsJson: Value(next)),
+    );
+  }
+
   Future<void> updateOutboxStatus(String id, String status, {String? error}) {
     return (update(outboxTable)..where((t) => t.id.equals(id))).write(
       OutboxTableCompanion(
         status: Value(status),
         lastError: Value(error),
-        syncedAt: status == 'synced' ? Value(DateTime.now()) : const Value.absent(),
+        syncedAt: status == 'synced'
+            ? Value(DateTime.now())
+            : const Value.absent(),
       ),
     );
   }
@@ -251,7 +312,9 @@ class AppDatabase extends _$AppDatabase {
       updateOutboxStatus(id, 'failed', error: error);
 
   Future<void> incrementOutboxRetry(String id) async {
-    final item = await (select(outboxTable)..where((t) => t.id.equals(id))).getSingleOrNull();
+    final item = await (select(
+      outboxTable,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
     if (item != null) {
       await (update(outboxTable)..where((t) => t.id.equals(id))).write(
         OutboxTableCompanion(
@@ -266,7 +329,10 @@ class AppDatabase extends _$AppDatabase {
   Future<List<LocalLogsTableData>> getLocalLogsForPond(String pondId) {
     return (select(localLogsTable)
           ..where((t) => t.pondId.equals(pondId))
-          ..orderBy([(t) => OrderingTerm(expression: t.loggedAt, mode: OrderingMode.desc)]))
+          ..orderBy([
+            (t) =>
+                OrderingTerm(expression: t.loggedAt, mode: OrderingMode.desc),
+          ]))
         .get();
   }
 
@@ -274,12 +340,15 @@ class AppDatabase extends _$AppDatabase {
       into(localLogsTable).insertOnConflictUpdate(log);
 
   Future<void> updateLocalLogSyncStatus(String clientLogId, int syncStatus) {
-    return (update(localLogsTable)..where((t) => t.clientLogId.equals(clientLogId)))
+    return (update(localLogsTable)
+          ..where((t) => t.clientLogId.equals(clientLogId)))
         .write(LocalLogsTableCompanion(syncStatus: Value(syncStatus)));
   }
 
   Future<LocalLogsTableData?> getLocalLogByClientLogId(String clientLogId) {
-    return (select(localLogsTable)..where((t) => t.clientLogId.equals(clientLogId))).getSingleOrNull();
+    return (select(
+      localLogsTable,
+    )..where((t) => t.clientLogId.equals(clientLogId))).getSingleOrNull();
   }
 
   // -- Pending Media Queries --
@@ -292,12 +361,18 @@ class AppDatabase extends _$AppDatabase {
     String? serverMediaId,
     String? uploadUrl,
   }) {
-    return (update(pendingMediaTable)..where((t) => t.clientMediaId.equals(clientMediaId))).write(
+    return (update(
+      pendingMediaTable,
+    )..where((t) => t.clientMediaId.equals(clientMediaId))).write(
       PendingMediaTableCompanion(
         status: Value(status),
-        serverMediaId: serverMediaId != null ? Value(serverMediaId) : const Value.absent(),
+        serverMediaId: serverMediaId != null
+            ? Value(serverMediaId)
+            : const Value.absent(),
         uploadUrl: uploadUrl != null ? Value(uploadUrl) : const Value.absent(),
-        committedAt: status == 'committed' ? Value(DateTime.now()) : const Value.absent(),
+        committedAt: status == 'committed'
+            ? Value(DateTime.now())
+            : const Value.absent(),
       ),
     );
   }
@@ -312,4 +387,3 @@ class AppDatabase extends _$AppDatabase {
 
   Future<void> clearCachedUser() => delete(cachedUsersTable).go();
 }
-

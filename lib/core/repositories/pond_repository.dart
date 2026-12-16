@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:drift/drift.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../database/database.dart';
 import '../models/models.dart';
@@ -14,84 +15,95 @@ class PondRepository {
 
   PondRepository(this.db, this.api, this.cache);
 
+  PondsTableCompanion _cacheRow(Pond p) => PondsTableCompanion(
+    id: Value(p.id),
+    name: Value(p.name),
+    farmerId: Value(p.ownerUserId.isEmpty ? p.farmerId : p.ownerUserId),
+    location: Value(
+      p.location ??
+          [
+            p.village,
+            p.taluk,
+            p.district,
+          ].whereType<String>().where((v) => v.isNotEmpty).join(', '),
+    ),
+    areaSqM: Value(
+      p.areaHectares == null ? p.areaSqM : p.areaHectares! * 10000,
+    ),
+    depthM: Value(p.depthMeters ?? p.depthM),
+    linerType: Value(p.linerType),
+    waterSource: Value(p.waterSource),
+    stockingDate: Value(p.stockingDate),
+    species: Value(p.species),
+    status: Value(p.status.index),
+    lastUpdated: Value(p.updatedAt ?? p.lastUpdated),
+  );
+
+  Pond _fromCache(PondsTableData d) => Pond(
+    id: d.id,
+    name: d.name,
+    farmerId: d.farmerId,
+    location: d.location,
+    areaSqM: d.areaSqM,
+    depthM: d.depthM,
+    linerType: d.linerType,
+    waterSource: d.waterSource,
+    stockingDate: d.stockingDate,
+    species: d.species,
+    status: PondStatus.values[d.status],
+    lastUpdated: d.lastUpdated,
+  );
+
+  bool _offline(DioException e) =>
+      e.response == null &&
+      const [
+        DioExceptionType.connectionError,
+        DioExceptionType.connectionTimeout,
+        DioExceptionType.receiveTimeout,
+        DioExceptionType.sendTimeout,
+      ].contains(e.type);
+
   Future<void> syncPonds() async {
-    try {
-      final response = await api.getPonds();
-      for (final p in response.pondList) {
-        await db.insertOrUpdatePond(PondsTableCompanion(
-          id: Value(p.id),
-          name: Value(p.name),
-          farmerId: Value(p.farmerId),
-          location: Value(p.location),
-          areaSqM: Value(p.areaSqM),
-          depthM: Value(p.depthM),
-          linerType: Value(p.linerType),
-          waterSource: Value(p.waterSource),
-          stockingDate: Value(p.stockingDate),
-          species: Value(p.species),
-          status: Value(p.status.index),
-          lastUpdated: Value(p.lastUpdated),
-        ));
+    final rows = <String, PondsTableCompanion>{};
+    final seen = <String>{};
+    String? cursor;
+    do {
+      final response = await api.getPonds(cursor, 100);
+      for (final p in response.items) {
+        rows[p.id] = _cacheRow(p);
       }
-    } catch (_) {
-      // Offline or error — fallback to local Drift data implicitly
-    }
+      cursor = response.nextCursor;
+      if (cursor != null && !seen.add(cursor)) {
+        throw const FormatException('Repeated pond cursor');
+      }
+    } while (cursor != null);
+    await db.transaction(() async {
+      await db.clearPonds();
+      for (final row in rows.values) {
+        await db.insertOrUpdatePond(row);
+      }
+    });
   }
 
   Future<List<Pond>> getPonds() async {
-    await syncPonds();
-    final data = await db.getAllPonds();
-    return data.map((d) => Pond(
-      id: d.id,
-      name: d.name,
-      farmerId: d.farmerId,
-      location: d.location,
-      areaSqM: d.areaSqM,
-      depthM: d.depthM,
-      linerType: d.linerType,
-      waterSource: d.waterSource,
-      stockingDate: d.stockingDate,
-      species: d.species,
-      status: PondStatus.values[d.status],
-      lastUpdated: d.lastUpdated,
-    )).toList();
+    try {
+      await syncPonds();
+    } on DioException catch (e) {
+      if (!_offline(e) || (await db.getAllPonds()).isEmpty) rethrow;
+    }
+    return (await db.getAllPonds()).map(_fromCache).toList();
   }
 
   Future<Pond?> getPondById(String pondId) async {
+    if (pondId.isEmpty) return null;
     try {
       final p = await api.getPondDetails(pondId);
-      await db.insertOrUpdatePond(PondsTableCompanion(
-        id: Value(p.id),
-        name: Value(p.name),
-        farmerId: Value(p.farmerId),
-        location: Value(p.location),
-        areaSqM: Value(p.areaSqM),
-        depthM: Value(p.depthM),
-        linerType: Value(p.linerType),
-        waterSource: Value(p.waterSource),
-        stockingDate: Value(p.stockingDate),
-        species: Value(p.species),
-        status: Value(p.status.index),
-        lastUpdated: Value(p.lastUpdated),
-      ));
-    } catch (_) {}
-
+      await db.insertOrUpdatePond(_cacheRow(p));
+    } on DioException catch (e) {
+      if (!_offline(e)) rethrow;
+    }
     final d = await db.getPondById(pondId);
-    if (d == null) return null;
-    return Pond(
-      id: d.id,
-      name: d.name,
-      farmerId: d.farmerId,
-      location: d.location,
-      areaSqM: d.areaSqM,
-      depthM: d.depthM,
-      linerType: d.linerType,
-      waterSource: d.waterSource,
-      stockingDate: d.stockingDate,
-      species: d.species,
-      status: PondStatus.values[d.status],
-      lastUpdated: d.lastUpdated,
-    );
+    return d == null ? null : _fromCache(d);
   }
 
   Future<PondRisk> getPondRisk(String pondId) async {
@@ -100,7 +112,8 @@ class PondRepository {
       final raw = await api.getPondRisk(pondId);
       await cache.write(key, raw.toJson());
       return raw;
-    } catch (_) {
+    } on DioException catch (error) {
+      if (!_offline(error)) rethrow;
       final cached = await cache.read(key);
       if (cached != null) {
         try {
@@ -108,7 +121,7 @@ class PondRepository {
           return PondRisk.fromJson(decoded);
         } catch (_) {}
       }
-      return const PondRisk(tier: 'low');
+      throw StateError('No verified risk data available');
     }
   }
 
@@ -119,17 +132,20 @@ class PondRepository {
       final events = response.items;
       await cache.write(key, events.map((e) => e.toJson()).toList());
       return events;
-    } catch (_) {
+    } on DioException catch (error) {
+      if (!_offline(error)) rethrow;
       final cached = await cache.read(key);
       if (cached != null) {
         try {
           final decoded = jsonDecode(cached.blob);
           if (decoded is List) {
-            return decoded.map((e) => PondEvent.fromJson(e as Map<String, dynamic>)).toList();
+            return decoded
+                .map((e) => PondEvent.fromJson(e as Map<String, dynamic>))
+                .toList();
           }
         } catch (_) {}
       }
-      return [];
+      rethrow;
     }
   }
 }

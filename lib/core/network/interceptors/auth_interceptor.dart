@@ -1,3 +1,4 @@
+import '../session_refresh.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -8,10 +9,16 @@ class AuthInterceptor extends QueuedInterceptor {
   final FlutterSecureStorage secureStorage;
   final SharedPreferences preferences;
   late final SecureTokenStorage _tokenStorage;
+  final String? expectedAccountId;
+  final bool authOnly;
+  final SessionRefresh? refresh;
 
   AuthInterceptor({
     required this.secureStorage,
     required this.preferences,
+    this.expectedAccountId,
+    this.authOnly = false,
+    this.refresh,
   }) {
     _tokenStorage = SecureTokenStorage(
       secureStorage: secureStorage,
@@ -30,64 +37,49 @@ class AuthInterceptor extends QueuedInterceptor {
     }
 
     try {
-      final token = await _tokenStorage.getAccessToken();
-      if (token != null) {
-        options.headers['Authorization'] = 'Bearer $token';
+      var token = await _tokenStorage.getAccessToken();
+      final account = SecureTokenStorage.accountIdFromToken(token);
+      final scoped =
+          account != null &&
+          (authOnly
+              ? options.path == '/v1/auth/me'
+              : account == expectedAccountId);
+      if (scoped && refresh != null) {
+        token = await refresh!.tokenFor(account);
       }
-    } catch (e) {
-      // If token retrieval fails, continue without auth
-      // The error interceptor will handle 401s
-    }
-
-    return handler.next(options);
-  }
-
-  @override
-  Future<void> onError(
-    DioException err,
-    ErrorInterceptorHandler handler,
-  ) async {
-    // Handle 401 Unauthorized
-    if (err.response?.statusCode == 401) {
-      try {
-        // Try to refresh token
-        final refreshed = await _attemptTokenRefresh();
-        if (refreshed) {
-          // Retry the original request
-          final retryOptions = err.requestOptions;
-          final token = await _tokenStorage.getAccessToken();
-          retryOptions.headers['Authorization'] = 'Bearer $token';
-          return handler.resolve(await Dio().request(
-            retryOptions.path,
-            options: Options(
-              method: retryOptions.method,
-              headers: retryOptions.headers,
-            ),
-            data: retryOptions.data,
-            queryParameters: retryOptions.queryParameters,
-          ));
-        }
-      } catch (e) {
-        // Token refresh failed, let error pass through
+      final allowed =
+          scoped &&
+          token != null &&
+          !await _tokenStorage.isAccessTokenExpired() &&
+          SecureTokenStorage.accountIdFromToken(token) == account;
+      if (!allowed) {
+        return handler.reject(
+          DioException(
+            requestOptions: options,
+            type: DioExceptionType.cancel,
+            message: 'No active session for this account',
+          ),
+        );
       }
-    }
-
-    return handler.next(err);
-  }
-
-  Future<bool> _attemptTokenRefresh() async {
-    try {
-      final refreshToken = await _tokenStorage.getRefreshToken();
-      if (refreshToken == null) {
-        return false;
-      }
-
-      // In a real app, call /v1/auth/refresh endpoint
-      // For now, we'll just clear credentials on 401
-      // This requires implementing token refresh endpoint in the backend
-      return false;
-    } catch (e) {
-      return false;
+      options.headers['Authorization'] = 'Bearer $token';
+      return handler.next(options);
+    } on DioException catch (error) {
+      return handler.reject(
+        DioException(
+          requestOptions: options,
+          type: error.type,
+          response: error.response,
+          message: "Session refresh unavailable",
+        ),
+      );
+    } catch (_) {
+      return handler.reject(
+        DioException(
+          requestOptions: options,
+          type: DioExceptionType.cancel,
+          message: 'Session unavailable',
+        ),
+      );
     }
   }
 
@@ -98,6 +90,6 @@ class AuthInterceptor extends QueuedInterceptor {
       '/v1/auth/token',
       '/v1/health',
     ];
-    return publicEndpoints.any((endpoint) => path.contains(endpoint));
+    return publicEndpoints.any((endpoint) => path == endpoint);
   }
 }

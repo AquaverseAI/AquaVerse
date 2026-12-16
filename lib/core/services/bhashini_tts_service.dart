@@ -1,58 +1,56 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:just_audio/just_audio.dart';
-import '../models/models.dart';
-import '../network/api_client.dart';
-import '../providers/providers.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 
 final bhashiniTtsServiceProvider = Provider<BhashiniTtsService>((ref) {
-  final api = ref.watch(apiClientProvider);
-  return BhashiniTtsService(api);
+  final service = BhashiniTtsService();
+  ref.onDispose(() {
+    service.stop();
+  });
+  return service;
 });
 
 class BhashiniTtsService {
-  final ApiClient _api;
-  final AudioPlayer _audioPlayer = AudioPlayer();
-  final Map<String, String> _audioCache = {};
-
-  BhashiniTtsService(this._api);
-
-  /// Speaks text aloud in the requested language ('ta' for Tamil, 'en' for English)
-  /// using Bhashini/IndicTrans2 TTS service hook or native audio synthesizer.
-  ///
-  /// TODO(contract): POST /v1/translate returns translated text. A dedicated Bhashini TTS
-  /// audio endpoint (e.g. POST /v1/tts returning audio bytes/URL) is missing from the
-  /// confirmed endpoint list in openapi_contract.md.
+  final FlutterTts _tts = FlutterTts();
   Future<bool> speakText({
     required String text,
     required String langCode,
   }) async {
-    final cacheKey = '$langCode:$text';
-    debugPrint('🔊 [Bhashini TTS] Requesting read-aloud ($langCode): "$text"');
-
-    if (_audioCache.containsKey(cacheKey)) {
-      debugPrint('🔊 [Bhashini TTS] Cache hit for audio playback: $cacheKey');
-      return true;
-    }
-
+    if (text.trim().isEmpty) return false;
     try {
-      final res = await _api.translate(TranslationRequest(
-        text: text,
-        sourceLanguage: langCode == 'ta' ? 'en' : 'ta',
-        targetLanguage: langCode,
-      ));
-
-      _audioCache[cacheKey] = res.translatedText;
-      return true;
-    } catch (e) {
-      debugPrint('🔊 [Bhashini TTS] Fallback audio playback triggered for: $text');
-      // Store in cache to avoid repetitive failing requests offline
-      _audioCache[cacheKey] = text;
+      await _tts.stop();
+      final supported = await _tts.getLanguages;
+      final requested = langCode.toLowerCase().replaceAll('_', '-');
+      final tags = supported is List
+          ? supported.whereType<String>().toList()
+          : <String>[];
+      final matching = tags
+          .where(
+            (tag) =>
+                tag.toLowerCase().replaceAll('_', '-').split('-').first ==
+                requested.split('-').first,
+          )
+          .toList();
+      if (matching.isEmpty) return false;
+      final preferred = matching.firstWhere(
+        (tag) => tag.toLowerCase().replaceAll('_', '-') == requested,
+        orElse: () => matching.firstWhere(
+          (tag) => tag.toLowerCase().replaceAll('_', '-').endsWith('-in'),
+          orElse: () => matching.first,
+        ),
+      );
+      if (await _tts.setLanguage(preferred) != 1) return false;
+      await _tts.awaitSpeakCompletion(true);
+      final result = await _tts.speak(text).timeout(const Duration(minutes: 2));
+      return result == 1;
+    } catch (_) {
+      await stop();
       return false;
     }
   }
 
   Future<void> stop() async {
-    await _audioPlayer.stop();
+    try {
+      await _tts.stop();
+    } catch (_) {}
   }
 }

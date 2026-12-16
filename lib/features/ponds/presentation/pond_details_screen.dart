@@ -1,12 +1,12 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../core/models/models.dart';
+import '../../../core/localization/app_translations.dart';
 import '../../../core/providers/data_providers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_card.dart';
+import '../../../shared/widgets/data_screen_state.dart';
 import '../../../shared/widgets/staleness_badge.dart';
-import '../../../shared/widgets/status_disc.dart';
 
 class PondDetailsScreen extends ConsumerStatefulWidget {
   const PondDetailsScreen({super.key});
@@ -15,7 +15,8 @@ class PondDetailsScreen extends ConsumerStatefulWidget {
   ConsumerState<PondDetailsScreen> createState() => _PondDetailsScreenState();
 }
 
-class _PondDetailsScreenState extends ConsumerState<PondDetailsScreen> with SingleTickerProviderStateMixin {
+class _PondDetailsScreenState extends ConsumerState<PondDetailsScreen>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
   @override
@@ -32,19 +33,28 @@ class _PondDetailsScreenState extends ConsumerState<PondDetailsScreen> with Sing
 
   @override
   Widget build(BuildContext context) {
+    final currentLang = ref.watch(appLanguageProvider);
+    final isTamil = currentLang == 'ta';
     final currentPondAsync = ref.watch(currentPondProvider);
-    final pond = currentPondAsync.valueOrNull ?? const Pond(
-      id: 'TN-01-001',
-      name: 'North Pond 1',
-      status: PondStatus.good,
-    );
+    final pond = currentPondAsync.valueOrNull;
+    if (pond == null) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: DataScreenState(
+          loading: currentPondAsync.isLoading,
+          error: currentPondAsync.hasError,
+          emptyTitle: isTamil ? 'குளத் தகவல் இல்லை' : 'No pond selected',
+          onRetry: () => ref.invalidate(currentPondProvider),
+        ),
+      );
+    }
     final logsAsync = ref.watch(pondLogsProvider);
     final logs = logsAsync.valueOrNull ?? const [];
     final latestLog = logs.isNotEmpty ? logs.first : null;
 
-    final ph = latestLog?.ph ?? 7.8;
-    final dissolvedOxygen = latestLog?.dissolvedOxygen ?? 5.4;
-    final temperature = latestLog?.temperature ?? 28.5;
+    final ph = latestLog?.ph;
+    final dissolvedOxygen = latestLog?.dissolvedOxygen;
+    final temperature = latestLog?.temperature;
 
     return Scaffold(
       backgroundColor: AppColors.scaffoldBg,
@@ -63,28 +73,56 @@ class _PondDetailsScreenState extends ConsumerState<PondDetailsScreen> with Sing
                   children: [
                     Row(
                       children: [
-                        Text(pond.id, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white)),
+                        Expanded(
+                          child: Text(
+                            pond.name,
+                            style: const TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
                         const SizedBox(width: 10),
-                        const StatusDisc(status: PondStatusLevel.good, showLabel: true),
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Text(pond.name, style: TextStyle(fontSize: 14, color: Colors.white.withValues(alpha: 0.8))),
-                    Text(pond.location ?? '', style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: 0.6))),
+                    Text(
+                      pond.name,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Colors.white.withValues(alpha: 0.8),
+                      ),
+                    ),
+                    Text(
+                      pond.location ?? '',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.white.withValues(alpha: 0.6),
+                      ),
+                    ),
                   ],
                 ),
               ),
-              title: Text(pond.id, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
+              title: Text(
+                pond.name,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
             bottom: TabBar(
               controller: _tabController,
               indicatorColor: AppColors.brightMint,
               labelColor: Colors.white,
               unselectedLabelColor: Colors.white60,
-              tabs: const [
-                Tab(text: 'Summary'),
-                Tab(text: 'Charts'),
-                Tab(text: 'Logs'),
+              tabs: [
+                Tab(text: isTamil ? 'சுருக்கம்' : 'Summary'),
+                Tab(text: isTamil ? 'வரைபடங்கள்' : 'Charts'),
+                Tab(text: isTamil ? 'பதிவுகள்' : 'Logs'),
               ],
             ),
           ),
@@ -97,24 +135,49 @@ class _PondDetailsScreenState extends ConsumerState<PondDetailsScreen> with Sing
               padding: const EdgeInsets.all(16),
               child: Column(
                 children: [
-                  StalenessBadge(syncedAt: pond.lastUpdated),
+                  StalenessBadge(
+                    syncedAt: pond.lastUpdated,
+                    language: currentLang,
+                  ),
                   const SizedBox(height: 12),
 
                   // Pond info
                   AppCard(
                     child: Column(
                       children: [
-                        _InfoRow('Species', pond.species ?? '—'),
+                        _InfoRow(
+                          isTamil ? 'வளர்ப்பு இனம்' : 'Species',
+                          pond.species ?? '—',
+                        ),
                         const Divider(height: 1),
-                        _InfoRow('Area', '${pond.areaSqM?.toInt() ?? 0} m²'),
+                        _InfoRow(
+                          isTamil ? 'பரப்பளவு' : 'Area',
+                          '${pond.areaSqM?.toInt() ?? 0} m²',
+                        ),
                         const Divider(height: 1),
-                        _InfoRow('Depth', '${pond.depthM ?? 0} m'),
+                        _InfoRow(
+                          isTamil ? 'ஆழம்' : 'Depth',
+                          '${pond.depthM ?? 0} m',
+                        ),
                         const Divider(height: 1),
-                        _InfoRow('Liner Type', pond.linerType ?? '—'),
+                        _InfoRow(
+                          isTamil ? 'லைனர் வகை' : 'Liner Type',
+                          pond.linerType ?? '—',
+                        ),
                         const Divider(height: 1),
-                        _InfoRow('Water Source', pond.waterSource ?? '—'),
+                        _InfoRow(
+                          isTamil ? 'நீர் ஆதாரம்' : 'Water Source',
+                          pond.waterSource ?? '—',
+                        ),
                         const Divider(height: 1),
-                        _InfoRow('Stocking Date', _dateStr(pond.stockingDate ?? DateTime.now())),
+                        _InfoRow(
+                          isTamil
+                              ? 'இருப்பு வைக்கப்பட்ட தேதி'
+                              : 'Stocking Date',
+                          pond.stockingDate == null
+                              ? '—'
+                              : _dateStr(pond.stockingDate!),
+                        ),
                       ],
                     ),
                   ),
@@ -125,14 +188,41 @@ class _PondDetailsScreenState extends ConsumerState<PondDetailsScreen> with Sing
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Current Parameters', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                        Text(
+                          isTamil ? 'தற்போதைய அளவீடுகள்' : 'Current Parameters',
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
                         const SizedBox(height: 12),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceAround,
                           children: [
-                            _ParamDisc(label: 'pH', value: ph.toStringAsFixed(1), color: AppColors.seaGreen),
-                            _ParamDisc(label: 'DO', value: '${dissolvedOxygen.toStringAsFixed(1)} mg/L', color: dissolvedOxygen < 4.0 ? AppColors.critical : AppColors.success),
-                            _ParamDisc(label: 'Temp', value: '${temperature.toStringAsFixed(1)}°C', color: AppColors.aqua),
+                            _ParamDisc(
+                              label: 'pH',
+                              value: ph?.toStringAsFixed(1) ?? '—',
+                              color: AppColors.seaGreen,
+                            ),
+                            _ParamDisc(
+                              label: 'DO',
+                              value: dissolvedOxygen == null
+                                  ? '—'
+                                  : '${dissolvedOxygen.toStringAsFixed(1)} mg/L',
+                              color:
+                                  dissolvedOxygen == null ||
+                                      dissolvedOxygen < 4.0
+                                  ? AppColors.critical
+                                  : AppColors.success,
+                            ),
+                            _ParamDisc(
+                              label: isTamil ? 'வெப்பநிலை' : 'Temp',
+                              value: temperature == null
+                                  ? '—'
+                                  : '${temperature.toStringAsFixed(1)}°C',
+                              color: AppColors.aqua,
+                            ),
                           ],
                         ),
                       ],
@@ -148,37 +238,106 @@ class _PondDetailsScreenState extends ConsumerState<PondDetailsScreen> with Sing
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('7-Day DO Trend', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                  Text(
+                    isTamil ? '7 நாள் ஆக்சிஜன் போக்கு' : '7-Day DO Trend',
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
                   const SizedBox(height: 10),
                   AppCard(
                     child: SizedBox(
                       height: 160,
                       child: LineChart(
                         LineChartData(
-                          minY: 0, maxY: 9,
+                          minY: 0,
                           gridData: const FlGridData(show: false),
                           borderData: FlBorderData(show: false),
                           titlesData: FlTitlesData(
-                            leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, interval: 3, reservedSize: 24, getTitlesWidget: (v, _) => Text(v.toInt().toString(), style: const TextStyle(fontSize: 10, color: AppColors.textSecondary)))),
-                            bottomTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, getTitlesWidget: (v, _) {
-                              const days = ['M','T','W','T','F','S','S'];
-                              final i = v.toInt();
-                              if (i < 0 || i >= days.length) return const SizedBox.shrink();
-                              return Text(days[i], style: const TextStyle(fontSize: 10, color: AppColors.textSecondary));
-                            }, reservedSize: 16)),
-                            topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                            rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                            leftTitles: AxisTitles(
+                              sideTitles: SideTitles(
+                                showTitles: true,
+                                interval: 3,
+                                reservedSize: 24,
+                                getTitlesWidget: (v, _) => Text(
+                                  v.toInt().toString(),
+                                  style: const TextStyle(
+                                    fontSize: 10,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            bottomTitles: AxisTitles(
+                              sideTitles: SideTitles(
+                                showTitles: true,
+                                getTitlesWidget: (v, _) {
+                                  final days = logs
+                                      .where((l) => l.dissolvedOxygen != null)
+                                      .take(7)
+                                      .toList()
+                                      .reversed
+                                      .map(
+                                        (l) =>
+                                            '${l.loggedAt.day}/${l.loggedAt.month}',
+                                      )
+                                      .toList();
+                                  final i = v.toInt();
+                                  if (i < 0 || i >= days.length) {
+                                    return const SizedBox.shrink();
+                                  }
+                                  return Text(
+                                    days[i],
+                                    style: const TextStyle(
+                                      fontSize: 10,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  );
+                                },
+                                reservedSize: 16,
+                              ),
+                            ),
+                            topTitles: const AxisTitles(
+                              sideTitles: SideTitles(showTitles: false),
+                            ),
+                            rightTitles: const AxisTitles(
+                              sideTitles: SideTitles(showTitles: false),
+                            ),
                           ),
                           lineBarsData: [
                             LineChartBarData(
-                              spots: logs.isNotEmpty
-                                  ? logs.take(7).toList().reversed.toList().asMap().entries.map((e) => FlSpot(e.key.toDouble(), (e.value.dissolvedOxygen ?? 5.5).clamp(0.0, 9.0))).toList()
-                                  : const [FlSpot(0, 5.5), FlSpot(1, 5.8), FlSpot(2, 5.3), FlSpot(3, 5.7), FlSpot(4, 5.4), FlSpot(5, 5.6), FlSpot(6, 5.5)],
+                              spots: logs
+                                  .where((l) => l.dissolvedOxygen != null)
+                                  .take(7)
+                                  .toList()
+                                  .reversed
+                                  .toList()
+                                  .asMap()
+                                  .entries
+                                  .map(
+                                    (e) => FlSpot(
+                                      e.key.toDouble(),
+                                      e.value.dissolvedOxygen!,
+                                    ),
+                                  )
+                                  .toList(),
                               isCurved: true,
                               color: AppColors.seaGreen,
                               barWidth: 2.5,
                               dotData: const FlDotData(show: false),
-                              belowBarData: BarAreaData(show: true, gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [AppColors.seaGreen.withValues(alpha: 0.15), Colors.transparent])),
+                              belowBarData: BarAreaData(
+                                show: true,
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    AppColors.seaGreen.withValues(alpha: 0.15),
+                                    Colors.transparent,
+                                  ],
+                                ),
+                              ),
                             ),
                           ],
                         ),
@@ -186,22 +345,39 @@ class _PondDetailsScreenState extends ConsumerState<PondDetailsScreen> with Sing
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const Text('7-Day pH Trend', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                  Text(
+                    isTamil ? '7 நாள் pH போக்கு' : '7-Day pH Trend',
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
                   const SizedBox(height: 10),
                   AppCard(
                     child: SizedBox(
                       height: 120,
                       child: LineChart(
                         LineChartData(
-                          minY: 6, maxY: 10,
+                          minY: 0,
                           gridData: const FlGridData(show: false),
                           borderData: FlBorderData(show: false),
                           titlesData: const FlTitlesData(show: false),
                           lineBarsData: [
                             LineChartBarData(
-                              spots: logs.isNotEmpty
-                                  ? logs.take(7).toList().reversed.toList().asMap().entries.map((e) => FlSpot(e.key.toDouble(), (e.value.ph ?? 7.8).clamp(6.0, 10.0))).toList()
-                                  : const [FlSpot(0, 7.8), FlSpot(1, 7.9), FlSpot(2, 7.7), FlSpot(3, 8.0), FlSpot(4, 7.8), FlSpot(5, 7.9), FlSpot(6, 7.8)],
+                              spots: logs
+                                  .where((l) => l.ph != null)
+                                  .take(7)
+                                  .toList()
+                                  .reversed
+                                  .toList()
+                                  .asMap()
+                                  .entries
+                                  .map(
+                                    (e) =>
+                                        FlSpot(e.key.toDouble(), e.value.ph!),
+                                  )
+                                  .toList(),
                               isCurved: true,
                               color: AppColors.aqua,
                               barWidth: 2.5,
@@ -221,7 +397,10 @@ class _PondDetailsScreenState extends ConsumerState<PondDetailsScreen> with Sing
                 ? const Center(
                     child: Padding(
                       padding: EdgeInsets.all(32),
-                      child: Text('No logs recorded yet for this pond.', style: TextStyle(color: AppColors.textSecondary)),
+                      child: Text(
+                        'No logs recorded yet for this pond.',
+                        style: TextStyle(color: AppColors.textSecondary),
+                      ),
                     ),
                   )
                 : ListView.separated(
@@ -236,18 +415,37 @@ class _PondDetailsScreenState extends ConsumerState<PondDetailsScreen> with Sing
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: AppColors.seaGreen.withValues(alpha: 0.1),
+                                color: AppColors.seaGreen.withValues(
+                                  alpha: 0.1,
+                                ),
                                 borderRadius: BorderRadius.circular(8),
                               ),
-                              child: const Icon(Icons.edit_note_rounded, color: AppColors.seaGreen, size: 18),
+                              child: const Icon(
+                                Icons.edit_note_rounded,
+                                color: AppColors.seaGreen,
+                                size: 18,
+                              ),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text('Log — ${_dateStr(l.loggedAt)}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
-                                  Text('Feed: ${(l.feedGivenKg ?? 0).toStringAsFixed(1)} kg · DO: ${(l.dissolvedOxygen ?? 0).toStringAsFixed(1)} mg/L · Mortalities: ${l.mortalityCount ?? 0}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                                  Text(
+                                    'Log — ${_dateStr(l.loggedAt)}',
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.textPrimary,
+                                    ),
+                                  ),
+                                  Text(
+                                    'Feed: ${(l.feedGivenKg ?? 0).toStringAsFixed(1)} kg · DO: ${(l.dissolvedOxygen ?? 0).toStringAsFixed(1)} mg/L · Mortalities: ${l.mortalityCount ?? 0}',
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
@@ -274,9 +472,31 @@ class _InfoRow extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 10),
     child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(width: 120, child: Text(label, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary))),
-        Expanded(child: Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary))),
+        Expanded(
+          flex: 5,
+          child: Text(
+            label,
+            style: const TextStyle(
+              fontSize: 13,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          flex: 6,
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
+            ),
+          ),
+        ),
       ],
     ),
   );
@@ -286,22 +506,45 @@ class _ParamDisc extends StatelessWidget {
   final String label;
   final String value;
   final Color color;
-  const _ParamDisc({required this.label, required this.value, required this.color});
+  const _ParamDisc({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
 
   @override
   Widget build(BuildContext context) => Column(
     children: [
       Container(
-        width: 64, height: 64,
+        width: 64,
+        height: 64,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: color.withValues(alpha: 0.1),
           border: Border.all(color: color.withValues(alpha: 0.3), width: 2),
         ),
-        child: Center(child: Text(value.split(' ')[0], style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: color))),
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(4.0),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                value.split(' ')[0],
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                  color: color,
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
       const SizedBox(height: 4),
-      Text(label, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+      Text(
+        label,
+        style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+      ),
     ],
   );
 }

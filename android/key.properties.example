@@ -1,0 +1,4 @@
+storeFile=/absolute/private/path/to/upload-keystore.jks
+storePassword=REPLACE_LOCALLY
+keyAlias=REPLACE_LOCALLY
+keyPassword=REPLACE_LOCALLY

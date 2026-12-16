@@ -1,3 +1,4 @@
+import '../../../shared/widgets/data_screen_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,92 +23,126 @@ class CropScreen extends ConsumerWidget {
     final eventsAsync = ref.watch(pondEventsProvider);
     final rawEvents = eventsAsync.valueOrNull ?? const [];
 
-    final pondId = pond?.name ?? pond?.id ?? 'TN-01-001';
-    final species = pond?.species ?? 'L. vannamei';
-    final stockingDate = pond?.stockingDate ?? DateTime.now().subtract(const Duration(days: 42));
+    if (pond == null ||
+        logsAsync.hasError ||
+        eventsAsync.hasError ||
+        logsAsync.isLoading ||
+        eventsAsync.isLoading) {
+      return Scaffold(
+        appBar: AppBar(title: Text(currentLang == 'ta' ? 'வளர்ப்பு' : 'Crop')),
+        body: DataScreenState(
+          loading:
+              pondAsync.isLoading ||
+              logsAsync.isLoading ||
+              eventsAsync.isLoading,
+          error:
+              pondAsync.hasError || logsAsync.hasError || eventsAsync.hasError,
+          emptyTitle: currentLang == 'ta'
+              ? 'குளத் தகவல் இல்லை'
+              : 'No pond selected',
+          onRetry: () {
+            ref.invalidate(currentPondProvider);
+            ref.invalidate(pondLogsProvider);
+            ref.invalidate(pondEventsProvider);
+          },
+        ),
+      );
+    }
+
+    final pondId = pond.name;
+    final species = pond.species ?? '—';
+    final stockingDate = pond.stockingDate;
     final now = DateTime.now();
-    final doc = now.difference(stockingDate).inDays.clamp(0, 365);
+    final doc = stockingDate == null
+        ? null
+        : now.difference(stockingDate).inDays;
+    final feedRecords = logs.where((l) => l.feedGivenKg != null).toList();
+    final cumulativeFeed = feedRecords.isEmpty
+        ? '—'
+        : '${feedRecords.fold<double>(0, (sum, l) => sum + l.feedGivenKg!).toStringAsFixed(1)} kg';
+    const unavailable = '—';
 
-    // Aggregate metrics from real pond logs
-    final cumulativeFeedKg = logs.fold<double>(0.0, (sum, l) => sum + (l.feedGivenKg ?? 0.0));
-    final totalMortalities = logs.fold<int>(0, (sum, l) => sum + (l.mortalityCount ?? 0));
-
-    // Realistic estimates based on pond area and feed data
-    final areaSqM = pond?.areaSqM ?? 4000.0;
-    final estimatedBiomassKg = cumulativeFeedKg > 0 ? (cumulativeFeedKg / 1.35) : (areaSqM * 0.8);
-    final fcr = estimatedBiomassKg > 0 && cumulativeFeedKg > 0 ? (cumulativeFeedKg / estimatedBiomassKg) : 1.35;
-    final expectedHarvestKg = (areaSqM * 1.15).clamp(1000.0, 15000.0);
-    const costPerKg = 210.0;
-    const marketPricePerKg = 380.0;
-    final profitPerKg = (marketPricePerKg - costPerKg).clamp(50.0, 300.0);
-    final expectedProfitMin = expectedHarvestKg * profitPerKg * 0.85;
-    final expectedProfitMax = expectedHarvestKg * profitPerKg * 1.15;
+    final isTamil = currentLang == 'ta';
 
     // Timeline events
     final List<CropEvent> timeline;
     if (rawEvents.isNotEmpty) {
-      timeline = rawEvents.map((e) => CropEvent(
-        label: e.type,
-        date: e.timestamp,
-        description: e.summary,
-        status: e.timestamp.isBefore(now) ? CropEventStatus.completed : CropEventStatus.upcoming,
-      )).toList();
+      timeline = rawEvents.map((e) {
+        String label = e.type;
+        String desc = e.summary;
+        if (isTamil) {
+          final t = e.type.toLowerCase();
+          final s = e.summary.toLowerCase();
+          if (t.contains('aerat') || s.contains('aerat')) {
+            label = 'காற்றோட்டம்';
+            desc = 'காற்றோட்டிகள் இயக்கப்பட்டன';
+          } else if (t.contains('feed') || s.contains('feed')) {
+            label = 'தீவனம்';
+            desc = s.contains('morning')
+                ? 'காலைத் தீவனம் வழங்கப்பட்டது'
+                : 'தீவனம் வழங்கப்பட்டது';
+          } else if (t.contains('probiotic') ||
+              s.contains('probiotic') ||
+              t.contains('treatment')) {
+            label = 'நீர் மேலாண்மை';
+            desc = 'நீர் புரோபயாடிக் இடப்பட்டது';
+          } else if (t.contains('photo') || s.contains('photo')) {
+            label = 'புகைப்படம்';
+            desc = 'குளத்துப் புகைப்படம் சமர்ப்பிக்கப்பட்டது';
+          }
+        }
+        return CropEvent(
+          label: label,
+          date: e.timestamp,
+          description: desc,
+          status: e.timestamp.isBefore(now)
+              ? CropEventStatus.completed
+              : CropEventStatus.upcoming,
+        );
+      }).toList();
     } else {
-      timeline = [
-        CropEvent(
-          label: currentLang == 'ta' ? 'இருப்பு வைக்கப்பட்டது' : 'Stocking Day',
-          date: stockingDate,
-          description: currentLang == 'ta' ? '$species குஞ்சுகள் இருப்பு வைக்கப்பட்டன' : 'Post-larvae ($species) stocked',
-          status: CropEventStatus.completed,
-        ),
-        CropEvent(
-          label: currentLang == 'ta' ? 'தற்போதைய நிலை (DOC $doc)' : 'Current Progress (DOC $doc)',
-          date: now,
-          description: currentLang == 'ta'
-              ? 'தீவனம்: ${cumulativeFeedKg.toStringAsFixed(1)} kg | இறப்பு: $totalMortalities'
-              : 'Cumulative feed: ${cumulativeFeedKg.toStringAsFixed(1)} kg | Total mortality: $totalMortalities',
-          status: CropEventStatus.active,
-        ),
-        CropEvent(
-          label: currentLang == 'ta' ? 'மாதாந்திர மாதிரி சோதனை' : 'Mid-Cycle Sampling',
-          date: stockingDate.add(const Duration(days: 60)),
-          description: currentLang == 'ta' ? 'சராசரி உடல் எடை (ABW) சோதனை' : 'Average body weight (ABW) & health check',
-          status: doc >= 60 ? CropEventStatus.completed : CropEventStatus.upcoming,
-        ),
-        CropEvent(
-          label: currentLang == 'ta' ? 'திட்டமிடப்பட்ட அறுவடை' : 'Target Harvest',
-          date: stockingDate.add(const Duration(days: 100)),
-          description: currentLang == 'ta' ? 'இலக்கு: 30 எண்ணிக்கை / கிலோ' : 'Target count: ~30 pcs/kg',
-          status: doc >= 100 ? CropEventStatus.completed : CropEventStatus.upcoming,
-        ),
-      ];
+      timeline = [];
     }
 
-    final docLabel = currentLang == 'ta' ? 'வளர்ப்பு நாட்கள்' : 'Days of Culture';
-    final docVal = currentLang == 'ta' ? '$doc நாட்கள்' : '$doc days';
+    final docLabel = currentLang == 'ta'
+        ? 'வளர்ப்பு நாட்கள்'
+        : 'Days of Culture';
+    final docVal = doc == null
+        ? unavailable
+        : currentLang == 'ta'
+        ? '$doc நாட்கள்'
+        : '$doc days';
 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         leading: BackButton(onPressed: () => context.go('/today')),
         title: Text(
-          currentLang == 'ta' ? 'பயிர்ப் பருவம் — $pondId' : 'Crop / Cycle — $pondId',
+          currentLang == 'ta'
+              ? 'பயிர்ப் பருவம் — $pondId'
+              : 'Crop / Cycle — $pondId',
           style: const TextStyle(color: AppColors.textPrimary),
         ),
         actions: [
           IconButton(
             onPressed: () {
               final text =
-                'AquaVerse AI — Crop Summary\n'
-                'Pond: $pondId\n'
-                'Species: $species\n'
-                'DOC: $doc days\n'
-                'Cumulative Feed: ${cumulativeFeedKg.toStringAsFixed(1)} kg\n'
-                'FCR: ${fcr.toStringAsFixed(2)}\n'
-                'Expected Profit: ₹${_formatNum(expectedProfitMin)}–₹${_formatNum(expectedProfitMax)}';
+                  'AquaVerse AI — Crop Summary\n'
+                  'Pond: $pondId\n'
+                  'Species: $species\n'
+                  'DOC: $docVal\n'
+                  'Recorded feed: $cumulativeFeed\n'
+                  'FCR: unavailable\n'
+                  'Expected Profit: unavailable';
               Clipboard.setData(ClipboardData(text: text));
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(currentLang == 'ta' ? 'பயிர்ப் பருவ விவரம் நகலெடுக்கப்பட்டது' : 'Crop summary copied to clipboard')),
+                SnackBar(
+                  content: Text(
+                    currentLang == 'ta'
+                        ? 'பயிர்ப் பருவ விவரம் நகலெடுக்கப்பட்டது'
+                        : 'Crop summary copied to clipboard',
+                  ),
+                ),
               );
             },
             icon: const Icon(Icons.share_rounded, color: AppColors.textPrimary),
@@ -133,12 +168,38 @@ class CropScreen extends ConsumerWidget {
                 physics: const NeverScrollableScrollPhysics(),
                 crossAxisSpacing: 10,
                 mainAxisSpacing: 10,
-                childAspectRatio: 2.1,
+                childAspectRatio: 1.5,
                 children: [
-                  _MetricCard(label: docLabel, value: docVal, icon: Icons.calendar_today_rounded, color: AppColors.primary500),
-                  _MetricCard(label: 'Est. FCR', value: fcr.toStringAsFixed(2), icon: Icons.bar_chart_rounded, color: AppColors.primary700),
-                  _MetricCard(label: currentLang == 'ta' ? 'உற்பத்திச் செலவு/கிலோ' : 'Cost/kg', value: '₹${costPerKg.toInt()}', icon: Icons.account_balance_wallet_rounded, color: AppColors.warning),
-                  _MetricCard(label: currentLang == 'ta' ? 'சந்தை விலை/கிலோ' : 'Market Price/kg', value: '₹${marketPricePerKg.toInt()}', icon: Icons.trending_up_rounded, color: AppColors.green600),
+                  _MetricCard(
+                    label: docLabel,
+                    value: docVal,
+                    icon: Icons.calendar_today_rounded,
+                    color: AppColors.primary500,
+                  ),
+                  _MetricCard(
+                    label: currentLang == 'ta'
+                        ? 'மதிப்பிடப்பட்ட FCR'
+                        : 'Est. FCR',
+                    value: unavailable,
+                    icon: Icons.bar_chart_rounded,
+                    color: AppColors.primary700,
+                  ),
+                  _MetricCard(
+                    label: currentLang == 'ta'
+                        ? 'உற்பத்திச் செலவு/கிலோ'
+                        : 'Cost/kg',
+                    value: unavailable,
+                    icon: Icons.account_balance_wallet_rounded,
+                    color: AppColors.warning,
+                  ),
+                  _MetricCard(
+                    label: currentLang == 'ta'
+                        ? 'சந்தை விலை/கிலோ'
+                        : 'Market Price/kg',
+                    value: unavailable,
+                    icon: Icons.trending_up_rounded,
+                    color: AppColors.green600,
+                  ),
                 ],
               ),
               const SizedBox(height: 16),
@@ -154,7 +215,11 @@ class CropScreen extends ConsumerWidget {
                         color: AppColors.green600.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Icon(Icons.currency_rupee_rounded, color: AppColors.green600, size: 22),
+                      child: const Icon(
+                        Icons.currency_rupee_rounded,
+                        color: AppColors.green600,
+                        size: 22,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -162,20 +227,37 @@ class CropScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            currentLang == 'ta' ? 'எதிர்பார்க்கப்படும் லாபம்' : 'Expected Profit',
-                            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                            currentLang == 'ta'
+                                ? 'எதிர்பார்க்கப்படும் லாபம்'
+                                : 'Expected Profit',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                            ),
                           ),
                           const SizedBox(height: 2),
-                          Text(
-                            '₹${_formatNum(expectedProfitMin)} – ₹${_formatNum(expectedProfitMax)}',
-                            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.green600),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              unavailable,
+                              style: const TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.green600,
+                              ),
+                            ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             currentLang == 'ta'
                                 ? 'மதிப்பீடு — அறுவடை எடை மற்றும் சந்தை விலையைப் பொறுத்தது'
-                                : 'Range estimate — actual depends on harvest weight & market price',
-                            style: const TextStyle(fontSize: 11, color: AppColors.textSecondary, height: 1.3),
+                                : 'Unavailable: verified harvest and price inputs required',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: AppColors.textSecondary,
+                              height: 1.3,
+                            ),
                           ),
                         ],
                       ),
@@ -188,41 +270,103 @@ class CropScreen extends ConsumerWidget {
               // ── Additional metrics row ────────────────────────────────────────
               Row(
                 children: [
-                  Expanded(child: AppCard(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(
-                        currentLang == 'ta' ? 'மொத்தத் தீவனம்' : 'Cumulative Feed',
-                        style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                  Expanded(
+                    child: AppCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            currentLang == 'ta'
+                                ? 'மொத்தத் தீவனம்'
+                                : 'Cumulative Feed',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: AppColors.textSecondary,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 4),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              cumulativeFeed,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 4),
-                      Text('${cumulativeFeedKg.toStringAsFixed(1)} kg', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-                    ]),
-                  )),
+                    ),
+                  ),
                   const SizedBox(width: 10),
-                  Expanded(child: AppCard(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(
-                        currentLang == 'ta' ? 'எதிர்பார்க்கப்படும் அறுவடை' : 'Expected Harvest',
-                        style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                  Expanded(
+                    child: AppCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            currentLang == 'ta'
+                                ? 'எதிர்பார்க்கப்படும் அறுவடை'
+                                : 'Expected Harvest',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: AppColors.textSecondary,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 4),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              unavailable,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 4),
-                      Text('${expectedHarvestKg.toInt()} kg', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-                    ]),
-                  )),
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 20),
 
               // ── Timeline ──────────────────────────────────────────────────────
               Text(
-                currentLang == 'ta' ? 'பயிர்ப் பருவக் காலவரிசை' : 'Crop Timeline',
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                currentLang == 'ta'
+                    ? 'பயிர்ப் பருவக் காலவரிசை'
+                    : 'Crop Timeline',
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
               ),
               const SizedBox(height: 12),
 
+              if (timeline.isEmpty)
+                Text(
+                  isTamil
+                      ? 'பதிவுகள் கிடைக்கவில்லை'
+                      : 'No recorded crop events',
+                ),
               ...timeline.asMap().entries.map((e) {
                 final isLast = e.key == timeline.length - 1;
-                return _TimelineItem(event: e.value, isLast: isLast);
+                return _TimelineItem(
+                  event: e.value,
+                  isLast: isLast,
+                  isTamil: isTamil,
+                );
               }),
 
               const SizedBox(height: 24),
@@ -234,21 +378,24 @@ class CropScreen extends ConsumerWidget {
         currentIndex: 4,
         onTap: (i) {
           switch (i) {
-            case 0: context.go('/today'); break;
-            case 1: context.go('/log'); break;
-            case 2: context.go('/ask'); break;
-            case 3: context.go('/alerts'); break;
-            case 4: break;
+            case 0:
+              context.go('/today');
+              break;
+            case 1:
+              context.go('/log');
+              break;
+            case 2:
+              context.go('/ask');
+              break;
+            case 3:
+              context.go('/alerts');
+              break;
+            case 4:
+              break;
           }
         },
       ),
     );
-  }
-
-  String _formatNum(double n) {
-    if (n >= 100000) return '${(n / 100000).toStringAsFixed(2)}L';
-    if (n >= 1000) return '${(n / 1000).toStringAsFixed(0)}K';
-    return n.toInt().toString();
   }
 }
 
@@ -257,7 +404,12 @@ class _MetricCard extends StatelessWidget {
   final String value;
   final IconData icon;
   final Color color;
-  const _MetricCard({required this.label, required this.value, required this.icon, required this.color});
+  const _MetricCard({
+    required this.label,
+    required this.value,
+    required this.icon,
+    required this.color,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -278,10 +430,30 @@ class _MetricCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Text(label, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 const SizedBox(height: 2),
-                Text(value, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: color)),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    value,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: color,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -294,7 +466,12 @@ class _MetricCard extends StatelessWidget {
 class _TimelineItem extends StatelessWidget {
   final CropEvent event;
   final bool isLast;
-  const _TimelineItem({required this.event, required this.isLast});
+  final bool isTamil;
+  const _TimelineItem({
+    required this.event,
+    required this.isLast,
+    this.isTamil = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -343,13 +520,33 @@ class _TimelineItem extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(event.label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: event.status == CropEventStatus.upcoming ? AppColors.textSecondary : AppColors.textPrimary)),
+                  Text(
+                    event.label,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: event.status == CropEventStatus.upcoming
+                          ? AppColors.textSecondary
+                          : AppColors.textPrimary,
+                    ),
+                  ),
                   const SizedBox(height: 2),
-                  Text(event.description, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, height: 1.4)),
+                  Text(
+                    event.description,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                      height: 1.4,
+                    ),
+                  ),
                   const SizedBox(height: 2),
                   Text(
                     _dateLabel(event.date),
-                    style: const TextStyle(fontSize: 11, color: AppColors.primary500, fontWeight: FontWeight.w600),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.primary500,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ],
               ),
@@ -361,8 +558,38 @@ class _TimelineItem extends StatelessWidget {
   }
 
   String _dateLabel(DateTime d) {
+    if (isTamil) {
+      const taMonths = [
+        'ஜன',
+        'பிப்',
+        'மார்',
+        'ஏப்',
+        'மே',
+        'ஜூன்',
+        'ஜூலை',
+        'ஆக',
+        'செப்',
+        'அக்',
+        'நவ',
+        'டிச',
+      ];
+      return '${d.day} ${taMonths[d.month - 1]} ${d.year}';
+    }
     return '${d.day} ${_months[d.month - 1]} ${d.year}';
   }
 
-  static const _months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  static const _months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
 }

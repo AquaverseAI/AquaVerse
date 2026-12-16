@@ -7,6 +7,7 @@ class OnboardingState {
   final String selectedLanguage;
   final String mobileNumber;
   final String otpCode;
+  final String? devOtp;
   final String selectedRole;
   final String? verifiedRole;
   final bool isLoading;
@@ -19,9 +20,10 @@ class OnboardingState {
   final bool isRoleExplicitlySet;
 
   const OnboardingState({
-    this.selectedLanguage = 'ta',
+    this.selectedLanguage = 'en',
     this.mobileNumber = '',
     this.otpCode = '',
+    this.devOtp,
     this.selectedRole = 'farmer',
     this.verifiedRole,
     this.isLoading = false,
@@ -37,6 +39,7 @@ class OnboardingState {
     String? selectedLanguage,
     String? mobileNumber,
     String? otpCode,
+    Object? devOtp = _sentinel,
     String? selectedRole,
     String? verifiedRole,
     bool? isLoading,
@@ -49,23 +52,27 @@ class OnboardingState {
       selectedLanguage: selectedLanguage ?? this.selectedLanguage,
       mobileNumber: mobileNumber ?? this.mobileNumber,
       otpCode: otpCode ?? this.otpCode,
+      devOtp: devOtp == _sentinel ? this.devOtp : devOtp as String?,
       selectedRole: selectedRole ?? this.selectedRole,
       verifiedRole: verifiedRole ?? this.verifiedRole,
       isLoading: isLoading ?? this.isLoading,
-      errorMessage: errorMessage == _sentinel ? this.errorMessage : errorMessage as String?,
+      errorMessage: errorMessage == _sentinel
+          ? this.errorMessage
+          : errorMessage as String?,
       resendCountdown: resendCountdown ?? this.resendCountdown,
       isOtpInvalid: isOtpInvalid ?? this.isOtpInvalid,
       isRoleExplicitlySet: isRoleExplicitlySet ?? this.isRoleExplicitlySet,
     );
   }
 
-  bool get isMobileValid => mobileNumber.replaceAll(RegExp(r'\D'), '').length == 10;
+  bool get isMobileValid => RegExp(
+    r'^[6-9]\d{9}$',
+  ).hasMatch(mobileNumber.replaceAll(RegExp(r'\D'), ''));
   bool get isOtpValid => otpCode.trim().length == 6;
 
   /// True when Continue can be tapped on the Role Selection screen.
   bool get canContinueFromRoleSelection => isRoleExplicitlySet;
 }
-
 
 class OnboardingController extends StateNotifier<OnboardingState> {
   final AuthApiService _authApiService;
@@ -80,12 +87,17 @@ class OnboardingController extends StateNotifier<OnboardingState> {
   }
 
   void selectLanguage(String languageCode) {
+    if (!OnboardingFlagStore.supportedLanguages.contains(languageCode)) return;
     state = state.copyWith(selectedLanguage: languageCode);
   }
 
   void setMobileNumber(String mobile) {
     final cleanMobile = mobile.replaceAll(RegExp(r'\D'), '');
-    state = state.copyWith(mobileNumber: cleanMobile, errorMessage: null);
+    state = state.copyWith(
+      mobileNumber: cleanMobile,
+      errorMessage: null,
+      devOtp: null,
+    );
   }
 
   void setOtpCode(String code) {
@@ -94,6 +106,10 @@ class OnboardingController extends StateNotifier<OnboardingState> {
       errorMessage: null,
       isOtpInvalid: false,
     );
+  }
+
+  void resetOtpInput() {
+    state = state.copyWith(otpCode: '', isLoading: false);
   }
 
   /// Marks the role as explicitly selected by the user on RoleSelectionScreen.
@@ -113,6 +129,7 @@ class OnboardingController extends StateNotifier<OnboardingState> {
     state = state.copyWith(
       verifiedRole: null,
       otpCode: '',
+      devOtp: null,
       errorMessage: null,
       isOtpInvalid: false,
       isRoleExplicitlySet: false,
@@ -120,17 +137,21 @@ class OnboardingController extends StateNotifier<OnboardingState> {
   }
 
   Future<bool> sendOtp() async {
+    if (state.isLoading) return false;
     if (!state.isMobileValid) {
-      state = state.copyWith(errorMessage: 'Please enter a valid 10-digit mobile number');
+      state = state.copyWith(
+        errorMessage: 'Please enter a valid 10-digit mobile number',
+      );
       return false;
     }
 
-    state = state.copyWith(isLoading: true, errorMessage: null);
+    state = state.copyWith(isLoading: true, errorMessage: null, devOtp: null);
     try {
       final response = await _authApiService.requestOtp(state.mobileNumber);
       state = state.copyWith(isLoading: false);
 
       if (response.success) {
+        state = state.copyWith(devOtp: response.devOtp);
         startResendTimer();
         return true;
       } else {
@@ -160,6 +181,7 @@ class OnboardingController extends StateNotifier<OnboardingState> {
   }
 
   Future<bool> verifyOtp() async {
+    if (state.isLoading) return false;
     if (!state.isOtpValid) {
       state = state.copyWith(
         errorMessage: 'Please enter a 6-digit OTP code',
@@ -167,7 +189,11 @@ class OnboardingController extends StateNotifier<OnboardingState> {
       );
       return false;
     }
-    state = state.copyWith(isLoading: true, errorMessage: null, isOtpInvalid: false);
+    state = state.copyWith(
+      isLoading: true,
+      errorMessage: null,
+      isOtpInvalid: false,
+    );
     try {
       final response = await _authApiService.verifyOtp(
         state.mobileNumber,
@@ -179,7 +205,8 @@ class OnboardingController extends StateNotifier<OnboardingState> {
       if (response.success) {
         if (response.role == null || response.role!.isEmpty) {
           state = state.copyWith(
-            errorMessage: 'Authentication failed: No verified role assigned by server.',
+            errorMessage:
+                'Authentication failed: No verified role assigned by server.',
             isOtpInvalid: true,
           );
           return false;
@@ -187,6 +214,7 @@ class OnboardingController extends StateNotifier<OnboardingState> {
 
         final verifiedRole = response.role!;
         state = state.copyWith(
+          devOtp: null,
           verifiedRole: verifiedRole,
           selectedRole: verifiedRole,
         );
@@ -203,7 +231,8 @@ class OnboardingController extends StateNotifier<OnboardingState> {
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        errorMessage: 'Verification failed. Please check your connection and try again.',
+        errorMessage:
+            'Verification failed. Please check your connection and try again.',
         isOtpInvalid: true,
       );
       return false;
@@ -233,6 +262,6 @@ class OnboardingController extends StateNotifier<OnboardingState> {
 
 final onboardingControllerProvider =
     StateNotifierProvider<OnboardingController, OnboardingState>((ref) {
-  final authService = ref.watch(authApiServiceProvider);
-  return OnboardingController(authService);
-});
+      final authService = ref.watch(authApiServiceProvider);
+      return OnboardingController(authService);
+    });

@@ -4,25 +4,19 @@ import '../models/models.dart';
 
 part 'api_client.g.dart';
 
-@RestApi(baseUrl: 'https://api.aquaverse.ai')
+@RestApi()
 abstract class ApiClient {
   factory ApiClient(Dio dio, {String baseUrl}) = _ApiClient;
 
   // ── AUTHENTICATION ───────────────────────────────────────────────────────
   @POST('/v1/auth/otp/request')
-  Future<OtpRequestResponse> requestOtp(
-    @Body() Map<String, dynamic> body,
-  );
+  Future<OtpRequestResponse> requestOtp(@Body() Map<String, dynamic> body);
 
   @POST('/v1/auth/otp/verify')
-  Future<AuthTokenResponse> verifyOtp(
-    @Body() Map<String, dynamic> body,
-  );
+  Future<AuthTokenResponse> verifyOtp(@Body() Map<String, dynamic> body);
 
   @POST('/v1/auth/token')
-  Future<AuthTokenResponse> staffTokenLogin(
-    @Body() Map<String, dynamic> body,
-  );
+  Future<AuthTokenResponse> staffTokenLogin(@Body() Map<String, dynamic> body);
 
   @GET('/v1/auth/me')
   Future<User> getMe();
@@ -63,9 +57,7 @@ abstract class ApiClient {
 
   // ── DATA QUALITY ─────────────────────────────────────────────────────────
   @GET('/v1/data-quality')
-  Future<DataQualitySignal> getDataQuality([
-    @Query('pond_id') String? pondId,
-  ]);
+  Future<DataQualitySignal> getDataQuality([@Query('pond_id') String? pondId]);
 
   // ── LOGS ─────────────────────────────────────────────────────────────────
   @GET('/v1/logs')
@@ -85,7 +77,10 @@ abstract class ApiClient {
   );
 
   @POST('/v1/media/{media_id}/commit')
-  Future<MediaCommitResponse> commitMedia(@Path('media_id') String mediaId);
+  Future<MediaCommitResponse> commitMedia(
+    @Path('media_id') String mediaId, [
+    @Body() Map<String, dynamic>? body,
+  ]);
 
   // ── ALERTS ───────────────────────────────────────────────────────────────
   @GET('/v1/alerts')
@@ -119,6 +114,24 @@ abstract class ApiClient {
 
   @POST('/v1/ask')
   Future<AskResponse> askAqua(@Body() AskRequest request);
+
+  // ── SENSOR INGEST & TELEMETRY ───────────────────────────────────────────
+  @POST('/v1/ingest/sensor/{pond_id}')
+  Future<Map<String, dynamic>> ingestSensorReading(
+    @Path('pond_id') String pondId,
+    @Body() Map<String, dynamic> body, [
+    @Header('X-Device-Key') String? deviceKey,
+  ]);
+
+  // ── DIGITAL TWIN & SIMULATION ────────────────────────────────────────────
+  @GET('/v1/twin/{pond_id}/state')
+  Future<Map<String, dynamic>> getTwinState(@Path('pond_id') String pondId);
+
+  @POST('/v1/twin/{pond_id}/whatif')
+  Future<Map<String, dynamic>> simulateWhatIf(
+    @Path('pond_id') String pondId,
+    @Body() Map<String, dynamic> body,
+  );
 
   // ── TRANSLATION ──────────────────────────────────────────────────────────
   @POST('/v1/translate')

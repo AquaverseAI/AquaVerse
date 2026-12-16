@@ -134,10 +134,13 @@ PondLog _$PondLogFromJson(Map<String, dynamic> json) => PondLog(
   createdAt: json['created_at'] == null
       ? null
       : DateTime.parse(json['created_at'] as String),
-  feedGivenKg: (json['feedGivenKg'] as num?)?.toDouble(),
-  mortalityCount: (json['mortalityCount'] as num?)?.toInt(),
-  feedTray: $enumDecodeNullable(_$FeedTrayStatusEnumMap, json['feedTray']),
-  waterColor: $enumDecodeNullable(_$WaterAppearanceEnumMap, json['waterColor']),
+  feedGivenKg: (json['feed_given_kg'] as num?)?.toDouble(),
+  mortalityCount: (json['mortality_count'] as num?)?.toInt(),
+  feedTray: $enumDecodeNullable(_$FeedTrayStatusEnumMap, json['feed_tray']),
+  waterColor: $enumDecodeNullable(
+    _$WaterAppearanceEnumMap,
+    json['water_color'],
+  ),
   photoUrls:
       (json['photoUrls'] as List<dynamic>?)?.map((e) => e as String).toList() ??
       const [],
@@ -164,10 +167,10 @@ Map<String, dynamic> _$PondLogToJson(PondLog instance) => <String, dynamic>{
   'source': instance.source,
   'client_log_id': instance.clientLogId,
   'created_at': instance.createdAt?.toIso8601String(),
-  'feedGivenKg': instance.feedGivenKg,
-  'mortalityCount': instance.mortalityCount,
-  'feedTray': _$FeedTrayStatusEnumMap[instance.feedTray],
-  'waterColor': _$WaterAppearanceEnumMap[instance.waterColor],
+  'feed_given_kg': instance.feedGivenKg,
+  'mortality_count': instance.mortalityCount,
+  'feed_tray': _$FeedTrayStatusEnumMap[instance.feedTray],
+  'water_color': _$WaterAppearanceEnumMap[instance.waterColor],
   'photoUrls': instance.photoUrls,
   'syncStatus': _$SyncStatusEnumMap[instance.syncStatus]!,
   'notes': instance.notes,
@@ -596,15 +599,17 @@ Map<String, dynamic> _$OtpRequestResponseToJson(OtpRequestResponse instance) =>
 AuthTokenResponse _$AuthTokenResponseFromJson(Map<String, dynamic> json) =>
     AuthTokenResponse(
       accessToken: json['access_token'] as String,
+      refreshToken: json['refresh_token'] as String?,
       tokenType: json['token_type'] as String? ?? 'bearer',
       expiresIn: (json['expires_in'] as num).toInt(),
       role: json['role'] as String,
-      isNewUser: json['is_new_user'] as bool,
+      isNewUser: json['is_new_user'] as bool? ?? false,
     );
 
 Map<String, dynamic> _$AuthTokenResponseToJson(AuthTokenResponse instance) =>
     <String, dynamic>{
       'access_token': instance.accessToken,
+      'refresh_token': instance.refreshToken,
       'token_type': instance.tokenType,
       'expires_in': instance.expiresIn,
       'role': instance.role,
@@ -731,34 +736,34 @@ Map<String, dynamic> _$AskResponseToJson(AskResponse instance) =>
 TranslationRequest _$TranslationRequestFromJson(Map<String, dynamic> json) =>
     TranslationRequest(
       text: json['text'] as String,
-      targetLanguage: json['targetLanguage'] as String,
-      sourceLanguage: json['sourceLanguage'] as String?,
+      targetLanguage: json['target_lang'] as String,
+      sourceLanguage: json['source_lang'] as String?,
     );
 
 Map<String, dynamic> _$TranslationRequestToJson(TranslationRequest instance) =>
     <String, dynamic>{
       'text': instance.text,
-      'targetLanguage': instance.targetLanguage,
-      'sourceLanguage': instance.sourceLanguage,
+      'target_lang': instance.targetLanguage,
+      'source_lang': instance.sourceLanguage,
     };
 
 TranslationResponse _$TranslationResponseFromJson(Map<String, dynamic> json) =>
     TranslationResponse(
-      originalText: json['originalText'] as String,
-      translatedText: json['translatedText'] as String,
-      sourceLanguage: json['sourceLanguage'] as String,
-      targetLanguage: json['targetLanguage'] as String,
-      isCached: json['isCached'] as bool?,
+      originalText: json['source_text'] as String,
+      translatedText: json['translated_text'] as String,
+      sourceLanguage: json['source_lang'] as String,
+      targetLanguage: json['target_lang'] as String,
+      isCached: json['cached'] as bool?,
     );
 
 Map<String, dynamic> _$TranslationResponseToJson(
   TranslationResponse instance,
 ) => <String, dynamic>{
-  'originalText': instance.originalText,
-  'translatedText': instance.translatedText,
-  'sourceLanguage': instance.sourceLanguage,
-  'targetLanguage': instance.targetLanguage,
-  'isCached': instance.isCached,
+  'source_text': instance.originalText,
+  'translated_text': instance.translatedText,
+  'source_lang': instance.sourceLanguage,
+  'target_lang': instance.targetLanguage,
+  'cached': instance.isCached,
 };
 
 MediaUploadUrlResponse _$MediaUploadUrlResponseFromJson(

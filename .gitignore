@@ -68,3 +68,70 @@ app.*.map.json
 # Scratch media & design reference dumps
 Refernce/
 .freebuff/
+
+# Backend / Python
+context.md
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+ml/artifacts/1/
+ml/artifacts/m1_chemistry/
+ml/artifacts/m2_health/
+ml/artifacts/m3_production/
+dev.db
+
+# Private key material and service-account credentials
+*.pem
+*.key
+*.p12
+*.pfx
+certs/
+!certs/.gitkeep
+
+# Firebase / FCM: keep deployment-specific configuration local
+google-services.json
+GoogleService-Info.plist
+firebase_options.dart
+firebase-adminsdk*.json
+*service-account*.json
+*service_account*.json
+.firebaserc.local
+.firebase/
+firebase-debug*.log
+# Local signing, infrastructure and sensitive offline data
+key.properties
+*.mobileprovision
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.db-wal
+*.db-shm
+*.dump
+*.sql.gz
+*.tfstate
+*.tfstate.*
+.terraform/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.wrangler/
+node_modules/
+dist/
+.next/
+*.tsbuildinfo
+.pytest_cache/
+.hypothesis/
+htmlcov/
+.coverage*
+
+# Private release debug symbols
+private-symbols/

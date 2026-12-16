@@ -14,6 +14,7 @@ class MetricChip extends StatelessWidget {
   final DateTime? syncedAt;
   final VoidCallback? onTap;
   final bool isAlert;
+  final String? language;
 
   const MetricChip({
     super.key,
@@ -23,6 +24,7 @@ class MetricChip extends StatelessWidget {
     this.syncedAt,
     this.onTap,
     this.isAlert = false,
+    this.language,
   });
 
   @override
@@ -104,7 +106,7 @@ class MetricChip extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            StalenessBadge(syncedAt: syncedAt),
+            StalenessBadge(syncedAt: syncedAt, language: language),
           ],
         ),
       ),

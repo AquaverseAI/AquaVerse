@@ -74,7 +74,7 @@ void main() {
       expect(route, '/officer/dashboard');
     });
 
-    test('Row 3: hasOnboarded && !validToken -> routes to /onboarding/role (Re-login: select role first)', () async {
+    test('Row 3: hasOnboarded && !validToken -> routes to /onboarding/mobile (Re-login: OTP only, skip language/role)', () async {
       SharedPreferences.setMockInitialValues({
         'has_onboarded': true,
         'selected_role': 'farmer',
@@ -84,8 +84,9 @@ void main() {
       final controller = SplashController(mockAuth);
 
       final route = await controller.determineNextRoute();
-      // New two-screen flow: expired/invalid token → role selection first
-      expect(route, '/onboarding/role');
+      // AGENTS.md: returning users with expired/invalid token go directly to phone entry
+      // (OTP only — language and role screens are skipped for returning users)
+      expect(route, '/onboarding/mobile');
     });
   });
 

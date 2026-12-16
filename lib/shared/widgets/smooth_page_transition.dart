@@ -14,20 +14,19 @@ CustomTransitionPage<T> buildSmoothFadeThroughPage<T>({
     transitionDuration: duration,
     reverseTransitionDuration: duration,
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      if (MediaQuery.disableAnimationsOf(context)) return child;
       final fadeAnimation = CurvedAnimation(
         parent: animation,
         curve: Curves.easeOutCubic,
       );
-      final scaleAnimation = Tween<double>(begin: 0.98, end: 1.0).animate(
-        CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
-      );
+      final scaleAnimation = Tween<double>(
+        begin: 0.98,
+        end: 1.0,
+      ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic));
 
       return FadeTransition(
         opacity: fadeAnimation,
-        child: ScaleTransition(
-          scale: scaleAnimation,
-          child: child,
-        ),
+        child: ScaleTransition(scale: scaleAnimation, child: child),
       );
     },
   );
@@ -46,10 +45,14 @@ CustomTransitionPage<T> buildSmoothSlideUpPage<T>({
     transitionDuration: duration,
     reverseTransitionDuration: duration,
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
-      final slideAnimation = Tween<Offset>(
-        begin: const Offset(0.0, 0.06),
-        end: Offset.zero,
-      ).animate(CurvedAnimation(parent: animation, curve: Curves.fastOutSlowIn));
+      if (MediaQuery.disableAnimationsOf(context)) return child;
+      final slideAnimation =
+          Tween<Offset>(
+            begin: const Offset(0.0, 0.06),
+            end: Offset.zero,
+          ).animate(
+            CurvedAnimation(parent: animation, curve: Curves.fastOutSlowIn),
+          );
 
       final fadeAnimation = CurvedAnimation(
         parent: animation,
@@ -58,10 +61,7 @@ CustomTransitionPage<T> buildSmoothSlideUpPage<T>({
 
       return SlideTransition(
         position: slideAnimation,
-        child: FadeTransition(
-          opacity: fadeAnimation,
-          child: child,
-        ),
+        child: FadeTransition(opacity: fadeAnimation, child: child),
       );
     },
   );
@@ -80,6 +80,7 @@ CustomTransitionPage<T> buildSmoothPushPage<T>({
     transitionDuration: duration,
     reverseTransitionDuration: duration,
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      if (MediaQuery.disableAnimationsOf(context)) return child;
       final slideAnimation = Tween<Offset>(
         begin: const Offset(0.04, 0.0),
         end: Offset.zero,
@@ -92,10 +93,7 @@ CustomTransitionPage<T> buildSmoothPushPage<T>({
 
       return SlideTransition(
         position: slideAnimation,
-        child: FadeTransition(
-          opacity: fadeAnimation,
-          child: child,
-        ),
+        child: FadeTransition(opacity: fadeAnimation, child: child),
       );
     },
   );

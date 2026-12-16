@@ -31,26 +31,28 @@ void main() {
       expect(await guard.redirect('/alerts'), '/onboarding/language');
     });
 
-    test('Protected farmer route is blocked when unauthenticated and onboarded -> /onboarding/role', () async {
+    test('Protected farmer route is blocked when unauthenticated and onboarded -> /onboarding/mobile (OTP-only re-login)', () async {
       final guard = RouteGuard(
         hasSession: () async => false,
         getVerifiedRole: () async => null,
         hasOnboarded: () async => true,
       );
 
-      expect(await guard.redirect('/today'), '/onboarding/role');
-      expect(await guard.redirect('/profile'), '/onboarding/role');
+      // AGENTS.md: returning users (onboarded=true) go to OTP-only re-login,
+      // skipping language and role pickers entirely.
+      expect(await guard.redirect('/today'), '/onboarding/mobile');
+      expect(await guard.redirect('/profile'), '/onboarding/mobile');
     });
 
-    test('Protected officer route is blocked when unauthenticated -> /onboarding/role', () async {
+    test('Protected officer route is blocked when unauthenticated and onboarded -> /onboarding/mobile', () async {
       final guard = RouteGuard(
         hasSession: () async => false,
         getVerifiedRole: () async => null,
         hasOnboarded: () async => true,
       );
 
-      expect(await guard.redirect('/officer/dashboard'), '/onboarding/role');
-      expect(await guard.redirect('/officer/visit-log'), '/onboarding/role');
+      expect(await guard.redirect('/officer/dashboard'), '/onboarding/mobile');
+      expect(await guard.redirect('/officer/visit-log'), '/onboarding/mobile');
     });
   });
 

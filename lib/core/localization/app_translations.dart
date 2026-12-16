@@ -2,11 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../storage/onboarding_flag_store.dart';
 
 /// Language state provider linked with Riverpod and persistent store
-final appLanguageProvider = StateNotifierProvider<AppLanguageNotifier, String>((ref) {
+final appLanguageProvider = StateNotifierProvider<AppLanguageNotifier, String>((
+  ref,
+) {
   return AppLanguageNotifier();
 });
 
 class AppLanguageNotifier extends StateNotifier<String> {
+  bool _changed = false;
   AppLanguageNotifier() : super('ta') {
     _loadStoredLanguage();
   }
@@ -14,11 +17,13 @@ class AppLanguageNotifier extends StateNotifier<String> {
   Future<void> _loadStoredLanguage() async {
     try {
       final store = await OnboardingFlagStore.create();
-      state = store.selectedLanguage;
+      if (mounted && !_changed) state = store.selectedLanguage;
     } catch (_) {}
   }
 
   Future<void> setLanguage(String code) async {
+    if (!OnboardingFlagStore.supportedLanguages.contains(code)) return;
+    _changed = true;
     state = code;
     try {
       final store = await OnboardingFlagStore.create();
@@ -40,7 +45,8 @@ class AppTranslations {
       'profile': 'Profile',
       'settings': 'Settings',
       'signOut': 'Sign Out',
-      
+      'language': 'Language',
+
       // Farmer Dashboard
       'vanakkam': 'Vanakkam,',
       'overallPondRisk': 'Overall Pond Risk',
@@ -48,8 +54,10 @@ class AppTranslations {
       'mediumRisk': 'Medium Risk',
       'highRisk': 'High Risk',
       'lowRiskDesc': 'Pond environment is stable and optimal for crop growth.',
-      'mediumRiskDesc': 'Parameters show slight variance. Monitor closely today.',
-      'highRiskDesc': 'Attention required! Environmental conditions warrant immediate check.',
+      'mediumRiskDesc':
+          'Parameters show slight variance. Monitor closely today.',
+      'highRiskDesc':
+          'Attention required! Environmental conditions warrant immediate check.',
       'latestParameters': 'Latest Parameters',
       'fieldCheck': 'Field Check →',
       'recentEvents': 'Recent Pond Events',
@@ -60,7 +68,16 @@ class AppTranslations {
       'sensorReadings': 'Live IoT Sensor Telemetry',
       'waterQualityGood': 'Water Quality Optimal',
       'advisories': 'Farm Advisories',
+      'todaysAdvisories': "Today's Advisories",
       'offlineNotice': 'Ask Aqua needs internet. Connect to get answers.',
+      'checkYourPond': 'Check your pond',
+      'alertsSystemClear': 'Alert System Clear',
+      'unackedAlerts': 'Unacknowledged Alerts',
+      'reviewAlerts': 'Tap to review urgent alerts and action steps',
+      'allParamsNormal': 'All parameters normal',
+      'forecastDo': '24-Hour DO Forecast',
+      'forecastPending': 'Forecast band live and updating',
+      'tapToAskVoice': 'Tap to ask with voice',
 
       // Log & Media
       'pondTelemetryAndAi': 'Pond Telemetry & AI Check',
@@ -71,6 +88,16 @@ class AppTranslations {
       'temperature': 'Water Temperature',
       'salinity': 'Salinity',
       'ammonia': 'Ammonia Level',
+      'takePondPhoto': 'Take Pond Photo',
+      'selectFromGallery': 'Or select from gallery',
+      'savePondCheck': 'Save Pond Check',
+      'photoCheckSpeedBanner':
+          'Photo Pond Check • Instant AI Analysis • Works 100% Offline',
+      'capturedPhotos': 'Captured Photos',
+      'aiVisionInspection': 'AI Water Vision Inspection',
+      'bloomOptimal': 'Phytoplankton Bloom: Optimal Diatom',
+      'bloomOptimalDesc':
+          'Water surface is clear. No toxic cyanobacteria or chemical film detected.',
 
       // Ask AI
       'aquaAiAssistant': 'AQUA AI ASSISTANT',
@@ -104,23 +131,27 @@ class AppTranslations {
     'ta': {
       // General Navigation
       'today': 'இன்று',
-      'log': 'குளத்து சோதனை',
+      'log': 'பதிவு',
       'ask': 'அக்வா AI',
-      'alerts': 'எச்சரிக்கைகள்',
-      'crop': 'பயிர்ப் பருவம்',
+      'alerts': 'எச்சரிக்கை',
+      'crop': 'பயிர்',
       'profile': 'சுயவிவரம்',
       'settings': 'அமைப்புகள்',
       'signOut': 'வெளியேறு',
-      
+      'language': 'மொழி',
+
       // Farmer Dashboard
       'vanakkam': 'வணக்கம்,',
       'overallPondRisk': 'ஒட்டுமொத்தக் குளத்து அபாய நிலை',
       'lowRisk': 'குறைந்த அபாயம்',
       'mediumRisk': 'நடுத்தர அபாயம்',
       'highRisk': 'அதிக அபாயம்',
-      'lowRiskDesc': 'குளத்தின் சூழ்நிலை பாதுகாப்பாகவும் வளர்ப்பிற்கு உகந்ததாகவும் உள்ளது.',
-      'mediumRiskDesc': 'அளவீடுகளில் சிறிய மாற்றம் உள்ளது. இன்று உன்னிப்பாகக் கவனிக்கவும்.',
-      'highRiskDesc': 'கவனத்திற்கு! சுற்றுப்புற சூழ்நிலை காரணமாக உடனடி குளத்து சோதனை தேவை.',
+      'lowRiskDesc':
+          'குளத்தின் சூழ்நிலை பாதுகாப்பாகவும் வளர்ப்பிற்கு உகந்ததாகவும் உள்ளது.',
+      'mediumRiskDesc':
+          'அளவீடுகளில் சிறிய மாற்றம் உள்ளது. இன்று உன்னிப்பாகக் கவனிக்கவும்.',
+      'highRiskDesc':
+          'கவனத்திற்கு! சுற்றுப்புற சூழ்நிலை காரணமாக உடனடி குளத்து சோதனை தேவை.',
       'latestParameters': 'சமீபத்திய நீர் அளவீடுகள்',
       'fieldCheck': 'நேரடிச் சோதனை →',
       'recentEvents': 'சமீபத்திய நிகழ்வுகள்',
@@ -131,7 +162,16 @@ class AppTranslations {
       'sensorReadings': 'நேரலை சென்சார் அளவீடுகள்',
       'waterQualityGood': 'நீரின் தரம் சிறப்பாக உள்ளது',
       'advisories': 'பண்ணை ஆலோசனைகள்',
+      'todaysAdvisories': 'இன்றைய பண்ணை ஆலோசனைகள்',
       'offlineNotice': 'பதில்களைப் பெற இணைய இணைப்பு தேவை.',
+      'checkYourPond': 'குளத்தைச் சோதிக்கவும்',
+      'alertsSystemClear': 'அனைத்து எச்சரிக்கைகளும் சீராக உள்ளன',
+      'unackedAlerts': 'கவனிக்கப்படாத எச்சரிக்கைகள்',
+      'reviewAlerts': 'அவசர எச்சரிக்கைகளை மதிப்பாய்வு செய்யவும்',
+      'allParamsNormal': 'அனைத்து அளவீடுகளும் சீராக உள்ளன',
+      'forecastDo': '24 மணி நேர ஆக்சிஜன் கணிப்பு',
+      'forecastPending': 'கணிப்பு விவரங்கள் நேரலையில் பெறப்படுகின்றன',
+      'tapToAskVoice': 'குரல் மூலம் கேட்கத் தொடவும்',
 
       // Log & Media
       'pondTelemetryAndAi': 'குளத்து சென்சார் & AI பரிசோதனை',
@@ -142,6 +182,16 @@ class AppTranslations {
       'temperature': 'வெப்பநிலை (Temp)',
       'salinity': 'உவர்ப்புத் தன்மை (Salinity)',
       'ammonia': 'அமோனியா அளவு (Ammonia)',
+      'takePondPhoto': 'குளத்துப் படம் எடுக்கவும்',
+      'selectFromGallery': 'அல்லது கேலரியில் இருந்து தேர்வு செய்யவும்',
+      'savePondCheck': 'குளத்துப் பரிசோதனையைச் சேமி',
+      'photoCheckSpeedBanner':
+          'புகைப்படப் பரிசோதனை • உடனடி AI பகுப்பாய்வு • ஆஃப்லைனில் செயல்படும்',
+      'capturedPhotos': 'தேர்ந்தெடுக்கப்பட்ட படங்கள்',
+      'aiVisionInspection': 'AI நீர் தர பரிசோதனை',
+      'bloomOptimal': 'பாசி அடர்த்தி: உகந்தது (Diatom)',
+      'bloomOptimalDesc':
+          'நீரின் மேற்பரப்பு சீராக உள்ளது. நச்சுப் பாசி அல்லது எண்ணெய் படலம் இல்லை.',
 
       // Ask AI
       'aquaAiAssistant': 'அக்வா AI உதவியாளர்',

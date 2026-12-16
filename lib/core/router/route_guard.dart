@@ -4,6 +4,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../storage/secure_token_storage.dart';
 import '../storage/onboarding_flag_store.dart';
+import '../config/environment_config.dart';
 
 /// Role-authoritative Route Guard for AquaVerse AI.
 ///
@@ -27,6 +28,8 @@ class RouteGuard {
     '/officer/dashboard',
     '/officer/visit-log',
     '/officer/profile',
+    '/officer/reports',
+    '/officer/dialer',
   };
 
   static const Set<String> farmerOnlyRoutes = {
@@ -55,9 +58,9 @@ class RouteGuard {
     required Future<bool> Function() hasSession,
     required Future<String?> Function() getVerifiedRole,
     required Future<bool> Function() hasOnboarded,
-  })  : _hasSession = hasSession,
-        _getVerifiedRole = getVerifiedRole,
-        _hasOnboarded = hasOnboarded;
+  }) : _hasSession = hasSession,
+       _getVerifiedRole = getVerifiedRole,
+       _hasOnboarded = hasOnboarded;
 
   /// Factory creating RouteGuard with real storage backends.
   factory RouteGuard.fromStorage(
@@ -65,7 +68,9 @@ class RouteGuard {
     OnboardingFlagStore flagStore,
   ) {
     return RouteGuard(
-      hasSession: () => tokenStorage.hasTokens(),
+      hasSession: () async =>
+          await tokenStorage.hasTokens() &&
+          !await tokenStorage.isAccessTokenExpired(),
       getVerifiedRole: () => tokenStorage.getUserRole(),
       hasOnboarded: () async => flagStore.hasOnboarded,
     );
@@ -85,7 +90,6 @@ class RouteGuard {
     return _instance!;
   }
 
-
   /// Determines if a navigation attempt should be allowed, or redirected.
   /// Returns `null` if navigation is allowed, or the target route string if blocked.
   Future<String?> redirect(String location) async {
@@ -98,13 +102,16 @@ class RouteGuard {
     final hasActiveSession = await _hasSession();
 
     if (!hasActiveSession) {
+      if (EnvironmentConfig.isDemoGuest) return '/';
       if (isPublic) {
         // Allowed to navigate among onboarding/login screens
         return null;
       }
       // Attempting to access protected screen without active session -> Block
+      // AGENTS.md: returning users (has_onboarded=true) go directly to login (OTP only),
+      // skipping language and role onboarding screens.
       final onboarded = await _hasOnboarded();
-      return onboarded ? '/onboarding/role' : '/onboarding/language';
+      return onboarded ? '/onboarding/mobile' : '/onboarding/language';
     }
 
     // 3. User is authenticated. Determine backend-verified authority.
@@ -118,14 +125,19 @@ class RouteGuard {
 
     // 4. Role Authorization Checks:
     // Case A: Farmer attempting to access Officer route -> Redirect to Farmer Today
-    if (verifiedRole == 'farmer' && (officerRoutes.contains(location) || location.startsWith('/officer'))) {
-      debugPrint('[RouteGuard] Blocked Farmer from Officer route: $location -> /today');
+    if (verifiedRole == 'farmer' &&
+        (officerRoutes.contains(location) || location.startsWith('/officer'))) {
+      debugPrint(
+        '[RouteGuard] Blocked Farmer from Officer route: $location -> /today',
+      );
       return '/today';
     }
 
     // Case B: Officer attempting to access Farmer-only route -> Redirect to Officer Dashboard
     if (verifiedRole == 'officer' && farmerOnlyRoutes.contains(location)) {
-      debugPrint('[RouteGuard] Blocked Officer from Farmer route: $location -> /officer/dashboard');
+      debugPrint(
+        '[RouteGuard] Blocked Officer from Farmer route: $location -> /officer/dashboard',
+      );
       return '/officer/dashboard';
     }
 

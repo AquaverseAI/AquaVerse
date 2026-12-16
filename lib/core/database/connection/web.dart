@@ -2,8 +2,8 @@
 import 'package:drift/drift.dart';
 import 'package:drift/web.dart';
 
-LazyDatabase openConnection() {
+LazyDatabase openConnection(String? accountId) {
   return LazyDatabase(() async {
-    return WebDatabase('aquaverse');
+    return WebDatabase('aquaverse-${accountId ?? 'signed-out'}');
   });
 }

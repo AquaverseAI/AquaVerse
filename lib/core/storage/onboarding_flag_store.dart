@@ -13,22 +13,35 @@ class OnboardingFlagStore {
 
   static Future<OnboardingFlagStore> create() async {
     final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_keyMobileNumber); // Remove legacy plaintext PII.
     return OnboardingFlagStore(prefs);
   }
 
   bool get hasOnboarded => _prefs.getBool(_keyHasOnboarded) ?? false;
 
-  String get selectedLanguage => _prefs.getString(_keySelectedLanguage) ?? 'ta';
+  static const supportedLanguages = {'en', 'ta', 'hi', 'te'};
+
+  String get selectedLanguage {
+    final code = _prefs.getString(_keySelectedLanguage);
+    return supportedLanguages.contains(code) ? code! : 'ta';
+  }
 
   String get selectedRole => _prefs.getString(_keySelectedRole) ?? 'farmer';
 
-  String? get mobileNumber => _prefs.getString(_keyMobileNumber);
+  String? get mobileNumber => null;
 
   Future<void> setHasOnboarded(bool value) async {
     await _prefs.setBool(_keyHasOnboarded, value);
   }
 
   Future<void> setSelectedLanguage(String languageCode) async {
+    if (!supportedLanguages.contains(languageCode)) {
+      throw ArgumentError.value(
+        languageCode,
+        "languageCode",
+        "Unsupported language",
+      );
+    }
     await _prefs.setString(_keySelectedLanguage, languageCode);
   }
 
@@ -37,7 +50,7 @@ class OnboardingFlagStore {
   }
 
   Future<void> setMobileNumber(String mobile) async {
-    await _prefs.setString(_keyMobileNumber, mobile);
+    await _prefs.remove(_keyMobileNumber);
   }
 
   Future<void> clearSession() async {

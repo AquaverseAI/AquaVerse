@@ -8,7 +8,7 @@ class Farmer {
   final String name;
   final String phone;
   final String pondId;
-  final String role; 
+  final String role;
 
   const Farmer({
     required this.id,
@@ -86,8 +86,8 @@ enum PondStatus { good, caution, critical }
 class PondParams {
   final double ph;
   final double dissolvedOxygen;
-  final double temperature;     
-  final double salinity;        
+  final double temperature;
+  final double salinity;
   final bool isBlindState;
   final String? suppressionReason;
   final bool isLowConfidence;
@@ -104,7 +104,8 @@ class PondParams {
     required this.recordedAt,
   });
 
-  factory PondParams.fromJson(Map<String, dynamic> json) => _$PondParamsFromJson(json);
+  factory PondParams.fromJson(Map<String, dynamic> json) =>
+      _$PondParamsFromJson(json);
   Map<String, dynamic> toJson() => _$PondParamsToJson(this);
 }
 
@@ -139,9 +140,13 @@ class PondLog {
   final String? clientLogId;
   @JsonKey(name: 'created_at')
   final DateTime? createdAt;
+  @JsonKey(name: 'feed_given_kg')
   final double? feedGivenKg;
+  @JsonKey(name: 'mortality_count')
   final int? mortalityCount;
+  @JsonKey(name: 'feed_tray')
   final FeedTrayStatus? feedTray;
+  @JsonKey(name: 'water_color')
   final WaterAppearance? waterColor;
   final List<String> photoUrls;
   final SyncStatus syncStatus;
@@ -175,10 +180,10 @@ class PondLog {
     this.photoUrls = const [],
     this.syncStatus = SyncStatus.synced,
     this.notes,
-  })  : recordedAt = recordedAt ?? (loggedAt ?? DateTime.now()),
-        temperatureC = temperatureC ?? temperature,
-        dissolvedOxygenMgl = dissolvedOxygenMgl ?? dissolvedOxygen,
-        salinityPpt = salinityPpt ?? salinity;
+  }) : recordedAt = recordedAt ?? (loggedAt ?? DateTime.now()),
+       temperatureC = temperatureC ?? temperature,
+       dissolvedOxygenMgl = dissolvedOxygenMgl ?? dissolvedOxygen,
+       salinityPpt = salinityPpt ?? salinity;
 
   // ---------------------------------------------------------------------------
   // UI convenience getters
@@ -224,14 +229,17 @@ class PondLog {
     );
   }
 
-  factory PondLog.fromJson(Map<String, dynamic> json) => _$PondLogFromJson(json);
+  factory PondLog.fromJson(Map<String, dynamic> json) =>
+      _$PondLogFromJson(json);
   Map<String, dynamic> toJson() => _$PondLogToJson(this);
 }
 
 @JsonEnum()
 enum FeedTrayStatus { empty, some, lots }
+
 @JsonEnum()
 enum WaterAppearance { good, average, bad }
+
 @JsonEnum()
 enum SyncStatus { synced, pending, uploading, failed }
 
@@ -244,6 +252,7 @@ class AlertItem {
   final String? pondName;
   @JsonKey(name: 'alert_type')
   final String alertType;
+
   /// Severity as returned by backend: "high", "warning", "low"
   final String severity;
   final String title;
@@ -280,12 +289,19 @@ class AlertItem {
 
   AlertItem copyWith({bool? acked, AlertFeedback? feedback}) {
     return AlertItem(
-      id: id, pondId: pondId, pondName: pondName,
-      alertType: alertType, severity: severity,
-      title: title, message: message,
-      suppressed: suppressed, suppressionReason: suppressionReason,
-      acked: acked ?? this.acked, ackedAt: ackedAt,
-      riskScore: riskScore, createdAt: createdAt,
+      id: id,
+      pondId: pondId,
+      pondName: pondName,
+      alertType: alertType,
+      severity: severity,
+      title: title,
+      message: message,
+      suppressed: suppressed,
+      suppressionReason: suppressionReason,
+      acked: acked ?? this.acked,
+      ackedAt: ackedAt,
+      riskScore: riskScore,
+      createdAt: createdAt,
       feedback: feedback ?? this.feedback,
     );
   }
@@ -300,21 +316,26 @@ class AlertItem {
   /// Map backend severity string to the AlertSeverity enum for UI usage
   AlertSeverity get severityEnum {
     switch (severity.toLowerCase()) {
-      case 'high': return AlertSeverity.high;
-      case 'warning': return AlertSeverity.warning;
-      default: return AlertSeverity.low;
+      case 'high':
+        return AlertSeverity.high;
+      case 'warning':
+        return AlertSeverity.warning;
+      default:
+        return AlertSeverity.low;
     }
   }
 
   String get description => message;
   String get what => message;
   String get why => suppressionReason ?? 'Parameter exceeded safe threshold';
-  String get action => 'Inspect pond conditions and follow advisory instructions';
+  String get action =>
+      'Inspect pond conditions and follow advisory instructions';
   DateTime get timestamp => createdAt;
   bool get isLowConfidence => suppressed;
   bool get hasSuppressionReason => suppressed;
 
-  factory AlertItem.fromJson(Map<String, dynamic> json) => _$AlertItemFromJson(json);
+  factory AlertItem.fromJson(Map<String, dynamic> json) =>
+      _$AlertItemFromJson(json);
   Map<String, dynamic> toJson() => _$AlertItemToJson(this);
 }
 
@@ -410,6 +431,7 @@ class AlertFeedbackOut {
 /// Backend severity values: "high", "warning", "low"
 @JsonEnum()
 enum AlertSeverity { high, warning, low }
+
 @JsonEnum()
 enum AlertFeedback { correct, incorrect }
 
@@ -431,7 +453,8 @@ class Recommendation {
     this.isDone = false,
   });
 
-  factory Recommendation.fromJson(Map<String, dynamic> json) => _$RecommendationFromJson(json);
+  factory Recommendation.fromJson(Map<String, dynamic> json) =>
+      _$RecommendationFromJson(json);
   Map<String, dynamic> toJson() => _$RecommendationToJson(this);
 }
 
@@ -472,7 +495,8 @@ class CropCycle {
     required this.timeline,
   });
 
-  factory CropCycle.fromJson(Map<String, dynamic> json) => _$CropCycleFromJson(json);
+  factory CropCycle.fromJson(Map<String, dynamic> json) =>
+      _$CropCycleFromJson(json);
   Map<String, dynamic> toJson() => _$CropCycleToJson(this);
 }
 
@@ -490,7 +514,8 @@ class CropEvent {
     required this.status,
   });
 
-  factory CropEvent.fromJson(Map<String, dynamic> json) => _$CropEventFromJson(json);
+  factory CropEvent.fromJson(Map<String, dynamic> json) =>
+      _$CropEventFromJson(json);
   Map<String, dynamic> toJson() => _$CropEventToJson(this);
 }
 
@@ -519,12 +544,18 @@ class NotificationItem {
 
   NotificationItem copyWith({bool? isRead}) {
     return NotificationItem(
-      id: id, title: title, body: body, timestamp: timestamp,
-      category: category, isRead: isRead ?? this.isRead, routeTo: routeTo,
+      id: id,
+      title: title,
+      body: body,
+      timestamp: timestamp,
+      category: category,
+      isRead: isRead ?? this.isRead,
+      routeTo: routeTo,
     );
   }
 
-  factory NotificationItem.fromJson(Map<String, dynamic> json) => _$NotificationItemFromJson(json);
+  factory NotificationItem.fromJson(Map<String, dynamic> json) =>
+      _$NotificationItemFromJson(json);
   Map<String, dynamic> toJson() => _$NotificationItemToJson(this);
 }
 
@@ -555,7 +586,8 @@ class OfficerVisit {
     this.syncStatus = SyncStatus.synced,
   });
 
-  factory OfficerVisit.fromJson(Map<String, dynamic> json) => _$OfficerVisitFromJson(json);
+  factory OfficerVisit.fromJson(Map<String, dynamic> json) =>
+      _$OfficerVisitFromJson(json);
   Map<String, dynamic> toJson() => _$OfficerVisitToJson(this);
 }
 
@@ -600,10 +632,10 @@ class PondRisk {
   String get effectiveTier => riskLevel.toLowerCase();
   DateTime? get syncedAt => scoredAt;
 
-  factory PondRisk.fromJson(Map<String, dynamic> json) => _$PondRiskFromJson(json);
+  factory PondRisk.fromJson(Map<String, dynamic> json) =>
+      _$PondRiskFromJson(json);
   Map<String, dynamic> toJson() => _$PondRiskToJson(this);
 }
-
 
 /// Contract-aligned with DataQualityOut schema.
 @JsonSerializable(explicitToJson: true)
@@ -632,8 +664,8 @@ class DataQualitySignal {
     this.evaluatedAt,
     String? suppressionReason,
     bool? isBlind,
-  })  : _suppressionReason = suppressionReason,
-        _isBlind = isBlind;
+  }) : _suppressionReason = suppressionReason,
+       _isBlind = isBlind;
 
   // ---------------------------------------------------------------------------
   // UI convenience — determines whether to show blind-state banner.
@@ -646,7 +678,9 @@ class DataQualitySignal {
 
   String? get suppressionReason {
     if (_suppressionReason != null) return _suppressionReason;
-    if (sensorOfflinePonds > 0) return 'Sensor is offline. Water quality data may be stale.';
+    if (sensorOfflinePonds > 0) {
+      return 'Sensor is offline. Water quality data may be stale.';
+    }
     if ((missingParameterRates['dissolved_oxygen_mgl'] ?? 0.0) > 0.5) {
       return 'Dissolved oxygen data missing for more than 50% of logs in the last 7 days.';
     }
@@ -681,10 +715,10 @@ class PondEvent {
     this.severity,
     Map<String, dynamic>? metadata,
     Map<String, dynamic>? payload,
-  })  : eventType = eventType ?? (type ?? 'info'),
-        title = title ?? (summary ?? 'Event'),
-        occurredAt = occurredAt ?? (timestamp ?? DateTime.now()),
-        metadata = metadata ?? payload;
+  }) : eventType = eventType ?? (type ?? 'info'),
+       title = title ?? (summary ?? 'Event'),
+       occurredAt = occurredAt ?? (timestamp ?? DateTime.now()),
+       metadata = metadata ?? payload;
 
   // ---------------------------------------------------------------------------
   // UI convenience getters
@@ -747,7 +781,10 @@ class User {
   Map<String, dynamic> toJson() => _$UserToJson(this);
 
   bool get isFarmer => role.toLowerCase() == 'farmer';
-  bool get isOfficer => role.toLowerCase() == 'officer' || role.toLowerCase() == 'extension_officer';
+  bool get isOfficer =>
+      role.toLowerCase() == 'staff' ||
+      role.toLowerCase() == 'officer' ||
+      role.toLowerCase() == 'extension_officer';
 }
 
 @JsonSerializable(explicitToJson: true)
@@ -757,6 +794,7 @@ class OtpRequestResponse {
   final int expiresInSeconds;
   @JsonKey(name: 'request_id')
   final String requestId;
+
   /// Only present in dev/test environments when SMS_PROVIDER=mock
   @JsonKey(name: 'dev_otp')
   final String? devOtp;
@@ -777,6 +815,8 @@ class OtpRequestResponse {
 class AuthTokenResponse {
   @JsonKey(name: 'access_token')
   final String accessToken;
+  @JsonKey(name: "refresh_token")
+  final String? refreshToken;
   @JsonKey(name: 'token_type')
   final String tokenType;
   @JsonKey(name: 'expires_in')
@@ -787,10 +827,11 @@ class AuthTokenResponse {
 
   const AuthTokenResponse({
     required this.accessToken,
+    this.refreshToken,
     this.tokenType = 'bearer',
     required this.expiresIn,
     required this.role,
-    required this.isNewUser,
+    this.isNewUser = false,
   });
 
   factory AuthTokenResponse.fromJson(Map<String, dynamic> json) =>
@@ -831,8 +872,12 @@ class DOForecast {
   // UI convenience getters — derived from contract-aligned fields
   // ---------------------------------------------------------------------------
   double? get currentDo => points.isNotEmpty ? points.first.p50 : null;
-  double? get minDo => points.isEmpty ? null : points.map((p) => p.p10).reduce((a, b) => a < b ? a : b);
-  double? get maxDo => points.isEmpty ? null : points.map((p) => p.p90).reduce((a, b) => a > b ? a : b);
+  double? get minDo => points.isEmpty
+      ? null
+      : points.map((p) => p.p10).reduce((a, b) => a < b ? a : b);
+  double? get maxDo => points.isEmpty
+      ? null
+      : points.map((p) => p.p90).reduce((a, b) => a > b ? a : b);
 
   factory DOForecast.fromJson(Map<String, dynamic> json) =>
       _$DOForecastFromJson(json);
@@ -918,7 +963,8 @@ class PondTimeseriesPoint {
 
   // UI convenience getters
   DateTime get timestamp => recordedAt;
-  double get value => dissolvedOxygenMgl ?? temperatureC ?? ph ?? salinityPpt ?? 0.0;
+  double get value =>
+      dissolvedOxygenMgl ?? temperatureC ?? ph ?? salinityPpt ?? 0.0;
 
   factory PondTimeseriesPoint.fromJson(Map<String, dynamic> json) =>
       _$PondTimeseriesPointFromJson(json);
@@ -989,7 +1035,9 @@ class AskResponse {
 @JsonSerializable(explicitToJson: true)
 class TranslationRequest {
   final String text;
+  @JsonKey(name: 'target_lang')
   final String targetLanguage;
+  @JsonKey(name: 'source_lang')
   final String? sourceLanguage;
 
   const TranslationRequest({
@@ -1005,10 +1053,15 @@ class TranslationRequest {
 
 @JsonSerializable(explicitToJson: true)
 class TranslationResponse {
+  @JsonKey(name: 'source_text')
   final String originalText;
+  @JsonKey(name: 'translated_text')
   final String translatedText;
+  @JsonKey(name: 'source_lang')
   final String sourceLanguage;
+  @JsonKey(name: 'target_lang')
   final String targetLanguage;
+  @JsonKey(name: 'cached')
   final bool? isCached;
 
   const TranslationResponse({
@@ -1072,8 +1125,8 @@ class PondListResponse {
     this.nextCursor,
     int? totalHint,
     int? total,
-  })  : items = items ?? (ponds ?? const []),
-        totalHint = totalHint ?? total;
+  }) : items = items ?? (ponds ?? const []),
+       totalHint = totalHint ?? total;
 
   List<Pond> get pondList => items;
   List<Pond> get ponds => items;
@@ -1098,8 +1151,8 @@ class LogListResponse {
     this.nextCursor,
     int? totalHint,
     int? total,
-  })  : items = items ?? (logs ?? const []),
-        totalHint = totalHint ?? total;
+  }) : items = items ?? (logs ?? const []),
+       totalHint = totalHint ?? total;
 
   List<PondLog> get logList => items;
   List<PondLog> get logs => items;
@@ -1162,12 +1215,16 @@ class AdvisoryListResponse {
   });
 
   List<AdvisoryOut> get advisories => items;
-  List<Recommendation> get advisoryList => items.map((a) => Recommendation(
-    id: a.id,
-    title: a.title,
-    subtitle: a.body,
-    icon: RecommendationIcon.waterCheck,
-  )).toList();
+  List<Recommendation> get advisoryList => items
+      .map(
+        (a) => Recommendation(
+          id: a.id,
+          title: a.title,
+          subtitle: a.body,
+          icon: RecommendationIcon.waterCheck,
+        ),
+      )
+      .toList();
 
   factory AdvisoryListResponse.fromJson(Map<String, dynamic> json) =>
       _$AdvisoryListResponseFromJson(json);
@@ -1203,6 +1260,3 @@ class MediaCommitResponse {
       _$MediaCommitResponseFromJson(json);
   Map<String, dynamic> toJson() => _$MediaCommitResponseToJson(this);
 }
-
-
-

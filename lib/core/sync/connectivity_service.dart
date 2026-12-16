@@ -10,21 +10,25 @@ final connectivityProvider = StreamProvider<bool>((ref) async* {
   // Initial check
   try {
     final initial = await connectivity.checkConnectivity();
-    final isOnline = initial.any((r) =>
-        r == ConnectivityResult.mobile ||
-        r == ConnectivityResult.wifi ||
-        r == ConnectivityResult.ethernet);
+    final isOnline = initial.any(
+      (r) =>
+          r == ConnectivityResult.mobile ||
+          r == ConnectivityResult.wifi ||
+          r == ConnectivityResult.ethernet,
+    );
     yield isOnline;
   } catch (_) {
-    yield true;
+    yield false;
   }
 
   // Stream updates
   await for (final results in connectivity.onConnectivityChanged) {
-    final isOnline = results.any((r) =>
-        r == ConnectivityResult.mobile ||
-        r == ConnectivityResult.wifi ||
-        r == ConnectivityResult.ethernet);
+    final isOnline = results.any(
+      (r) =>
+          r == ConnectivityResult.mobile ||
+          r == ConnectivityResult.wifi ||
+          r == ConnectivityResult.ethernet,
+    );
     yield isOnline;
   }
 });

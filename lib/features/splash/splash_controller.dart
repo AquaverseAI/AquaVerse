@@ -8,13 +8,17 @@ final splashControllerProvider = Provider<SplashController>((ref) {
   return SplashController(authApiService);
 });
 
-/// Controller managing splash resolution adhering to PRD-AV-04 §7 Rule 2:
+/// Controller managing splash resolution adhering to AGENTS.md routing table:
 ///
-/// | `has_onboarded` | Valid/refreshable token? | Route destination |
+/// |  | Valid/refreshable token? | Route destination |
 /// |---|---|---|
 /// | false | — | Full Onboarding (`/onboarding/language`) |
 /// | true | Yes | Today Dashboard (`/today` or `/officer/dashboard`) |
-/// | true | No | Re-login (`/onboarding/role` → `/onboarding/mobile`) |
+/// | true | No | Re-login (`/onboarding/mobile` — OTP only, no language/role pickers) |
+///
+/// NOTE: The "Re-login" branch skips language and role screens entirely.
+/// Returning users already set their language+role during first onboarding.
+/// Only new users (has_onboarded=false) see language+role screens.
 class SplashController {
   final AuthApiService _authApiService;
 
@@ -25,7 +29,7 @@ class SplashController {
       final flagStore = await OnboardingFlagStore.create();
       final hasOnboarded = flagStore.hasOnboarded;
 
-      // BRANCH 1: Not Onboarded -> Full Onboarding
+      // BRANCH 1: Not Onboarded -> Full Onboarding (language + role + phone + OTP)
       if (!hasOnboarded) {
         return '/onboarding/language';
       }
@@ -33,7 +37,7 @@ class SplashController {
       // BRANCH 2 & 3: Onboarded -> Check token validity
       try {
         final authResponse = await _authApiService.refreshToken().timeout(
-          const Duration(seconds: 4),
+          const Duration(seconds: 6),
           onTimeout: () => throw TimeoutException('Token refresh timed out'),
         );
 
@@ -45,17 +49,17 @@ class SplashController {
           } else if (verifiedRole == 'farmer') {
             return '/today';
           } else {
-            // Unverified or missing role -> safe re-login via role selection
-            // (never guess the role — user must re-select explicitly)
+            // Unverified or missing role -> safe re-login with role selection
             return '/onboarding/role';
           }
         } else {
-          // BRANCH 3: Invalid/Expired Token -> Re-login from role selection
-          return '/onboarding/role';
+          // BRANCH 3: Invalid/Expired Token -> Re-login (OTP only, no language/role pickers)
+          // AGENTS.md: returning users skip language & role — go straight to phone entry.
+          return '/onboarding/mobile';
         }
       } catch (e) {
-        // Token check failed/network error -> Re-login from role selection
-        return '/onboarding/role';
+        // Token check failed/network error -> Re-login OTP entry (same as Branch 3)
+        return '/onboarding/mobile';
       }
     } catch (e) {
       // Storage read error -> Default to Full Onboarding

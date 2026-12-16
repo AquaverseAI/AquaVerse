@@ -2,6 +2,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../shared/widgets/iris_transition.dart';
 import '../../shared/widgets/smooth_page_transition.dart';
+import '../../shared/widgets/tidal_design.dart';
+import 'package:flutter/material.dart';
 
 // Splash
 import '../../features/splash/splash_screen.dart';
@@ -15,6 +17,7 @@ import '../../features/onboarding/presentation/otp_verify_screen.dart';
 // Farmer Main
 import '../../features/today/presentation/today_screen.dart';
 import '../../features/log/presentation/log_entry_screen.dart';
+import '../../features/log/presentation/demo_check_screen.dart';
 import '../../features/ask/presentation/ask_screen.dart';
 import '../../features/alerts/presentation/alerts_screen.dart';
 import '../../features/crop/presentation/crop_screen.dart';
@@ -30,12 +33,29 @@ import '../../features/officer/presentation/officer_dashboard_screen.dart';
 import '../../features/officer/presentation/officer_visit_log_screen.dart';
 import '../../features/officer/presentation/officer_profile_screen.dart';
 
+// Settings
+import '../../features/settings/presentation/language_settings_screen.dart';
+
 import 'route_guard.dart';
+import '../config/environment_config.dart';
+import '../../features/onboarding/presentation/demo_welcome_screen.dart';
+import '../../features/today/presentation/demo_home_screen.dart';
+
+Widget _farmerDesign(Widget child) => EnvironmentConfig.isDemoGuest
+    ? Builder(
+        builder: (context) =>
+            Theme(data: Tidal.theme(Theme.of(context)), child: child),
+      )
+    : child;
 
 final GoRouter appRouter = GoRouter(
   initialLocation: '/',
   redirect: (context, state) async {
     if (state.matchedLocation == '/') return null;
+    if (EnvironmentConfig.isDemoGuest &&
+        RouteGuard.publicRoutes.contains(state.matchedLocation)) {
+      return '/';
+    }
     final guard = await RouteGuard.getInstance();
     return guard.redirect(state.matchedLocation);
   },
@@ -43,7 +63,9 @@ final GoRouter appRouter = GoRouter(
     // ── Splash ──────────────────────────────────────────────────────────────
     GoRoute(
       path: '/',
-      builder: (context, state) => const SplashScreen(),
+      builder: (context, state) => EnvironmentConfig.isDemoGuest
+          ? _farmerDesign(const TidalSplash(child: DemoWelcomeScreen()))
+          : const SplashScreen(),
     ),
 
     // ── Onboarding ───────────────────────────────────────────────────────────
@@ -51,7 +73,7 @@ final GoRouter appRouter = GoRouter(
       path: '/login',
       pageBuilder: (context, state) => buildIrisTransitionPage(
         key: state.pageKey,
-        child: const RoleSelectionScreen(),
+        child: const PhoneEntryScreen(),
       ),
     ),
     GoRoute(
@@ -84,41 +106,46 @@ final GoRouter appRouter = GoRouter(
       ),
     ),
 
-
     // ── Farmer Main Screens (Smooth Fade-Through Tab Transitions) ─────────────
     GoRoute(
       path: '/today',
       pageBuilder: (context, state) => buildSmoothFadeThroughPage(
         key: state.pageKey,
-        child: const TodayScreen(),
+        child: EnvironmentConfig.isDemoGuest
+            ? _farmerDesign(const DemoHomeScreen())
+            : const TodayScreen(),
       ),
     ),
     GoRoute(
       path: '/log',
       pageBuilder: (context, state) => buildSmoothSlideUpPage(
         key: state.pageKey,
-        child: const LogEntryScreen(),
+        child: _farmerDesign(
+          EnvironmentConfig.isDemoGuest
+              ? const DemoCheckScreen()
+              : const LogEntryScreen(),
+        ),
       ),
     ),
     GoRoute(
       path: '/ask',
       pageBuilder: (context, state) => buildSmoothFadeThroughPage(
         key: state.pageKey,
-        child: const AskScreen(),
+        child: _farmerDesign(const AskScreen()),
       ),
     ),
     GoRoute(
       path: '/alerts',
       pageBuilder: (context, state) => buildSmoothFadeThroughPage(
         key: state.pageKey,
-        child: const AlertsScreen(),
+        child: _farmerDesign(const AlertsScreen()),
       ),
     ),
     GoRoute(
       path: '/crop',
       pageBuilder: (context, state) => buildSmoothFadeThroughPage(
         key: state.pageKey,
-        child: const CropScreen(),
+        child: _farmerDesign(const CropScreen()),
       ),
     ),
 
@@ -127,28 +154,28 @@ final GoRouter appRouter = GoRouter(
       path: '/profile',
       pageBuilder: (context, state) => buildSmoothPushPage(
         key: state.pageKey,
-        child: const ProfileScreen(),
+        child: _farmerDesign(const ProfileScreen()),
       ),
     ),
     GoRoute(
       path: '/ponds',
       pageBuilder: (context, state) => buildSmoothPushPage(
         key: state.pageKey,
-        child: const MyPondsScreen(),
+        child: _farmerDesign(const MyPondsScreen()),
       ),
     ),
     GoRoute(
       path: '/pond-details',
       pageBuilder: (context, state) => buildSmoothPushPage(
         key: state.pageKey,
-        child: const PondDetailsScreen(),
+        child: _farmerDesign(const PondDetailsScreen()),
       ),
     ),
     GoRoute(
       path: '/help',
       pageBuilder: (context, state) => buildSmoothSlideUpPage(
         key: state.pageKey,
-        child: const HelpCenterScreen(),
+        child: _farmerDesign(const HelpCenterScreen()),
       ),
     ),
 
@@ -172,6 +199,15 @@ final GoRouter appRouter = GoRouter(
       pageBuilder: (context, state) => buildSmoothPushPage(
         key: state.pageKey,
         child: const OfficerProfileScreen(),
+      ),
+    ),
+
+    // ── Settings ─────────────────────────────────────────────────────────────
+    GoRoute(
+      path: '/settings/language',
+      pageBuilder: (context, state) => buildSmoothPushPage(
+        key: state.pageKey,
+        child: _farmerDesign(const LanguageSettingsScreen()),
       ),
     ),
   ],

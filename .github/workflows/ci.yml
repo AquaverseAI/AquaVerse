@@ -24,23 +24,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-          cache: pip
+      - uses: astral-sh/setup-uv@v6
 
       - name: Install dev dependencies
-        run: pip install -e ".[dev]"
+        run: uv sync --locked --extra dev --python "${{ env.PYTHON_VERSION }}"
 
       - name: Ruff lint
-        run: ruff check app/ tests/ scripts/
+        run: .venv/bin/ruff check app/ tests/ scripts/
 
       - name: Ruff format check
-        run: ruff format --check app/ tests/ scripts/
+        run: .venv/bin/ruff format --check app/ tests/ scripts/
 
       - name: MyPy type check
-        run: mypy --strict app/
+        run: .venv/bin/mypy --strict app/
         continue-on-error: false  # strict typing is required
 
   # ---------------------------------------------------------------------------
@@ -52,18 +48,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-          cache: pip
+      - uses: astral-sh/setup-uv@v6
 
       - name: Install dependencies
-        run: pip install -e ".[dev]"
+        run: uv sync --locked --extra dev --python "${{ env.PYTHON_VERSION }}"
 
       - name: Run unit tests
         run: >-
-          pytest tests/unit/ -m unit -v
+          .venv/bin/pytest tests/unit/ -m unit -v
           --cov=app.advisory.number_validator
           --cov=app.core.pagination
           --cov=app.ml_inference.numeric.m3_engine
@@ -84,17 +76,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-          cache: pip
+      - uses: astral-sh/setup-uv@v6
 
       - name: Install dependencies
-        run: pip install -e ".[dev]"
+        run: uv sync --locked --extra dev --python "${{ env.PYTHON_VERSION }}"
 
       - name: Run integration tests
-        run: pytest tests/integration/ -v --timeout=120
+        run: .venv/bin/pytest tests/integration/ -v --timeout=120
 
   # ---------------------------------------------------------------------------
   # Contract tests (schemathesis against openapi.yaml)
@@ -106,17 +94,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-          cache: pip
+      - uses: astral-sh/setup-uv@v6
 
       - name: Install dependencies
-        run: pip install -e ".[dev]"
+        run: uv sync --locked --extra dev --python "${{ env.PYTHON_VERSION }}"
 
       - name: Run contract tests against the committed schema
-        run: pytest tests/contract/ -m contract -v
+        run: .venv/bin/pytest tests/contract/ -m contract -v
 
   evaluator:
     name: B0 acceptance checks
@@ -133,8 +117,7 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - name: Install evaluator dependencies
         run: |
-          uv sync --locked --extra dev --python 3.11
-          uv pip install -r evals/requirements.txt
+          uv sync --locked --extra dev --extra eval --python 3.11
           .venv/bin/playwright install --with-deps chromium
       - name: Run evaluator
         run: make eval N=0
@@ -182,14 +165,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-          cache: pip
+      - uses: astral-sh/setup-uv@v6
 
       - name: Install dependencies
-        run: pip install pydantic pydantic-settings structlog prometheus-client python-jose passlib
+        run: uv sync --locked --extra dev --python "${{ env.PYTHON_VERSION }}"
 
       - name: Run number validator smoke test
-        run: python scripts/check_number_validator.py
+        run: .venv/bin/python -m scripts.check_number_validator

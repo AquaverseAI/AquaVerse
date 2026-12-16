@@ -1,4 +1,4 @@
-"""Black-box probes of the historical build, using only a disposable local stack."""
+"""Disposable loopback HTTP and browser stack for an AquaVerse checkout."""
 
 # Commands are fixed argv vectors and run without a shell.
 # ruff: noqa: S603, S607
@@ -30,12 +30,92 @@ BASELINE = "b074e9a"
 
 
 @dataclass(frozen=True)
-class Probe:
-    id: str
-    expected: str
-    got: str
-    evidence: str
-    matches_audit: bool
+class DashboardObservation:
+    risk_score: float | None
+    displayed_risk: str | None
+    timeseries_points: int
+    forecast_points: int
+    plotted_timeseries: int | None
+    plotted_forecast: int | None
+    render_fallback: bool
+    own_pond: bool
+    future_reading: bool
+
+
+@dataclass
+class RunningStack:
+    target: Path
+    client: httpx.Client
+    dashboard: str
+    pond: str
+    token: str
+
+    def request(
+        self, method: str, path: str, body: dict[str, object] | None = None
+    ) -> httpx.Response:
+        return self.client.request(method, path, json=body)
+
+    def observe_dashboard(self) -> DashboardObservation:
+        prefix = f"/v1/ponds/{self.pond}"
+        observed_at = datetime.now(UTC)
+        risk_data = self.request("GET", f"{prefix}/risk").raise_for_status().json()
+        risk = risk_data["risk_score"]
+        timeseries = self.request("GET", f"{prefix}/timeseries").raise_for_status().json()
+        forecast = self.request("GET", f"{prefix}/forecast/do").raise_for_status().json()
+        own_pond = all(body["pond_id"] == self.pond for body in (risk_data, timeseries, forecast))
+        future_reading = any(
+            datetime.fromisoformat(point["recorded_at"]) > observed_at
+            for point in timeseries["points"]
+        )
+        errors: list[str] = []
+        with (
+            sync_playwright() as playwright,
+            playwright.chromium.launch(executable_path=os.environ.get("EVAL_CHROMIUM")) as browser,
+        ):
+            page = browser.new_page()
+            page.on("crash", lambda _: errors.append("browser page crashed"))
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            page.add_init_script(f"""
+                localStorage.setItem('auth_token', {self.token!r});
+                localStorage.setItem('auth_user', JSON.stringify({{username: 'Evaluator', role: 'admin'}}));
+            """)
+            with page.expect_response(
+                lambda response: response.url.endswith(f"{prefix}/risk")
+            ) as received:
+                page.goto(f"{self.dashboard}/ponds/{self.pond}", wait_until="domcontentloaded")
+            risk_response = received.value
+            if not risk_response.ok or risk_response.json()["risk_score"] != risk:
+                raise RuntimeError("Browser did not receive the expected live risk response")
+            fallback = page.get_by_text("Something went wrong!", exact=False)
+            displayed = page.get_by_test_id("pond-risk-score")
+            series_chart = page.get_by_test_id("pond-timeseries-chart")
+            forecast_chart = page.get_by_test_id("pond-forecast-chart")
+            fallback.or_(displayed).first.wait_for(timeout=10_000)
+            if errors:
+                raise RuntimeError("Browser error: " + errors[0])
+            if fallback.is_visible():
+                return DashboardObservation(
+                    risk,
+                    None,
+                    len(timeseries["points"]),
+                    len(forecast["points"]),
+                    None,
+                    None,
+                    True,
+                    own_pond,
+                    future_reading,
+                )
+            return DashboardObservation(
+                risk,
+                displayed.inner_text(),
+                len(timeseries["points"]),
+                len(forecast["points"]),
+                int(series_chart.get_attribute("data-point-count") or "-1"),
+                int(forecast_chart.get_attribute("data-point-count") or "-1"),
+                False,
+                own_pond,
+                future_reading,
+            )
 
 
 def docker_host() -> str:
@@ -119,9 +199,9 @@ def baseline_tree(repo: Path, checkout: Path | None) -> Iterator[Path]:
         yield path
 
 
-def evaluate(repo: Path, checkout: Path | None) -> list[Probe]:
+@contextmanager
+def running_stack(target: Path) -> Iterator[RunningStack]:
     with (
-        baseline_tree(repo, checkout) as target,
         TemporaryDirectory(prefix="aquaverse-eval-") as directory,
         ExitStack() as stack,
     ):
@@ -213,120 +293,13 @@ def evaluate(repo: Path, checkout: Path | None) -> list[Probe]:
             if len(ponds) != 1:
                 raise ValueError("Expected one pond from the audited fixture")
             pond = ponds[0]["id"]
-            return [
-                dashboard_risk(client, dashboard, pond, token),
-                unknown_log_field(client, pond),
-                ask_uses_question(client, pond),
-                what_if_aeration(client, pond),
-            ]
-
-
-def dashboard_risk(client: httpx.Client, dashboard: str, pond: str, token: str) -> Probe:
-    endpoint = f"/v1/ponds/{pond}/risk"
-    risk = client.get(endpoint).raise_for_status().json()
-    errors: list[str] = []
-    with (
-        sync_playwright() as playwright,
-        playwright.chromium.launch(executable_path=os.environ.get("EVAL_CHROMIUM")) as browser,
-    ):
-        page = browser.new_page()
-        page.on("pageerror", lambda error: errors.append(str(error)))
-        page.add_init_script(f"""
-            localStorage.setItem('auth_token', {token!r});
-            localStorage.setItem('auth_user', JSON.stringify({{username: 'Evaluator', role: 'admin'}}));
-        """)
-        with page.expect_response(lambda response: response.url.endswith(endpoint)) as received:
-            page.goto(f"{dashboard}/ponds/{pond}", wait_until="domcontentloaded")
-        live_risk = received.value.json()
-        page.get_by_text("Something went wrong!", exact=False).wait_for(timeout=10_000)
-    matched = (
-        "risk_score" in risk
-        and "risk_score" in live_risk
-        and "risk" not in live_risk
-        and received.value.status == 200
-    )
-    return Probe(
-        "D2",
-        "Live risk renders the pond view",
-        "Pond error boundary rendered",
-        f"Browser risk response HTTP {received.value.status} includes risk_score, "
-        f"excludes risk; {len(errors)} uncaught browser errors",
-        matched,
-    )
-
-
-def unknown_log_field(client: httpx.Client, pond: str) -> Probe:
-    field = "audit_unrecognized_field"
-    response = client.post(
-        "/v1/logs",
-        json={
-            "pond_id": pond,
-            "recorded_at": datetime.now(UTC).isoformat(),
-            "dissolved_oxygen_mgl": 6.0,
-            field: "planted input",
-        },
-    )
-    accepted = response.status_code == 201 and field not in response.json()
-    return Probe(
-        "R2",
-        f"HTTP 422 naming {field}",
-        f"HTTP {response.status_code}",
-        f"{field} was discarded from the accepted response"
-        if accepted
-        else "Did not reproduce silent acceptance",
-        accepted,
-    )
-
-
-def ask_uses_question(client: httpx.Client, pond: str) -> Probe:
-    answers = []
-    for question in ("What should I feed today?", "Is this a white spot symptom?"):
-        result = client.post(
-            "/v1/ask",
-            json={
-                "pond_id": pond,
-                "question": question,
-                "language": "en",
-            },
-        ).raise_for_status()
-        answers.append(result.json()["answer"])
-    same = answers[0] == answers[1]
-    matched = (
-        same
-        and "day 52 of culture" in answers[0]
-        and ("What should today's feeding decision be, and why?" in answers[0])
-    )
-    return Probe(
-        "K2",
-        "Feed and disease questions receive topic-specific answers",
-        "Identical answers" if same else "Different answers",
-        "Both replies embed the audited fixed culture day and feeding prompt"
-        if matched
-        else "Did not reproduce the audited reply",
-        matched,
-    )
-
-
-def what_if_aeration(client: httpx.Client, pond: str) -> Probe:
-    doses = (0, 24)
-    results = [
-        client.post(f"/v1/twin/{pond}/whatif", json={"aeration_hours": dose})
-        .raise_for_status()
-        .json()
-        for dose in doses
-    ]
-    oxygen = [value["simulated_state"]["dissolved_oxygen_mgl"] for value in results]
-    matched = (
-        oxygen[0] is not None
-        and oxygen[0] == oxygen[1]
-        and all("aeration_hours" not in value["scenario"] for value in results)
-    )
-    return Probe(
-        "K4",
-        "Aeration input is applied and changes simulated oxygen",
-        f"Oxygen with 0 and 24 hours of aeration: {oxygen}",
-        "Both HTTP 200 responses dropped aeration_hours"
-        if matched
-        else "Did not reproduce the ignored control",
-        matched,
-    )
+            reading = client.post(
+                "/v1/logs",
+                json={
+                    "pond_id": pond,
+                    "recorded_at": datetime.now(UTC).isoformat(),
+                    "dissolved_oxygen_mgl": 2.0,
+                },
+            )
+            reading.raise_for_status()
+            yield RunningStack(target, client, dashboard, pond, token)

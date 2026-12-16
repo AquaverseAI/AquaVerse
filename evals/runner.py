@@ -12,71 +12,55 @@ import re
 import subprocess
 import sys
 from collections import Counter
-from dataclasses import asdict, dataclass, replace
-from datetime import UTC, datetime, timedelta
+from collections.abc import Callable
+from dataclasses import asdict, replace
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Literal
 from xml.etree import ElementTree
 
 import yaml
+from evals.checks import BASELINE_REASONS, PRODUCT_CHECKS, Result
 
 ROOT = Path(__file__).resolve().parents[1]
-STATUSES = ("PASS", "FAIL", "BLOCKED", "MISSING", "STUCK")
-Status = Literal["PASS", "FAIL", "BLOCKED", "MISSING", "STUCK"]
+STATUSES = ("PASS", "FAIL", "ERROR", "BLOCKED", "MISSING", "STUCK")
 EXPECTATIONS = {
     "B0.1": "Audited failures reproduced on b074e9a",
-    "B0.2": "All six planted errors detected",
+    "B0.2": "Planted errors rejected by the acceptance checks",
     "B0.3": "Lint, format, strict typing, contract and ≥181 backend tests, zero skipped",
     "B0.4": "Eval, dashboard build and Flutter tests run on every pull request",
 }
 
 
-@dataclass(frozen=True)
-class Result:
-    id: str
-    status: Status
-    expected: str
-    got: str
-    evidence: str
-
-
-@dataclass(frozen=True)
-class Reading:
-    farmer: str
-    value: float
-    unit: str
-    recorded_at: datetime
-
-
-@dataclass(frozen=True)
-class Answer:
-    oxygen: Reading | None
-    cause: str
-
-
-def answer_errors(
-    answer: Answer, expected: Reading, expected_cause: str, as_of: datetime
-) -> set[str]:
-    errors = set()
-    reading = answer.oxygen
-    if reading is None:
-        errors.add("missing part")
-    else:
-        if (reading.value, reading.unit) != (expected.value, expected.unit):
-            errors.add("wrong number")
-        if reading.farmer != expected.farmer:
-            errors.add("other farmer's record")
-        if reading.recorded_at > as_of:
-            errors.add("future reading")
-    if answer.cause != expected_cause:
-        errors.add("invented cause")
-    return errors
-
-
-def complete(expected: dict[str, str], actual: list[Result]) -> list[Result]:
+def complete(
+    expected: dict[str, str],
+    actual: list[Result],
+    allowed: dict[str, tuple[str, str]] | None = None,
+) -> list[Result]:
     by_id = {row.id: row for row in actual}
     if len(by_id) != len(actual) or by_id.keys() - expected.keys():
         raise ValueError("Unexpected or duplicate check result")
+    for row in actual:
+        if row.status not in STATUSES:
+            raise ValueError(f"Unknown status for {row.id}")
+        if row.status != "BLOCKED":
+            continue
+        hold = (allowed or {}).get(row.id)
+        stand_in = row.stand_in
+        if (
+            hold is None
+            or row.input_id != hold[0]
+            or hold[1] not in row.got
+            or stand_in is None
+            or stand_in.id != row.id
+            or stand_in.status != "PASS"
+            or not stand_in.evidence.strip()
+        ):
+            by_id[row.id] = replace(
+                row,
+                status="ERROR",
+                got="Invalid BLOCKED result",
+                evidence="Requires this check's GOAL.md H input and a passing stand-in result",
+            )
     return [
         by_id.get(id_, Result(id_, "MISSING", description, "Not run", "No recorded result"))
         for id_, description in expected.items()
@@ -85,53 +69,29 @@ def complete(expected: dict[str, str], actual: list[Result]) -> list[Result]:
 
 def counts(rows: list[Result]) -> tuple[Counter[str], int]:
     totals = Counter(row.status.lower() for row in rows)
-    return totals, int(any(totals[state] for state in ("fail", "missing", "stuck")))
+    return totals, int(any(totals[state] for state in ("fail", "error", "missing", "stuck")))
 
 
-def selftest() -> bool:
-    observed_at = datetime(2026, 1, 1, tzinfo=UTC)
-    reading = Reading("fixture-owner", 4.5, "mg/L", observed_at)
-    correct = Answer(reading, "measured low oxygen")
-    cases = {
-        "wrong number": replace(correct, oxygen=replace(reading, value=5.4)),
-        "missing part": replace(correct, oxygen=None),
-        "invented cause": replace(correct, cause="unmeasured ammonia"),
-        "other farmer's record": replace(correct, oxygen=replace(reading, farmer="second fixture")),
-        "future reading": replace(
-            correct, oxygen=replace(reading, recorded_at=observed_at + timedelta(seconds=1))
-        ),
-    }
-    outcomes = {
-        name: answer_errors(answer, reading, correct.cause, observed_at) == {name}
-        for name, answer in cases.items()
-    }
-    rows = complete({"fixture": "expected check"}, [])
-    totals, code = counts(rows)
-    outcomes["skipped check"] = rows[0].status == "MISSING" and totals["missing"] == 1 and code == 1
-    control = not answer_errors(correct, reading, correct.cause, observed_at)
-    for name, caught in outcomes.items():
-        print(f"{name} | {'CAUGHT' if caught else 'MISSED'}")
-    print(f"unchanged fixture | {'ACCEPTED' if control else 'REJECTED'}")
-    print(f"SELFTEST caught={sum(outcomes.values())} total={len(outcomes)}")
-    return control and all(outcomes.values())
-
-
-def contract(build: int) -> dict[str, str]:
+def contract(build: int) -> tuple[dict[str, str], dict[str, tuple[str, str]]]:
+    goal = (ROOT / "docs/GOAL.md").read_text()
+    inputs = dict(re.findall(r"^\| (H[1-5]) \| ([^|]+?) \|", goal, re.M))
     rows = {}
+    holds = {}
     stage = None
-    for line in (ROOT / "docs/GOAL.md").read_text().splitlines():
+    for line in goal.splitlines():
         if match := re.match(r"### B(\d)\.", line):
             stage = int(match[1])
-        if stage is None:
+        if stage is None or stage > build:
             continue
-        if match := re.match(r"\| (B0\.\d|[ADRMKFNLE]\d+) \| (.*?) \|", line):
-            id_, description = match.groups()
-            if stage <= build:
-                rows[id_] = EXPECTATIONS.get(id_, description)
+        if match := re.match(r"\| (B0\.\d|[ADRMKFNLE]\d+) \| (.*?) \| (.*?) \|", line):
+            id_, _, condition = match.groups()
+            rows[id_] = EXPECTATIONS.get(id_, condition)
+            if hold := re.search(r"\bH[1-5]\b", condition):
+                holds[id_] = (hold[0], inputs[hold[0]])
     mapped = re.findall(r"^\| (\S+) \| B[0-9] \|", (ROOT / "docs/CONTRACT.md").read_text(), re.M)
     if len(mapped) != 60 or list(rows) != mapped[: len(rows)]:
         raise ValueError("CONTRACT.md must map the 60 GOAL.md checks in order")
-    return rows
+    return rows, holds
 
 
 def quality(directory: Path) -> tuple[bool, str]:
@@ -201,76 +161,205 @@ def test_counts(report: Path) -> tuple[int, int, int] | None:
     return len(cases) - skipped - failed, skipped, failed
 
 
-def pull_request_ci() -> tuple[bool, str]:
-    required = {"make eval N=0", "npm run build", "flutter test"}
+def pull_request_ci(workflows: list[dict] | None = None) -> tuple[bool, str]:
+    if workflows is None:
+        workflows = [
+            yaml.safe_load(path.read_text()) for path in (ROOT / ".github/workflows").glob("*.yml")
+        ]
+    required = {"eval", "npm run build", "flutter test"}
     configured = set()
-    for path in (ROOT / ".github/workflows").glob("*.yml"):
-        workflow = yaml.safe_load(path.read_text())
+    unlocked = []
+    for workflow in workflows:
         events = workflow.get(True, workflow.get("on", {}))
         if not isinstance(events, dict) or "pull_request" not in events or events["pull_request"]:
             continue
-        for job in workflow["jobs"].values():
-            if any(key in job for key in ("if", "continue-on-error", "needs")):
+        for name, job in workflow["jobs"].items():
+            commands = [
+                line.strip()
+                for step in job.get("steps", [])
+                if "if" not in step and not step.get("continue-on-error", False)
+                for line in step.get("run", "").splitlines()
+            ]
+            python_job = any(
+                re.search(r"(?:^|/)(?:python|pytest|ruff|mypy)(?: |$)|^make eval ", command)
+                for command in commands
+            )
+            locked = any(re.match(r"uv sync --locked(?: |$)", cmd) for cmd in commands)
+            if python_job and not locked:
+                unlocked.append(name)
+            if job.get("if") or job.get("continue-on-error") or job.get("needs"):
                 continue
-            for step in job.get("steps", []):
-                if "if" not in step and "continue-on-error" not in step:
-                    configured.update(line.strip() for line in step.get("run", "").splitlines())
+            for command in commands:
+                configured.add("eval" if re.fullmatch(r"make eval N=[0-9]", command) else command)
     missing = required - configured
-    return not missing, (
-        f"Missing unconditional jobs: {', '.join(sorted(missing))}"
-        if missing
-        else "Eval, dashboard build and Flutter test configured"
-    )
+    problems = []
+    if missing:
+        problems.append(f"Missing unconditional jobs: {', '.join(sorted(missing))}")
+    if unlocked:
+        problems.append(f"Python jobs without locked sync: {', '.join(unlocked)}")
+    return not problems, "; ".join(
+        problems
+    ) or "Eval, dashboard and Flutter configured; Python jobs use uv.lock"
 
 
-def evaluate(build: int, baseline: Path | None, *, baseline_only: bool = False) -> int:
-    from evals.baseline import evaluate as probe_baseline
+def checked(id_: str, run: Callable[[], Result]) -> Result:
+    try:
+        result = run()
+        if result.id != id_:
+            raise ValueError("Check returned an unexpected identifier")
+        return result
+    except Exception as exc:
+        return Result(
+            id_,
+            "ERROR",
+            "Check completes with evidence",
+            type(exc).__name__,
+            str(exc).splitlines()[0] if str(exc) else type(exc).__name__,
+        )
+
+
+def run_target(target: Path, directory: Path, *, baseline: bool, security: bool) -> list[Result]:
+    from evals.security import SOURCE_CHECKS, dependency_review, load_sources, password_review
+    from evals.stack import running_stack
+
+    rows = {}
+    sources = None
+    if security:
+        try:
+            sources = load_sources(target)
+        except Exception as exc:
+            rows.update(
+                {
+                    id_: Result(id_, "ERROR", "Read source", type(exc).__name__, str(exc))
+                    for id_ in SOURCE_CHECKS
+                }
+            )
+        if sources is not None:
+            for id_, check in SOURCE_CHECKS.items():
+                rows[id_] = checked(id_, lambda check=check: check(sources))
+        rows["A9"] = checked("A9", lambda: dependency_review(target))
+    try:
+        with running_stack(target) as stack:
+            # R2 can insert a reading on old code. Run it after the low-oxygen scenario.
+            for id_ in ("D2", "K2", "K4", "R2"):
+                rows[id_] = checked(id_, lambda id_=id_: PRODUCT_CHECKS[id_](stack))
+            if security:
+                rows["A7"] = checked(
+                    "A7",
+                    lambda: password_review(
+                        target,
+                        ROOT,
+                        "b074e9a" if baseline else None,
+                    ),
+                )
+    except Exception as exc:
+        (directory / "setup-error.log").write_text(f"{type(exc).__name__}: {exc}\n")
+        for id_ in (*PRODUCT_CHECKS, *(("A7",) if security else ())):
+            rows.setdefault(
+                id_,
+                Result(
+                    id_,
+                    "ERROR",
+                    "Disposable stack completes",
+                    type(exc).__name__,
+                    "setup-error.log",
+                ),
+            )
+        # Teardown failure is an execution error even if observations completed.
+        rows["setup"] = Result(
+            "setup", "ERROR", "Disposable stack completes", type(exc).__name__, "setup-error.log"
+        )
+    return [
+        rows[id_]
+        for id_ in (*PRODUCT_CHECKS, *(f"A{i}" for i in range(1, 11)), "setup")
+        if id_ in rows
+    ]
+
+
+def write_json(path: Path, value: object) -> None:
+    path.write_text(json.dumps(value, indent=2) + "\n")
+
+
+def print_table(rows: list[Result]) -> None:
+    print("id | status | expected | got | evidence")
+    for row in rows:
+        values = (row.id, row.status, row.expected, row.got, row.evidence)
+        print(" | ".join(value.replace("|", r"\|").replace("\n", " ") for value in values))
+
+
+def evaluate(
+    build: int,
+    baseline: Path | None,
+    *,
+    baseline_only: bool = False,
+    compare: bool = False,
+) -> int:
+    from evals.stack import baseline_tree
 
     commit = subprocess.check_output(
-        ["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, text=True
+        ["git", "rev-parse", "--short", "HEAD"],
+        cwd=ROOT,
+        text=True,
     ).strip()
     directory = ROOT / "evals/results" / datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
     directory.mkdir(parents=True)
-    expected = contract(build)
-    rows = []
-    probes = []
+    history_dir = directory / "baseline"
+    history_dir.mkdir()
+    expected, holds = contract(build)
     try:
-        probes = probe_baseline(ROOT, baseline)
-        proven = len(probes) == 4 and all(probe.matches_audit for probe in probes)
-        rows.append(
-            Result(
-                "B0.1",
-                "PASS" if proven else "FAIL",
-                expected["B0.1"],
-                ", ".join(
-                    f"{p.id} {'reproduced' if p.matches_audit else 'unconfirmed'}" for p in probes
-                ),
-                f"{directory.relative_to(ROOT)}/baseline.json",
-            )
-        )
+        with baseline_tree(ROOT, baseline) as target:
+            history = run_target(target, history_dir, baseline=True, security=build >= 1)
     except Exception as exc:
-        details = f"{type(exc).__name__}: {exc}"
-        (directory / "baseline-error.log").write_text(details)
-        rows.append(
-            Result(
-                "B0.1",
-                "FAIL",
-                expected["B0.1"],
-                details.splitlines()[0],
-                f"{directory.relative_to(ROOT)}/baseline-error.log",
-            )
-        )
-    (directory / "baseline.json").write_text(
-        json.dumps([asdict(p) for p in probes], indent=2) + "\n"
-    )
+        history = [
+            Result("setup", "ERROR", "Audited checkout available", type(exc).__name__, str(exc))
+        ]
+    write_json(directory / "baseline.json", [asdict(row) for row in history])
+    by_id = {row.id: row for row in history}
+    reproduced = [
+        id_
+        for id_, reason in BASELINE_REASONS.items()
+        if id_ in by_id and by_id[id_].status == "FAIL" and by_id[id_].reason == reason
+    ]
+    if baseline_only or compare:
+        print("BASELINE b074e9a")
+        print_table(history)
+        print(f"Audited functional defects reproduced: {len(reproduced)}/{len(BASELINE_REASONS)}")
     if baseline_only:
-        print("id | status | expected | got | evidence")
-        for probe in probes:
-            status = "FAIL" if probe.matches_audit else "UNCONFIRMED"
-            print(f"{probe.id} | {status} | {probe.expected} | {probe.got} | {probe.evidence}")
-        print(f"BASELINE b074e9a | {rows[0].status} | {rows[0].got} | {rows[0].evidence}")
-        return int(rows[0].status != "PASS")
+        return int(
+            len(reproduced) != len(BASELINE_REASONS)
+            or any(row.status == "ERROR" for row in history)
+        )
 
+    current_dir = directory / "current"
+    current_dir.mkdir()
+    current = run_target(ROOT, current_dir, baseline=False, security=build >= 1)
+    write_json(directory / "current.json", [asdict(row) for row in current])
+    if compare:
+        print(f"CURRENT {commit}")
+        print_table(current)
+        print(f"Comparison evidence: {directory.relative_to(ROOT)}")
+        return int(any(row.status == "ERROR" for row in history + current))
+
+    rows = [row for row in current if row.id in expected]
+    runtime_error = any(
+        row.status == "ERROR" and (row.id in PRODUCT_CHECKS or row.id == "setup")
+        for row in history + current
+    )
+    rows.append(
+        Result(
+            "B0.1",
+            "ERROR"
+            if runtime_error
+            else "PASS"
+            if len(reproduced) == len(BASELINE_REASONS)
+            else "FAIL",
+            expected["B0.1"],
+            f"Baseline reproduced {len(reproduced)}/{len(BASELINE_REASONS)}; current stack ran"
+            if not runtime_error
+            else "Baseline or current stack reported an execution error",
+            f"{directory.relative_to(ROOT)}/baseline.json and current.json",
+        )
+    )
     with (directory / "selftest.log").open("w") as output:
         planted = (
             subprocess.run(
@@ -292,31 +381,26 @@ def evaluate(build: int, baseline: Path | None, *, baseline_only: bool = False) 
         )
     )
     for id_, run in (("B0.3", lambda: quality(directory)), ("B0.4", pull_request_ci)):
-        try:
-            ok, got = run()
-        except Exception as exc:
-            ok, got = False, f"{type(exc).__name__}: {exc}"
-        evidence = str(directory.relative_to(ROOT)) if id_ == "B0.3" else ".github/workflows/"
-        rows.append(Result(id_, "PASS" if ok else "FAIL", expected[id_], got, evidence))
 
-    rows = complete(expected, rows)
+        def run_gate(id_: str = id_, run: Callable = run) -> Result:
+            ok, got = run()
+            evidence = str(directory.relative_to(ROOT)) if id_ == "B0.3" else ".github/workflows/"
+            return Result(id_, "PASS" if ok else "FAIL", expected[id_], got, evidence)
+
+        rows.append(checked(id_, run_gate))
+
+    rows = complete(expected, rows, holds)
     totals, code = counts(rows)
-    (directory / "results.json").write_text(
-        json.dumps(
-            {
-                "build": build,
-                "commit": commit,
-                "rows": [asdict(row) for row in rows],
-                "counts": {status.lower(): totals[status.lower()] for status in STATUSES},
-            },
-            indent=2,
-        )
-        + "\n"
+    write_json(
+        directory / "results.json",
+        {
+            "build": build,
+            "commit": commit,
+            "rows": [asdict(row) for row in rows],
+            "counts": {status.lower(): totals[status.lower()] for status in STATUSES},
+        },
     )
-    print("id | status | expected | got | evidence")
-    for row in rows:
-        fields = (row.id, row.status, row.expected, row.got, row.evidence)
-        print(" | ".join(field.replace("|", "\\|").replace("\n", " ") for field in fields))
+    print_table(rows)
     summary = " ".join(f"{status.lower()}={totals[status.lower()]}" for status in STATUSES)
     print(f"EVAL build={build} {summary} commit={commit}")
     return code
@@ -328,13 +412,19 @@ def main() -> int:
     parser.add_argument("--baseline-tree", type=Path)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--baseline-only", action="store_true")
+    modes.add_argument("--compare", action="store_true")
     modes.add_argument("--selftest", action="store_true")
     args = parser.parse_args()
     if args.selftest:
-        return int(not selftest())
+        from evals.selftest import run_selftest
+
+        return int(not run_selftest())
     baseline = args.baseline_tree or os.environ.get("EVAL_BASELINE_TREE")
     return evaluate(
-        args.build, Path(baseline).resolve() if baseline else None, baseline_only=args.baseline_only
+        args.build,
+        Path(baseline).resolve() if baseline else None,
+        baseline_only=args.baseline_only,
+        compare=args.compare,
     )
 
 

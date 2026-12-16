@@ -2,9 +2,12 @@
 
 | Build | Branch | State |
 | --- | --- | --- |
-| B0 | `goal/b0-contract` | Four checks pass locally. Independent review pending. |
+| B0 | `goal/b0-contract` | Evaluator revised after independent review. B0 approval pending. |
+| B0.4 | `goal/b0-contract` | configured, not yet run on GitHub |
 | B1–B9 | Pending | B1 requires approval after B0 review. |
 
-The audited baseline is `b074e9a`. The separate baseline worktree reproduced four audit findings over HTTP and Chromium. D2 reached the pond error boundary after a real risk response, R2 accepted and discarded an unknown log field, K2 returned the same embedded prompt for feed and disease questions, and K4 ignored the aeration control. Baseline Ruff reported 49 findings and six unformatted files. The three backend contract tests already passed with the resolved Python dependencies, so the audit's schema drift did not reproduce.
+The four functional acceptance checks now use the same code on `b074e9a` and the current checkout. A crash, timeout or setup error cannot satisfy the baseline calibration. The self-test rejects an always-PASS or always-FAIL R2 in a temporary evaluator copy. BLOCKED requires a specific H input listed for the check and evidence of a passing stand-in.
 
-The local B0 evaluation passed Ruff, the Ruff format check, strict mypy, three contract tests and 181 backend tests with zero skips. The evaluator self-test caught all six mutations. The dashboard built and Flutter passed 51 tests. The GitHub Actions jobs are configured for all pull requests and await a hosted run. The public repository has received no pushes for B0.
+The B1 preflight reports source and configuration findings for A1–A6, A8 and A10. These findings do not establish end-to-end results. A7 checks tracked files and a freshly built dashboard, and A9 audits the locked dependencies. No B1 product changes have been made.
+
+The prior B0 run passed 181 backend tests and three contract tests with zero skips, and the local dashboard build and 51 Flutter tests passed. The baseline's three contract tests already passed with the locked versions. CI now uses `uv sync --locked` for every Python job so the contract test sees the same dependency versions. The public repository has received no pushes for B0.

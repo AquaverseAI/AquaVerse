@@ -18,7 +18,9 @@ D2, R2, K2 and K4 use the same acceptance functions against both stacks. D2 comp
 make eval N=1
 ```
 
-A7 scans the tracked source and a fresh bundle for the historical credential without printing it. A9 runs npm and Python package audits against the locked runtime inputs. A1–A6, A8 and A10 are defensive source or configuration inspections. A finding can fail its check. A clear inspection alone leaves that check missing because it lacks end-to-end coverage. A2 enumerates operations from OpenAPI. The security inspections do not attempt cross-account reads, unguarded requests, OTP retrieval, sensor writes or repeated password guesses.
+A1–A6, A8 and A10 send real requests to the disposable stack as two farmers, two district officers, an admin and a signed-out caller. `evals/live.py` adds those people, their ponds and their logs. A4, A6 and A8 also restart the app with different settings, without any local `.env`. The names B1 must use are listed at the top of `evals/access.py`. `evals/access_fixture.py` is a small correct app that the self-test breaks in one way at a time.
+
+A7 scans the tracked source and a fresh bundle for the historical credential without printing it. A9 runs npm and Python package audits against the locked runtime inputs.
 
 Current product checks become gates in their assigned build. B0 uses the four audited functional failures as calibration evidence and requires both stacks to run without execution errors. Fixture mutations exercise the actual acceptance functions. A run exception is `ERROR`, and a result can be `BLOCKED` only for a named input listed for that check in GOAL.md with a passing stand-in result.
 

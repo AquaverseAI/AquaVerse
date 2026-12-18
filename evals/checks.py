@@ -90,8 +90,9 @@ UNKNOWN_FIELD = "audit_unrecognized_field"
 def rejects_unknown(response: httpx.Response, field: str) -> bool:
     if response.status_code != 422:
         return False
-    detail = response.json().get("detail", [])
-    return isinstance(detail, list) and any(item["loc"][-1] == field for item in detail)
+    # The app reports validation errors as RFC 9457 problems: a list under "errors".
+    errors = response.json().get("errors") or []
+    return any(error["loc"][-1] == field for error in errors)
 
 
 def unknown_log_field(stack: Stack) -> Result:

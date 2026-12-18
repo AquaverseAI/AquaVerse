@@ -218,25 +218,15 @@ def checked(id_: str, run: Callable[[], Result]) -> Result:
         )
 
 
-def run_target(target: Path, directory: Path, *, baseline: bool, security: bool) -> list[Result]:
-    from evals.security import SOURCE_CHECKS, dependency_review, load_sources, password_review
+def run_target(target: Path, directory: Path, *, baseline: bool, build: int) -> list[Result]:
+    from evals.access import ACCESS_CHECKS
+    from evals.live import live_security
+    from evals.security import dependency_review, password_review
     from evals.stack import running_stack
 
     rows = {}
-    sources = None
+    security = build >= 1
     if security:
-        try:
-            sources = load_sources(target)
-        except Exception as exc:
-            rows.update(
-                {
-                    id_: Result(id_, "ERROR", "Read source", type(exc).__name__, str(exc))
-                    for id_ in SOURCE_CHECKS
-                }
-            )
-        if sources is not None:
-            for id_, check in SOURCE_CHECKS.items():
-                rows[id_] = checked(id_, lambda check=check: check(sources))
         rows["A9"] = checked("A9", lambda: dependency_review(target))
     try:
         with running_stack(target) as stack:
@@ -252,9 +242,12 @@ def run_target(target: Path, directory: Path, *, baseline: bool, security: bool)
                         "b074e9a" if baseline else None,
                     ),
                 )
+                access = live_security(stack, build)
+                for id_, check in ACCESS_CHECKS.items():
+                    rows[id_] = checked(id_, lambda check=check: check(access))
     except Exception as exc:
         (directory / "setup-error.log").write_text(f"{type(exc).__name__}: {exc}\n")
-        for id_ in (*PRODUCT_CHECKS, *(("A7",) if security else ())):
+        for id_ in (*PRODUCT_CHECKS, *(("A7", *ACCESS_CHECKS) if security else ())):
             rows.setdefault(
                 id_,
                 Result(
@@ -308,7 +301,7 @@ def evaluate(
     expected, holds = contract(build)
     try:
         with baseline_tree(ROOT, baseline) as target:
-            history = run_target(target, history_dir, baseline=True, security=build >= 1)
+            history = run_target(target, history_dir, baseline=True, build=build)
     except Exception as exc:
         history = [
             Result("setup", "ERROR", "Audited checkout available", type(exc).__name__, str(exc))
@@ -332,7 +325,7 @@ def evaluate(
 
     current_dir = directory / "current"
     current_dir.mkdir()
-    current = run_target(ROOT, current_dir, baseline=False, security=build >= 1)
+    current = run_target(ROOT, current_dir, baseline=False, build=build)
     write_json(directory / "current.json", [asdict(row) for row in current])
     if compare:
         print(f"CURRENT {commit}")

@@ -5,15 +5,11 @@ from __future__ import annotations
 from dataclasses import replace
 
 import httpx
+from evals.access import ACCESS_CHECKS
+from evals.access_fixture import FAULTS, AccessFixture
 from evals.checks import PRODUCT_CHECKS, QUESTIONS, UNKNOWN_FIELD, Result
-from evals.runner import complete, contract, counts, pull_request_ci
-from evals.security import (
-    DISTRICT_HANDLERS,
-    SOURCE_CHECKS,
-    Sources,
-    dependency_result,
-    published_password,
-)
+from evals.runner import checked, complete, contract, counts, pull_request_ci
+from evals.security import dependency_result, published_password
 from evals.stack import DashboardObservation
 
 OBSERVATION = DashboardObservation(0.42, "42%", 8, 24, 8, 24, False, True, False)
@@ -48,9 +44,7 @@ class Fixture:
         if path == "/v1/logs":
             if self.fault == "accepted unknown log field":
                 return httpx.Response(201, json={"id": "fixture-reading"}, request=request)
-            return httpx.Response(
-                422, json={"detail": [{"loc": ["body", UNKNOWN_FIELD]}]}, request=request
-            )
+            return httpx.Response(422, json=unknown_field_problem(), request=request)
         if path == "/v1/ask":
             question = payload["question"]
             topic = next(topic for topic, questions in QUESTIONS.items() if question in questions)
@@ -62,9 +56,7 @@ class Fixture:
             return httpx.Response(200, json={"dissolved_oxygen_mgl": 2.0}, request=request)
         if path.endswith("/whatif"):
             if UNKNOWN_FIELD in payload:
-                return httpx.Response(
-                    422, json={"detail": [{"loc": ["body", UNKNOWN_FIELD]}]}, request=request
-                )
+                return httpx.Response(422, json=unknown_field_problem(), request=request)
             oxygen = (
                 2.8
                 if payload.get("aeration_hours") == 24 and self.fault != "ignored aeration"
@@ -81,69 +73,12 @@ class Fixture:
         raise AssertionError(f"Unexpected fixture request: {method} {path}")
 
 
-def security_fixtures() -> tuple[Sources, Sources]:
-    guarded = "\n".join(
-        f"def {name}(user: CurrentUser):\n    require_district(user.district)\n"
-        for name in DISTRICT_HANDLERS
-    )
-    missing_district = guarded.replace(
-        "def get_pond(user: CurrentUser):\n    require_district(user.district)",
-        "def get_pond(user: CurrentUser):\n    if user.role != 'staff':\n        require_pond_scope(user.pond_ids)",
-    )
-    routes = {
-        "/v1/ponds": {"get": {"operationId": "get_pond_v1_ponds_get"}},
-        "/v1/health": {"get": {"operationId": "health_v1_health_get"}},
+def unknown_field_problem() -> dict[str, object]:
+    """The shape app/core/errors.py sends: detail is a sentence, errors is the list."""
+    return {
+        "detail": "Request body or parameters failed validation.",
+        "errors": [{"loc": ["body", UNKNOWN_FIELD], "type": "extra_forbidden"}],
     }
-    benign = {
-        "app/config.py": "app_env: str = 'production'",
-        "handlers": guarded
-        + """
-def otp_request():
-    return response(dev_otp=None)
-def token():
-    limit_attempts()
-    return bcrypt.checkpw(password, digest)
-def create_app():
-    return app(docs_url=None)
-def _add_utility_endpoints():
-    async def metrics(user: CurrentUser): pass
-def multimodal_reason(user: CurrentUser):
-    return unavailable()
-def ask():
-    return unavailable()
-""",
-    }
-    planted = {
-        "app/config.py": "app_env: str = 'development'",
-        "handlers": (
-            missing_district
-            + """
-def list_logs():
-    if pond_id is not None:
-        require_pond_scope(pond_id)
-    stmt = select(Log)
-def otp_request():
-    return response(dev_otp=code if settings.is_development else None)
-def token():
-    return bcrypt.checkpw(password, digest)
-def create_app():
-    return app(docs_url='/docs')
-def _add_utility_endpoints():
-    async def metrics(): pass
-def _check_device_key():
-    if not settings.iot_device_key: return
-def multimodal_reason():
-    return unavailable()
-def ask():
-    return PondSnapshot()
-"""
-        )
-        .replace("def list_logs(user: CurrentUser):\n    require_district(user.district)\n", "")
-        .replace("def get_pond(user: CurrentUser):", "def get_pond():"),
-    }
-    return Sources(benign, {"paths": routes}, {"APP_ENV": "production"}), Sources(
-        planted, {"paths": routes}, {"APP_ENV": "development"}
-    )
 
 
 def run_selftest() -> bool:
@@ -162,10 +97,14 @@ def run_selftest() -> bool:
     }.items():
         outcomes[f"{fault} ({id_})"] = PRODUCT_CHECKS[id_](Fixture(fault)).status == "FAIL"
 
-    benign, planted = security_fixtures()
-    for id_, check in SOURCE_CHECKS.items():
-        controls[f"{id_} preflight"] = check(benign).status == "MISSING"
-        outcomes[f"unsafe source configuration ({id_})"] = check(planted).status == "FAIL"
+    for id_, check in ACCESS_CHECKS.items():
+        controls[id_] = check(AccessFixture()).status == "PASS"
+    for fault, id_ in FAULTS.items():
+        check = ACCESS_CHECKS[id_]
+        result = checked(id_, lambda check=check, fault=fault: check(AccessFixture(fault)))
+        # Blocking everyone breaks the control request, which the runner reports as ERROR.
+        wanted = "ERROR" if fault == "everything returns 401" else "FAIL"
+        outcomes[f"{fault} ({id_})"] = result.status == wanted
     placeholder = "example-fixture-only"
     seed = "password = os.environ['ADMIN_PASSWORD']"
     controls["A7"] = published_password(seed, [], placeholder).status == "PASS"

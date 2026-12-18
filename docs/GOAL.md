@@ -104,7 +104,7 @@ Depends on B0.
 | --- | --- | --- |
 | A1 | Logs stay private | Farmer B calls `/v1/logs` with no pond ID, reads every page, and gets 0 of farmer A's records |
 | A2 | Every route needs sign-in | Listed from the OpenAPI file, all `/v1` routes return 401 with no credentials, except health, login and OTP |
-| A3 | Districts are enforced | A Nagapattinam officer gets 403 for a Thanjavur pond on detail, logs, risk, forecast, events, twin and what-if |
+| A3 | Districts are enforced | A Nagapattinam officer gets 403 for a Thanjavur pond on detail, logs, risk, forecast, events, twin, what-if, time series, twin view and writing a log; unfiltered logs show only their own district |
 | A4 | Login codes stay secret | `dev_otp` appears only when `APP_ENV=development` and a second explicit switch is on; both are off by default and in Compose; known and unknown numbers get the same reply |
 | A5 | Sensor posts need the right key | No key, a wrong key and another pond's key all return 401 and store nothing |
 | A6 | Password guessing is limited | The 11th wrong password in 15 minutes returns 429, and a correct one works after the wait |
@@ -112,6 +112,12 @@ Depends on B0.
 | A8 | Production is closed | With `APP_ENV=production`, `/docs` and `/metrics` are not public, and the app refuses to start with default secrets |
 | A9 | Dependencies are safe | `npm audit --omit=dev` and `pip-audit` show no critical or high finding that has a fix |
 | A10 | Unfinished routes fail safely | The image route gives 401 without login and 503 "not available" with it, never 500; `/v1/ask` does the same until B5, when K1 to K3 replace that half |
+
+The live checks need fixed names for three things B1 adds:
+
+- `DEV_OTP_ENABLED` is the second switch in A4, off by default.
+- `LOGIN_ATTEMPT_WINDOW_SECONDS` is the A6 window, 900 by default. A 429 reply carries `Retry-After` in seconds.
+- `POST /v1/ponds/{pond_id}/device-key` is for staff and admin only and returns `{"device_key": "..."}` for that pond (A5).
 
 ### B2. An honest dashboard
 

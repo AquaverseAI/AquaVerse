@@ -49,6 +49,8 @@ class RunningStack:
     dashboard: str
     pond: str
     token: str
+    api: str
+    env: dict[str, str]
 
     def request(
         self, method: str, path: str, body: dict[str, object] | None = None
@@ -226,6 +228,9 @@ def running_stack(target: Path) -> Iterator[RunningStack]:
             APP_ENV="development",
             VITE_USE_MSW="false",
             BROWSER="none",
+            DEV_OTP_ENABLED="true",
+            S3_ACCESS_KEY_ID=secrets.token_hex(10),
+            S3_SECRET_ACCESS_KEY=secrets.token_urlsafe(24),
         )
         run_setup([sys.executable, "-m", "alembic", "upgrade", "head"], target, env)
         run_setup([sys.executable, "-m", "scripts.seed_db"], target, env)
@@ -302,4 +307,4 @@ def running_stack(target: Path) -> Iterator[RunningStack]:
                 },
             )
             reading.raise_for_status()
-            yield RunningStack(target, client, dashboard, pond, token)
+            yield RunningStack(target, client, dashboard, pond, token, api, env)

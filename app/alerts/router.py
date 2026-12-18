@@ -149,12 +149,13 @@ async def _get_scoped_alert(session: DbSession, user: CurrentUser, alert_id: UUI
 async def ack_alert(
     alert_id: UUID, body: AlertAckIn, user: CurrentUser, session: DbSession, redis: RedisClient
 ) -> AlertAckOut:
+    # Check access before any stored reply, so a replay never skips it.
+    alert = await _get_scoped_alert(session, user, alert_id)
+    scope = f"alert-ack:{alert_id}:{user.sub}"
     if body.client_log_id:
-        cached = await check_idempotency(redis, body.client_log_id)
+        cached = await check_idempotency(redis, scope, body.client_log_id)
         if cached:
             return AlertAckOut.model_validate(cached)
-
-    alert = await _get_scoped_alert(session, user, alert_id)
 
     alert.acked = True
     alert.acked_by = UUID(user.sub)
@@ -171,7 +172,7 @@ async def ack_alert(
         message="Alert acknowledged successfully",
     )
     if body.client_log_id:
-        await store_idempotency(redis, body.client_log_id, out.model_dump(mode="json"))
+        await store_idempotency(redis, scope, body.client_log_id, out.model_dump(mode="json"))
     return out
 
 

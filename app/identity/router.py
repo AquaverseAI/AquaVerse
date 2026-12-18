@@ -38,7 +38,7 @@ log = structlog.get_logger(__name__)
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
-_LOGIN_ATTEMPT_LIMIT = 10  # Failed passwords per username per window
+_LOGIN_ATTEMPT_LIMIT = 10  # Sign-in attempts per username per window; success resets
 
 
 # ---------------------------------------------------------------------------
@@ -102,15 +102,11 @@ async def otp_verify(body: OtpVerifyIn, redis: RedisClient) -> OtpVerifyOut:
 
     try:
         await verify_otp(body.request_id, body.phone, body.otp, redis)
-    except OtpExpiredOrNotFound as exc:
+    except (OtpExpiredOrNotFound, OtpInvalid) as exc:
+        # One reply for every failure, so it says nothing about the account.
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=str(exc),
-        ) from exc
-    except OtpInvalid as exc:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=str(exc),
+            detail="Invalid or expired code.",
         ) from exc
 
     # Load user after successful verification
@@ -182,19 +178,23 @@ async def token(body: TokenIn, redis: RedisClient) -> TokenOut:
         result = await db.execute(select(User).where(User.username == body.username))
         user = result.scalar_one_or_none()
 
+    # Every attempt is counted in one atomic step before the password is checked,
+    # so parallel guesses cannot all slip in under the limit. A success clears it.
     settings = get_settings()
-    failures_key = f"login_failures:{body.username.casefold()}"
-    if int(await redis.get(failures_key) or 0) >= _LOGIN_ATTEMPT_LIMIT:
-        retry = await redis.ttl(failures_key)
+    attempts_key = f"login_attempts:{body.username.casefold()}"
+    async with redis.pipeline(transaction=True) as pipe:
+        pipe.incr(attempts_key)
+        pipe.expire(attempts_key, settings.login_attempt_window_seconds, nx=True)
+        pipe.ttl(attempts_key)
+        attempts, _, remaining = await pipe.execute()
+    if int(attempts) > _LOGIN_ATTEMPT_LIMIT:
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             detail="Too many failed sign-ins. Try again later.",
-            headers={"Retry-After": str(max(retry, 1))},
+            headers={"Retry-After": str(max(int(remaining), 1))},
         )
 
     async def failed() -> HTTPException:
-        if await redis.incr(failures_key) == 1:
-            await redis.expire(failures_key, settings.login_attempt_window_seconds)
         return HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials."
         )
@@ -215,7 +215,7 @@ async def token(body: TokenIn, redis: RedisClient) -> TokenOut:
         body.password.encode("utf-8"), user.password_hash.encode("utf-8")
     ):
         raise await failed()
-    await redis.delete(failures_key)
+    await redis.delete(attempts_key)
 
     token_str = create_access_token(
         sub=str(user.id),

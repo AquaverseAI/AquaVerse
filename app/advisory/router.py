@@ -199,13 +199,14 @@ async def list_advisories(
 async def broadcast_advisory(
     body: BroadcastIn, user: CurrentStaff, session: DbSession, redis: RedisClient
 ) -> AdvisoryOut:
-    if body.client_log_id:
-        cached = await check_idempotency(redis, body.client_log_id)
-        if cached:
-            return AdvisoryOut.model_validate(cached)
-
+    # Check the district before any stored reply, so a replay never skips it.
     if body.target_district is not None:
         rbac.require_district(user.district, body.target_district, user.role)
+    scope = f"broadcast:{user.sub}"
+    if body.client_log_id:
+        cached = await check_idempotency(redis, scope, body.client_log_id)
+        if cached:
+            return AdvisoryOut.model_validate(cached)
 
     try:
         issued_by: UUID | None = UUID(user.sub)
@@ -232,7 +233,7 @@ async def broadcast_advisory(
 
     out = _advisory_out(advisory)
     if body.client_log_id:
-        await store_idempotency(redis, body.client_log_id, out.model_dump(mode="json"))
+        await store_idempotency(redis, scope, body.client_log_id, out.model_dump(mode="json"))
     return out
 
 

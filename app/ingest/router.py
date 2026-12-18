@@ -121,10 +121,16 @@ async def create_log(
 
     # Check idempotency
     if body.client_log_id:
-        cached = await check_idempotency(redis, body.client_log_id)
+        cached = await check_idempotency(redis, f"logs:{user.sub}", body.client_log_id)
         if cached:
+            replay = LogOut.model_validate(cached)
+            if replay.pond_id != body.pond_id:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="This client_log_id was already used for another pond.",
+                )
             response.status_code = status.HTTP_200_OK
-            return LogOut.model_validate(cached)
+            return replay
 
     pond = (await session.execute(select(Pond).where(Pond.id == body.pond_id))).scalar_one_or_none()
     if pond is None:
@@ -163,7 +169,9 @@ async def create_log(
 
     out = LogOut.model_validate(log_entry, from_attributes=True)
     if body.client_log_id:
-        await store_idempotency(redis, body.client_log_id, out.model_dump(mode="json"))
+        await store_idempotency(
+            redis, f"logs:{user.sub}", body.client_log_id, out.model_dump(mode="json")
+        )
 
     return out
 

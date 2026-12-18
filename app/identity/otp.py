@@ -86,7 +86,8 @@ async def verify_otp(
     Always deletes the key after one attempt (one-time use).
     """
     key = _OTP_KEY.format(request_id=request_id)
-    stored = await redis.get(key)
+    # GETDEL reads and removes in one step: two parallel attempts cannot both use a code.
+    stored = await redis.getdel(key)
 
     if stored is None:
         raise OtpExpiredOrNotFound("OTP has expired or request_id is invalid.")
@@ -95,13 +96,9 @@ async def verify_otp(
     stored_str = stored.decode() if isinstance(stored, bytes) else stored
     parts = stored_str.split(":", 1)
     if len(parts) != 2:
-        await redis.delete(key)
         raise OtpInvalid("Malformed OTP record.")
 
     stored_phone, stored_hash = parts
-
-    # One-time use: delete before verifying (prevents timing oracle)
-    await redis.delete(key)
 
     if stored_phone != phone:
         raise OtpInvalid("Phone number does not match OTP request.")

@@ -9,7 +9,7 @@ x-common-env: &common-env
   APP_ENV: development
   APP_DEBUG: "true"
   APP_SECRET_KEY: "dev_secret_key_change_me_in_production_32chars"
-  INTERNAL_API_TOKEN: "dev_internal_token_change_me_32chars_here"
+  INTERNAL_API_TOKEN: "${INTERNAL_API_TOKEN:-dev_internal_token_change_me_32chars_here}"
   DATABASE_URL: "postgresql+asyncpg://aquaverse:aquaverse@db:5432/aquaverse"
   REDIS_URL: "redis://redis:6379/0"
   S3_ENDPOINT_URL: "http://minio:9000"
@@ -168,6 +168,9 @@ services:
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheusdata:/prometheus
+    configs:
+      - source: metrics_token
+        target: /etc/prometheus/metrics_token
     ports:
       - "9090:9090"
     command:
@@ -191,6 +194,11 @@ services:
       - "3000:3000"
     depends_on:
       - prometheus
+
+configs:
+  # The same token the app reads as INTERNAL_API_TOKEN, for Prometheus to send.
+  metrics_token:
+    content: "${INTERNAL_API_TOKEN:-dev_internal_token_change_me_32chars_here}"
 
 volumes:
   pgdata:

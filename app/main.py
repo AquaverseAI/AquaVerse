@@ -226,12 +226,13 @@ def _add_utility_endpoints(app: FastAPI) -> None:
     )
     async def metrics(
         x_internal_token: str = Header(default="", alias="X-Internal-Token"),
+        authorization: str = Header(default=""),
     ) -> PlainTextResponse:
-        # In production only a scraper holding INTERNAL_API_TOKEN may read metrics.
+        # In production only a scraper holding INTERNAL_API_TOKEN may read metrics,
+        # sent as X-Internal-Token or as Prometheus's own "Authorization: Bearer".
         settings = _gs()
-        if settings.is_production and not hmac.compare_digest(
-            x_internal_token, settings.internal_api_token
-        ):
+        offered = x_internal_token or authorization.removeprefix("Bearer ").strip()
+        if settings.is_production and not hmac.compare_digest(offered, settings.internal_api_token):
             return PlainTextResponse("Not found", status_code=404)
         return PlainTextResponse(
             generate_latest().decode(),

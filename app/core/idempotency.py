@@ -17,19 +17,22 @@ log = structlog.get_logger(__name__)
 _TTL_SECONDS = 172_800
 
 
-def _key(client_log_id: str) -> str:
-    return f"idempotency:{client_log_id}"
+def _key(scope: str, client_log_id: str) -> str:
+    # The scope names the endpoint and the caller, so one caller's ID can never
+    # return another caller's stored response.
+    return f"idempotency:{scope}:{client_log_id}"
 
 
 async def check_idempotency(
     redis: Redis,  # type: ignore[type-arg]
+    scope: str,
     client_log_id: str,
 ) -> dict[str, Any] | None:
     """
     Return the cached response if this client_log_id has been seen before,
     or None if this is a new request.
     """
-    raw = await redis.get(_key(client_log_id))
+    raw = await redis.get(_key(scope, client_log_id))
     if raw is None:
         return None
     log.info("idempotency.cache_hit", client_log_id=client_log_id)
@@ -41,6 +44,7 @@ async def check_idempotency(
 
 async def store_idempotency(
     redis: Redis,  # type: ignore[type-arg]
+    scope: str,
     client_log_id: str,
     response_body: dict[str, Any],
 ) -> None:
@@ -56,5 +60,5 @@ async def store_idempotency(
             "stored_at": datetime.now(UTC).isoformat(),
         },
     }
-    await redis.setex(_key(client_log_id), _TTL_SECONDS, json.dumps(payload))
+    await redis.setex(_key(scope, client_log_id), _TTL_SECONDS, json.dumps(payload))
     log.info("idempotency.stored", client_log_id=client_log_id)

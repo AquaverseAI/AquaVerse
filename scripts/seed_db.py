@@ -129,6 +129,7 @@ async def seed() -> None:
                         (:id, :phone, :username, :password_hash, :role, :name, :district,
                          :is_active, :created_at, :updated_at)
                     ON CONFLICT (id) DO UPDATE SET
+                        password_hash = EXCLUDED.password_hash,
                         name = EXCLUDED.name,
                         district = EXCLUDED.district,
                         is_active = EXCLUDED.is_active,
@@ -232,7 +233,7 @@ async def seed() -> None:
     print()
     print("  ADMIN  (password login — hidden)")
     print("    Username : aquaverse_admin")
-    print(f"    Password : {admin_password}")
+    print("    Password : the ADMIN_PASSWORD you set (not printed)")
     print("    Endpoint : POST /v1/auth/token  { grant_type=password, username, password }")
     print("=" * 60)
 

@@ -8,6 +8,11 @@ scrape_configs:
       - targets: ["app:8000"]
     metrics_path: "/metrics"
     scrape_interval: 15s
+    # Production serves /metrics only with INTERNAL_API_TOKEN. Compose writes the
+    # token into this file (see the metrics_token config in docker-compose.yml).
+    authorization:
+      type: Bearer
+      credentials_file: /etc/prometheus/metrics_token
 
   - job_name: "redis"
     static_configs:

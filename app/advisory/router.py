@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict
 from datetime import datetime
 from typing import TYPE_CHECKING
 from uuid import UUID
 
-from fastapi import APIRouter, Query, status
+from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel
 from sqlalchemy import and_, or_, select
 
@@ -28,7 +27,6 @@ from app.core.pagination import CursorPage, clamp_limit, decode_keyset_cursor, e
 from app.core.timezones import utcnow
 from app.db.models.advisory import Advisory
 from app.deps import CurrentStaff, CurrentUser, DbSession, InternalOnly, RedisClient
-from app.ml_inference.numeric.m3_engine import get_m3_engine_bundle
 
 if TYPE_CHECKING:
     pass
@@ -114,72 +112,15 @@ async def reason(
     ),
 )
 async def ask(body: AskIn, user: CurrentUser) -> AskOut:
+    """Switched off until it answers from this pond's own data (GOAL.md decision 2, build B5).
+
+    The earlier handler answered every pond with one fixed snapshot.
     """
-    Calls the real M3 quantitative engine in-process (P0.3) — no network
-    hop, no external service required. Narration is built from the engine's
-    output only, then run through the same number_validator guardrail as
-    POST /v1/reason before being returned.
-    """
-    if user.role not in ("staff", "admin"):
+    if user.role == "farmer":
         rbac.require_pond_scope(user.pond_ids, body.pond_id)
-    now = utcnow()
-    rejected_this_request = 0
-
-    # Construct static 28-field payload for the specific pond_id
-    # to test integration before full DB aggregation is implemented
-    # (real per-pond feature snapshot is P1.2/P1.3's job, not this one).
-    bundle = get_m3_engine_bundle()
-    snapshot = bundle.PondSnapshot(
-        pond_id=str(body.pond_id),
-        species_key="vannamei",
-        doc=52,
-        biomass_est_kg=12.3,
-        alive_count=180,
-        do_mg_l=2.74,
-        tan_mg_l=0.15,
-        ph=7.9,
-        alkalinity_mg_l=140.0,
-        water_temp_c=29.5,
-        salinity_ppt=15.0,
-        wind_mean_24h=3.2,
-        solar_rad_24h=450.0,
-        rain_48h_mm=0.0,
-        night_do_min_3d_trend=-0.1,
-        do_amplitude=2.1,
-        stress_hours_lt3_24h=6.0,
-        stress_hours_lt3_7d=14.0,
-        tan_slope_3d=0.02,
-        alkalinity_trend_7d=-1.5,
-        feed_kg_7d_cum=8.4,
-        fcr_running=1.3,
-        management_quality=0.75,
-        aerator_on=True,
-        data_health_score=1.0,
-        nh3_un_ionised=0.01,
-        cum_feed_kg=8.4,
-        feed_cost_per_kg_rs=90.0,
-        market_price_per_kg_rs=350.0,
-    )
-
-    # Pure Python + LightGBM inference, ~5ms — fine to call inline here,
-    # no thread pool needed.
-    payload = bundle.engine.decide(snapshot)
-    narration = bundle.payload_to_instruction(payload)
-
-    try:
-        validate_llm_output(narration, asdict(payload))
-    except NumberMismatchError:
-        rejected_this_request += 1
-        raise
-
-    return AskOut(
-        pond_id=body.pond_id,
-        question=body.question,
-        answer=narration,
-        language=body.language,
-        tts_url=None,
-        generated_at=now,
-        rejected_attempts_this_request=rejected_this_request,
+    raise HTTPException(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        detail="Ask is not available yet.",
     )
 
 
@@ -330,14 +271,9 @@ class MultimodalReasonOut(BaseModel):
     response_model=MultimodalReasonOut,
     summary="Generate farmer-facing reasoning from GMU output",
 )
-async def multimodal_reason(body: MultimodalReasonIn) -> MultimodalReasonOut:
-    from app.ml_inference.llm.qlora_inference import generate_advisory
-
-    # 1. Generate text
-    text = await generate_advisory(body.model_dump())
-
-    # 2. Enforce Number Validation (Rule R1)
-    # validate_llm_output ensures the LLM did not hallucinate new numbers
-    validate_llm_output(text, body.model_dump())
-
-    return MultimodalReasonOut(advisory_text=text)
+async def multimodal_reason(body: MultimodalReasonIn, user: CurrentUser) -> MultimodalReasonOut:
+    """Switched off: the image model's weights and serving are not in this deployment."""
+    raise HTTPException(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        detail="Image-based reasoning is not available yet.",
+    )

@@ -2,16 +2,18 @@
 
 from __future__ import annotations
 
+import hashlib
 import hmac
 from datetime import datetime, timedelta
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Header, HTTPException, Query, Response, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response, status
 from sqlalchemy import and_, or_, select
 
 from app.alerts import fanout, rules, suppression
 from app.config import get_settings
-from app.core import rbac, s3
+from app.core import s3
+from app.core.access import ensure_pond_access
 from app.core.idempotency import check_idempotency, store_idempotency
 from app.core.pagination import CursorPage, clamp_limit, decode_keyset_cursor, encode_keyset_cursor
 from app.core.timezones import utcnow
@@ -20,8 +22,9 @@ from app.db.models.crop import Crop
 from app.db.models.log import Log
 from app.db.models.media import Media
 from app.db.models.pond import Pond
-from app.deps import CurrentUser, DbSession, RedisClient
+from app.deps import CurrentStaff, CurrentUser, DbSession, RedisClient
 from app.ingest.schemas import (
+    DeviceKeyOut,
     LogIn,
     LogOut,
     MediaCommitIn,
@@ -114,8 +117,7 @@ async def create_log(
 ) -> LogOut:
     """Persists the log, then evaluates it against threshold alert rules
     (`app/alerts/rules.py`) inline — see `_raise_alerts_for_log`."""
-    if user.role not in ("staff", "admin"):
-        rbac.require_pond_scope(user.pond_ids, body.pond_id)
+    await ensure_pond_access(session, user, body.pond_id)
 
     # Check idempotency
     if body.client_log_id:
@@ -184,14 +186,19 @@ async def list_logs(
     limit: int | None = Query(default=None),
 ) -> CursorPage[LogOut]:
     """Real keyset pagination — sorted by recorded_at DESC, id DESC."""
-    if pond_id is not None and user.role not in ("staff", "admin"):
-        rbac.require_pond_scope(user.pond_ids, pond_id)
+    if pond_id is not None:
+        await ensure_pond_access(session, user, pond_id)
 
     effective_limit = clamp_limit(limit)
 
     stmt = select(Log)
     if pond_id:
         stmt = stmt.where(Log.pond_id == pond_id)
+    elif user.role == "staff":
+        # Without a pond filter, staff see their own district and nothing else.
+        stmt = stmt.where(Log.pond_id.in_(select(Pond.id).where(Pond.district == user.district)))
+    elif user.role != "admin":
+        stmt = stmt.where(Log.pond_id.in_(user.pond_ids))
 
     decoded = decode_keyset_cursor(cursor)
     if decoded is not None:
@@ -257,8 +264,7 @@ async def media_upload_url(
     this works even against an unreachable/misconfigured object store;
     the round-trip is verified for real at commit time instead).
     """
-    if user.role not in ("staff", "admin"):
-        rbac.require_pond_scope(user.pond_ids, body.pond_id)
+    await ensure_pond_access(session, user, body.pond_id)
 
     media_id = uuid4()
     s3_key = f"ponds/{body.pond_id}/{media_id}/{body.filename}"
@@ -307,8 +313,7 @@ async def media_commit(
     user: CurrentUser,
     session: DbSession,
 ) -> MediaOut:
-    if user.role not in ("staff", "admin"):
-        rbac.require_pond_scope(user.pond_ids, body.pond_id)
+    await ensure_pond_access(session, user, body.pond_id)
 
     media = await session.get(Media, media_id)
     if media is None:
@@ -349,21 +354,39 @@ async def media_commit(
 # ---------------------------------------------------------------------------
 # Sensor ingest (IoT device webhook)
 # ---------------------------------------------------------------------------
-def _check_device_key(x_device_key: str | None) -> None:
-    """Validate the optional per-deployment shared secret.
+def device_key_for(pond_id: UUID) -> str:
+    """Each pond gets its own sensor key, derived from the app secret.
 
-    `settings.iot_device_key` empty (the default) disables this check
-    entirely — see app/config.py. Once set, the header is required and
-    compared in constant time.
+    A key unlocks one pond only. Changing APP_SECRET_KEY changes every key,
+    so sensor units must then be given their new keys.
     """
-    settings = get_settings()
-    if not settings.iot_device_key:
-        return
-    if not x_device_key or not hmac.compare_digest(x_device_key, settings.iot_device_key):
+    secret = get_settings().app_secret_key.encode()
+    return hmac.new(secret, f"device-key:{pond_id}".encode(), hashlib.sha256).hexdigest()
+
+
+async def require_device_key(
+    pond_id: UUID, x_device_key: str | None = Header(default=None)
+) -> None:
+    """Runs before the body is read, so a caller without the key learns nothing."""
+    if not x_device_key or not hmac.compare_digest(x_device_key, device_key_for(pond_id)):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Missing or invalid X-Device-Key.",
+            detail="Missing or invalid X-Device-Key for this pond.",
         )
+
+
+@router.post(
+    "/ponds/{pond_id}/device-key",
+    response_model=DeviceKeyOut,
+    status_code=status.HTTP_201_CREATED,
+    summary="Issue the sensor key for one pond (staff and admin)",
+)
+async def issue_device_key(pond_id: UUID, user: CurrentStaff, session: DbSession) -> DeviceKeyOut:
+    await ensure_pond_access(session, user, pond_id)
+    pond = (await session.execute(select(Pond.id).where(Pond.id == pond_id))).scalar_one_or_none()
+    if pond is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Pond not found")
+    return DeviceKeyOut(pond_id=pond_id, device_key=device_key_for(pond_id))
 
 
 @router.post(
@@ -377,16 +400,15 @@ def _check_device_key(x_device_key: str | None) -> None:
         'no farmer/staff login required. Persisted as a `Log` row with `source="sensor"`, '
         "timestamped at server receipt time, and immediately visible via "
         "GET /v1/logs and GET /v1/ponds/{pond_id}/timeseries. "
-        "Optionally gated by a shared `X-Device-Key` header — see app/config.py."
+        "Requires the pond's own `X-Device-Key`, issued by POST /v1/ponds/{pond_id}/device-key."
     ),
 )
 async def ingest_sensor_reading(
     pond_id: UUID,
     body: SensorIngestIn,
     session: DbSession,
-    x_device_key: str | None = Header(default=None),
+    _: None = Depends(require_device_key),
 ) -> SensorIngestOut:
-    _check_device_key(x_device_key)
 
     pond = (await session.execute(select(Pond).where(Pond.id == pond_id))).scalar_one_or_none()
     if pond is None:

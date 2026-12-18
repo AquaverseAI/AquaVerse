@@ -146,10 +146,10 @@ npm run dev
 
 Seeded development logins:
 
-- Admin: `aquaverse_admin` / `AquaAdmin@2026!`
-- Staff: `priya_officer` / `Officer@Nagapattinam2026`
-- Farmer OTP: use the seeded farmer phone printed by `make seed`; development mode returns
-  `dev_otp` from `POST /v1/auth/otp/request`.
+- Admin: `aquaverse_admin`, with the password you set in `ADMIN_PASSWORD` before `make seed`
+- Staff: `priya_officer`, with the password you set in `OFFICER_PASSWORD`
+- Farmer OTP: use the seeded farmer phone printed by `make seed`. `dev_otp` is returned by
+  `POST /v1/auth/otp/request` only when `APP_ENV=development` and `DEV_OTP_ENABLED=true`.
 
 ### Validation
 

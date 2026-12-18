@@ -57,7 +57,7 @@ async def create_otp(
     )
 
     # Dev-mode: log the raw OTP so testers can use it without SMS
-    if settings.is_development:
+    if settings.is_development and settings.dev_otp_enabled:
         log.warning(
             "otp.dev_mode_plaintext",
             otp=otp,
@@ -66,6 +66,11 @@ async def create_otp(
         )
 
     return request_id, otp
+
+
+async def discard_otp(request_id: str, redis: aioredis.Redis) -> None:  # type: ignore[type-arg]
+    """Remove a stored code so its request ID can never verify."""
+    await redis.delete(_OTP_KEY.format(request_id=request_id))
 
 
 async def verify_otp(

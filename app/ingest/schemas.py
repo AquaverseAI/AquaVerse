@@ -117,3 +117,8 @@ class MediaOut(BaseModel):
     size_bytes: int | None = None
     status: str  # pending | committed | failed
     created_at: datetime
+
+
+class DeviceKeyOut(BaseModel):
+    pond_id: UUID
+    device_key: str

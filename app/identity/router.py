@@ -21,6 +21,7 @@ from app.identity.otp import (
     OtpInvalid,
     RateLimitExceeded,
     create_otp,
+    discard_otp,
     verify_otp,
 )
 from app.identity.schemas import (
@@ -36,6 +37,8 @@ from app.identity.schemas import (
 log = structlog.get_logger(__name__)
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
+
+_LOGIN_ATTEMPT_LIMIT = 10  # Failed passwords per username per window
 
 
 # ---------------------------------------------------------------------------
@@ -62,18 +65,10 @@ async def otp_request(body: OtpRequestIn, redis: RedisClient) -> OtpRequestOut:
         result = await db.execute(select(User).where(User.phone == body.phone))
         user = result.scalar_one_or_none()
 
-    if user is None:
-        # Return generic message to avoid phone enumeration
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="No account found for this phone number.",
-        )
-
-    if not user.is_active:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Account is deactivated.",
-        )
+    # Known, unknown and deactivated numbers all get the same reply and the same rate
+    # limit, so the reply cannot be used to find out who is registered. A code is only
+    # stored for an active account; the others get a request ID that can never verify.
+    can_sign_in = user is not None and user.is_active
 
     try:
         request_id, raw_otp = await create_otp(body.phone, redis)
@@ -83,12 +78,14 @@ async def otp_request(body: OtpRequestIn, redis: RedisClient) -> OtpRequestOut:
             detail=str(exc),
         ) from exc
 
+    if not can_sign_in:
+        await discard_otp(request_id, redis)
+    show_code = settings.is_development and settings.dev_otp_enabled and can_sign_in
     return OtpRequestOut(
-        message="OTP sent successfully",
+        message="If this number is registered, a code is on its way.",
         expires_in_seconds=settings.otp_expiry_seconds,
         request_id=request_id,
-        # Only expose raw OTP in dev mode
-        dev_otp=raw_otp if settings.is_development else None,
+        dev_otp=raw_otp if show_code else None,
     )
 
 
@@ -125,8 +122,8 @@ async def otp_verify(body: OtpVerifyIn, redis: RedisClient) -> OtpVerifyOut:
 
     if user is None or not user.is_active:
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Account not found or deactivated.",
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired code.",
         )
 
     # `require_pond_scope` (core/rbac.py) checks farmer-role requests against
@@ -172,7 +169,7 @@ async def otp_verify(body: OtpVerifyIn, redis: RedisClient) -> OtpVerifyOut:
     ),
     include_in_schema=True,
 )
-async def token(body: TokenIn) -> TokenOut:
+async def token(body: TokenIn, redis: RedisClient) -> TokenOut:
     if body.grant_type != "password" or not body.username or not body.password:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -185,11 +182,25 @@ async def token(body: TokenIn) -> TokenOut:
         result = await db.execute(select(User).where(User.username == body.username))
         user = result.scalar_one_or_none()
 
-    if user is None or not user.is_active:
+    settings = get_settings()
+    failures_key = f"login_failures:{body.username.casefold()}"
+    if int(await redis.get(failures_key) or 0) >= _LOGIN_ATTEMPT_LIMIT:
+        retry = await redis.ttl(failures_key)
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid credentials.",
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many failed sign-ins. Try again later.",
+            headers={"Retry-After": str(max(retry, 1))},
         )
+
+    async def failed() -> HTTPException:
+        if await redis.incr(failures_key) == 1:
+            await redis.expire(failures_key, settings.login_attempt_window_seconds)
+        return HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials."
+        )
+
+    if user is None or not user.is_active:
+        raise await failed()
 
     if user.role not in ("staff", "admin"):
         raise HTTPException(
@@ -203,10 +214,8 @@ async def token(body: TokenIn) -> TokenOut:
     if not user.password_hash or not bcrypt.checkpw(
         body.password.encode("utf-8"), user.password_hash.encode("utf-8")
     ):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid credentials.",
-        )
+        raise await failed()
+    await redis.delete(failures_key)
 
     token_str = create_access_token(
         sub=str(user.id),

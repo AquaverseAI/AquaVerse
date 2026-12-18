@@ -11,7 +11,7 @@ from fastapi.responses import HTMLResponse
 
 from app.alerts import suppression
 from app.config import get_settings
-from app.core import rbac
+from app.core.access import ensure_pond_access
 from app.core.timezones import utcnow
 from app.db.models.pond import Pond
 from app.deps import CurrentUser, DbSession
@@ -109,8 +109,7 @@ async def _build_state_vector(
     ),
 )
 async def get_twin_state(pond_id: UUID, user: CurrentUser, session: DbSession) -> StateVector:
-    if user.role not in ("staff", "admin"):
-        rbac.require_pond_scope(user.pond_ids, pond_id)
+    await ensure_pond_access(session, user, pond_id)
     pond = await _get_pond_or_404(session, pond_id)
     return await _build_state_vector(session, pond)
 
@@ -401,8 +400,7 @@ async def get_twin_view(pond_id: UUID, user: CurrentUser, session: DbSession) ->
 async def whatif(
     pond_id: UUID, scenario: WhatIfScenario, user: CurrentUser, session: DbSession
 ) -> WhatIfOut:
-    if user.role not in ("staff", "admin"):
-        rbac.require_pond_scope(user.pond_ids, pond_id)
+    await ensure_pond_access(session, user, pond_id)
     pond = await _get_pond_or_404(session, pond_id)
     now = utcnow()
 

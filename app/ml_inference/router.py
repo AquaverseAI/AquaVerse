@@ -2,16 +2,15 @@
 
 from __future__ import annotations
 
-import io
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from uuid import UUID
 
-from fastapi import APIRouter, File, HTTPException, Query, UploadFile
-from PIL import Image
+from fastapi import APIRouter, File, HTTPException, Query, UploadFile, status
 from sqlalchemy import and_, case, func, or_, select
 
 from app.core import rbac
+from app.core.access import ensure_pond_access
 from app.core.pagination import (
     CursorPage,
     clamp_limit,
@@ -131,8 +130,7 @@ async def list_ponds(
 
 @router.get("/ponds/{pond_id}", response_model=PondOut, summary="Get pond details")
 async def get_pond(pond_id: UUID, user: CurrentUser, session: DbSession) -> PondOut:
-    if user.role not in ("staff", "admin"):
-        rbac.require_pond_scope(user.pond_ids, pond_id)
+    await ensure_pond_access(session, user, pond_id)
     pond = await session.get(Pond, pond_id)
     if pond is None:
         raise HTTPException(status_code=404, detail="Pond not found")
@@ -158,8 +156,7 @@ async def get_pond_timeseries(
     cursor: str | None = Query(default=None),
     limit: int | None = Query(default=None),
 ) -> PondTimeseriesOut:
-    if user.role not in ("staff", "admin"):
-        rbac.require_pond_scope(user.pond_ids, pond_id)
+    await ensure_pond_access(session, user, pond_id)
 
     pond_exists = (
         await session.execute(select(Pond.id).where(Pond.id == pond_id))
@@ -248,8 +245,7 @@ async def get_pond_events(
     intentionally deferred, not forgotten; today every event is
     `event_type="log"`.
     """
-    if user.role not in ("staff", "admin"):
-        rbac.require_pond_scope(user.pond_ids, pond_id)
+    await ensure_pond_access(session, user, pond_id)
 
     pond_exists = (
         await session.execute(select(Pond.id).where(Pond.id == pond_id))
@@ -463,8 +459,7 @@ async def _compute_pond_risk(session: DbSession, pond: Pond, now: datetime) -> _
     ),
 )
 async def get_pond_risk(pond_id: UUID, user: CurrentUser, session: DbSession) -> RiskOut:
-    if user.role not in ("staff", "admin"):
-        rbac.require_pond_scope(user.pond_ids, pond_id)
+    await ensure_pond_access(session, user, pond_id)
     pond = await session.get(Pond, pond_id)
     if pond is None:
         raise HTTPException(status_code=404, detail="Pond not found")
@@ -583,8 +578,7 @@ async def get_do_forecast(
     session: DbSession,
     horizon_hours: int = Query(default=24, ge=1, le=168),
 ) -> ForecastOut:
-    if user.role not in ("staff", "admin"):
-        rbac.require_pond_scope(user.pond_ids, pond_id)
+    await ensure_pond_access(session, user, pond_id)
     pond = await session.get(Pond, pond_id)
     if pond is None:
         raise HTTPException(status_code=404, detail="Pond not found")
@@ -874,49 +868,9 @@ async def compute_multimodal_risk(
     image: UploadFile | None = File(default=None),
     image_age_hours: float = Query(default=0.0),
 ) -> object:
-    if user.role not in ("staff", "admin"):
-        rbac.require_pond_scope(user.pond_ids, pond_id)
-    pond = await session.get(Pond, pond_id)
-    if pond is None:
-        raise HTTPException(status_code=404, detail="Pond not found")
-
-    now = utcnow()
-    since = now - timedelta(days=_RISK_LOOKBACK_DAYS)
-    logs = await _fetch_recent_logs(session, pond.id, since)
-    crop = await _fetch_active_crop(session, pond.id)
-
-    doc_value = max((now.date() - crop.stocking_date).days, 0) if crop else None
-    stocking_count = crop.post_larvae_count if crop else None
-
-    pil_image = None
-    if image is not None:
-        contents = await image.read()
-        pil_image = Image.open(io.BytesIO(contents))
-
-    points = [
-        m2_risk_engine.RawLogPoint(
-            recorded_at=log.recorded_at,
-            do_mg_l=log.dissolved_oxygen_mgl,
-            tan_mg_l=log.ammonia_nh3_mgl,
-            ph=log.ph,
-            water_temp_c=log.temperature_c,
-            alkalinity_mg_l=log.alkalinity_mgl,
-            no2_mg_l=log.nitrite_mgl,
-            no3_mg_l=log.nitrate_mgl,
-            salinity_ppt=log.salinity_ppt,
-        )
-        for log in logs
-    ]
-
-    from app.ml_inference.multimodal_m2_engine import score_multimodal
-
-    result = score_multimodal(
-        points=points,
-        doc_value=doc_value,
-        stocking_count=stocking_count,
-        now=now,
-        image=pil_image,
-        image_age_hours=image_age_hours,
+    await ensure_pond_access(session, user, pond_id)
+    # The image model's weights are not in this deployment (GOAL.md decision 2).
+    raise HTTPException(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        detail="Image-based risk is not available yet.",
     )
-
-    return result

@@ -5,7 +5,7 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -30,6 +30,10 @@ class Settings(BaseSettings):
     app_version: str = "0.1.0"
     app_secret_key: str = Field(..., min_length=32)
     internal_api_token: str = Field(..., min_length=32)
+    # The login code is returned in the API response only in development AND with this on.
+    dev_otp_enabled: bool = False
+    # Ten failed passwords for one username inside this window lock it until the window ends.
+    login_attempt_window_seconds: int = Field(default=900, ge=1)
     # Extra LAN/staging origins (e.g. a dev machine's LAN IP) belong in the
     # CORS_ORIGINS env var, not hardcoded here — see .env.example.
     cors_origins: list[str] = []
@@ -83,12 +87,6 @@ class Settings(BaseSettings):
     # -----------------------------------------------------------------------
     # IoT sensor ingest
     # -----------------------------------------------------------------------
-    # Shared secret pond sensor units send back as `X-Device-Key`. Empty
-    # (the default) leaves POST /v1/ingest/sensor/{pond_id} unauthenticated —
-    # deliberately, so field devices that don't send any header aren't
-    # blocked. Set this once devices are updated to send the header, before
-    # exposing the ingest endpoint beyond a trusted LAN.
-    iot_device_key: str = ""
 
     # -----------------------------------------------------------------------
     # Object storage
@@ -184,6 +182,40 @@ class Settings(BaseSettings):
     @property
     def is_development(self) -> bool:
         return self.app_env == "development"
+
+    @model_validator(mode="after")
+    def refuse_published_secrets_in_production(self) -> Settings:
+        if not self.is_production:
+            return self
+        published = [
+            name
+            for name in ("app_secret_key", "internal_api_token", "s3_secret_access_key")
+            if _looks_published(getattr(self, name))
+        ]
+        if published:
+            raise ValueError(
+                "Production refuses secrets published in this repository: "
+                + ", ".join(published).upper()
+            )
+        return self
+
+
+# Values that have appeared in this repository's examples, Compose file or scripts.
+PUBLISHED_SECRETS = frozenset(
+    {
+        "dev_secret_key_change_me_in_production_32chars",
+        "dev_secret_key_minimum_32_characters_ok",
+        "dev_internal_token_change_me_32chars_here",
+        "dev_internal_token_minimum_32_chars_ok",
+        "minioadmin",
+        "minioadmin123",
+    }
+)
+
+
+def _looks_published(value: str) -> bool:
+    lowered = value.lower()
+    return value in PUBLISHED_SECRETS or "change_me" in lowered or lowered.startswith("dev_")
 
 
 @lru_cache(maxsize=1)

@@ -16,6 +16,7 @@ from app.alerts.schemas import (
     AlertOut,
 )
 from app.core import rbac
+from app.core.access import ensure_pond_access
 from app.core.idempotency import check_idempotency, store_idempotency
 from app.core.pagination import (
     CursorPage,
@@ -53,15 +54,12 @@ async def list_alerts(
     """Real keyset pagination — sorted by generated_at DESC, id DESC."""
     if district is not None and user.role in ("staff", "admin"):
         rbac.require_district(user.district, district, user.role)
-    elif user.role not in ("staff", "admin") and pond_id is not None:
-        rbac.require_pond_scope(user.pond_ids, pond_id)
 
     effective_limit = clamp_limit(limit)
     stmt = select(Alert, Pond.name).join(Pond, Pond.id == Alert.pond_id)
 
     if pond_id is not None:
-        if user.role not in ("staff", "admin"):
-            rbac.require_pond_scope(user.pond_ids, pond_id)
+        await ensure_pond_access(session, user, pond_id)
         stmt = stmt.where(Alert.pond_id == pond_id)
     elif user.role == "farmer":
         if not user.pond_ids:
@@ -139,8 +137,7 @@ async def _get_scoped_alert(session: DbSession, user: CurrentUser, alert_id: UUI
     alert = (await session.execute(stmt)).scalar_one_or_none()
     if alert is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Alert not found")
-    if user.role not in ("staff", "admin"):
-        rbac.require_pond_scope(user.pond_ids, alert.pond_id)
+    await ensure_pond_access(session, user, alert.pond_id)
     return alert
 
 

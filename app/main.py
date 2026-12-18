@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+import hmac
 import sys
 import time
 from contextlib import asynccontextmanager
 from typing import TYPE_CHECKING
 
 import structlog
-from fastapi import FastAPI, Request, Response
+from fastapi import FastAPI, Header, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from starlette.responses import PlainTextResponse
@@ -71,9 +72,10 @@ def create_app() -> FastAPI:
             "is architecturally forbidden from emitting any numeral it did not receive."
         ),
         version=settings.app_version,
-        openapi_url="/openapi.json",
-        docs_url="/docs",
-        redoc_url="/redoc",
+        # Production publishes no API map; staging and development keep it.
+        openapi_url=None if settings.is_production else "/openapi.json",
+        docs_url=None if settings.is_production else "/docs",
+        redoc_url=None if settings.is_production else "/redoc",
         lifespan=lifespan,
         contact={
             "name": "AquaVerse AI Engineering",
@@ -222,7 +224,15 @@ def _add_utility_endpoints(app: FastAPI) -> None:
         summary="Prometheus metrics scrape endpoint",
         include_in_schema=False,
     )
-    async def metrics() -> PlainTextResponse:
+    async def metrics(
+        x_internal_token: str = Header(default="", alias="X-Internal-Token"),
+    ) -> PlainTextResponse:
+        # In production only a scraper holding INTERNAL_API_TOKEN may read metrics.
+        settings = _gs()
+        if settings.is_production and not hmac.compare_digest(
+            x_internal_token, settings.internal_api_token
+        ):
+            return PlainTextResponse("Not found", status_code=404)
         return PlainTextResponse(
             generate_latest().decode(),
             media_type=CONTENT_TYPE_LATEST,

@@ -94,7 +94,7 @@ def _fail_on_any_outbound_socket(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.mark.integration
 @pytest.mark.asyncio
-async def test_ask_returns_real_narration_with_no_external_service(
+async def test_ask_is_switched_off_with_a_clear_503(
     client: AsyncClient,
 ) -> None:
     """Proves the hardcoded-IP dependency is gone: this passes with zero
@@ -110,22 +110,10 @@ async def test_ask_returns_real_narration_with_no_external_service(
         headers=_auth(token),
     )
 
-    assert response.status_code == 200, response.text
-    body = response.json()
-
-    assert body["pond_id"] == FARMER_POND_ID
-    assert body["rejected_attempts_this_request"] == 0
-
-    answer = body["answer"]
-    assert isinstance(answer, str)
-    assert len(answer) > 0
-    # Not the old canned mock string, and not an obvious stub marker.
-    assert "MOCK" not in answer.upper()
-    assert "STUB" not in answer.upper()
-    # Grounded in the real engine's output — the pond's DOC (52) and the
-    # narration's own DO-forecast line are the model's real numbers.
-    assert "day 52 of culture" in answer
-    assert "Overnight DO forecast" in answer
+    # GOAL.md decision 2: Ask answered every pond with one fixed snapshot, so it is
+    # switched off until build B5 makes it use the pond's own data (checks K1-K3).
+    assert response.status_code == 503, response.text
+    assert "not available" in response.json()["detail"]
 
 
 @pytest.mark.integration

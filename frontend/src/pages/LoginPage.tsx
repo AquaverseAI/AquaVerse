@@ -10,8 +10,8 @@ interface LoginPageProps {
 
 export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, theme = 'light', onToggleTheme }) => {
   const [authMode, setAuthMode] = useState<'keycloak' | 'otp'>('keycloak');
-  const [username, setUsername] = useState('aquaverse_admin');
-  const [password, setPassword] = useState('AquaAdmin@2026!');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [phone, setPhone] = useState('+919876543210');
   const [otpCode, setOtpCode] = useState('');
   const [requestId, setRequestId] = useState('');
@@ -51,13 +51,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, theme = 'l
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const handleFillDemo = () => {
-    setUsername('aquaverse_admin');
-    setPassword('AquaAdmin@2026!');
-    setRole('analyst');
-    setErrorMsg('');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -217,16 +210,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, theme = 'l
                   className="w-full bg-surface-cardSubtle dark:bg-surface-darkCardAlt border border-surface-border dark:border-surface-darkBorder rounded-lg pl-9 pr-3 py-2.5 text-ocean-900 dark:text-slate-100 focus:outline-none focus:border-teal-600"
                 />
               </div>
-            </div>
-
-            <div className="flex items-center justify-between pt-1">
-              <button
-                type="button"
-                onClick={handleFillDemo}
-                className="text-[11px] text-teal-700 dark:text-teal-400 hover:underline"
-              >
-                Fill Demo Credentials
-              </button>
             </div>
 
             <button

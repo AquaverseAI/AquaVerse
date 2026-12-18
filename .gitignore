@@ -80,3 +80,6 @@ ml/artifacts/1/
 ml/artifacts/m1_chemistry/
 ml/artifacts/m2_health/
 ml/artifacts/m3_production/
+
+# Built dashboard; Docker builds its own copy
+frontend/dist/

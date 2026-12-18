@@ -28,6 +28,13 @@ os.environ.setdefault("APP_SECRET_KEY", "dev_secret_key_minimum_32_characters_ok
 os.environ.setdefault("INTERNAL_API_TOKEN", "dev_internal_token_minimum_32_chars_ok")
 
 
+def _required_password(name: str) -> str:
+    value = os.environ.get(name, "")
+    if len(value) < 12:
+        raise SystemExit(f"Set {name} to a password of at least 12 characters before seeding.")
+    return value
+
+
 def _hash_password(password: str) -> str:
     import bcrypt
 
@@ -45,13 +52,13 @@ async def seed() -> None:
     engine = create_async_engine(settings.database_url, echo=False)
 
     # -----------------------------------------------------------------------
-    # Admin password — read from env or use dev default
+    # Passwords come only from the environment. Published defaults are gone.
     # -----------------------------------------------------------------------
-    admin_password = os.environ.get("ADMIN_PASSWORD", "AquaAdmin@2026!")
+    admin_password = _required_password("ADMIN_PASSWORD")
     admin_hash = _hash_password(admin_password)
 
     # Staff (executive officer) test password — for future staff password login
-    officer_password = os.environ.get("OFFICER_PASSWORD", "Officer@Nagapattinam2026")
+    officer_password = _required_password("OFFICER_PASSWORD")
     officer_hash = _hash_password(officer_password)
 
     now = datetime.now(UTC)

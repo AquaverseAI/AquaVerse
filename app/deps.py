@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hmac
 from typing import TYPE_CHECKING, Annotated
 
 from fastapi import Depends, Header, HTTPException, status
@@ -157,9 +158,9 @@ async def require_internal_token(
 ) -> None:
     """Gate keeper for internal-only endpoints."""
     settings = get_settings()
-    if x_internal_token != settings.internal_api_token:
+    if not hmac.compare_digest(x_internal_token, settings.internal_api_token):
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
+            status_code=status.HTTP_401_UNAUTHORIZED,
             detail="This endpoint is restricted to internal callers.",
         )
 

@@ -12,7 +12,7 @@ import httpx
 
 BASE_URL = os.getenv("AQUAVERSE_BASE_URL", "http://localhost:8000").rstrip("/")
 USERNAME = os.getenv("AQUAVERSE_SMOKE_USERNAME", "aquaverse_admin")
-PASSWORD = os.getenv("AQUAVERSE_SMOKE_PASSWORD", "AquaAdmin@2026!")
+PASSWORD = os.environ["AQUAVERSE_SMOKE_PASSWORD"]  # The admin password set at seed time.
 
 
 def request(client: httpx.Client, method: str, path: str, **kwargs: Any) -> Any:

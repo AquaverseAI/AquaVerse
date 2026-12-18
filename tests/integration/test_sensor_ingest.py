@@ -10,7 +10,7 @@ GET /v1/ponds/{pond_id}/timeseries.
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from sqlalchemy import select
@@ -45,6 +45,12 @@ async def _seed_pond(db_session: AsyncSession) -> Pond:
     return pond
 
 
+def _key(pond_id: object) -> dict[str, str]:
+    from app.ingest.router import device_key_for
+
+    return {"X-Device-Key": device_key_for(UUID(str(pond_id)))}
+
+
 @pytest.mark.integration
 @pytest.mark.asyncio(loop_scope="session")
 async def test_sensor_ingest_accepts_exact_device_payload_and_persists(
@@ -52,7 +58,9 @@ async def test_sensor_ingest_accepts_exact_device_payload_and_persists(
 ) -> None:
     pond = await _seed_pond(db_session)
 
-    resp = await db_client.post(f"/v1/ingest/sensor/{pond.id}", json=DEVICE_PAYLOAD)
+    resp = await db_client.post(
+        f"/v1/ingest/sensor/{pond.id}", json=DEVICE_PAYLOAD, headers=_key(pond.id)
+    )
 
     assert resp.status_code == 201, resp.text
     body = resp.json()
@@ -78,7 +86,10 @@ async def test_sensor_ingest_accepts_exact_device_payload_and_persists(
 @pytest.mark.integration
 @pytest.mark.asyncio(loop_scope="session")
 async def test_sensor_ingest_unknown_pond_returns_404(db_client: AsyncClient) -> None:
-    resp = await db_client.post(f"/v1/ingest/sensor/{uuid4()}", json=DEVICE_PAYLOAD)
+    missing = uuid4()
+    resp = await db_client.post(
+        f"/v1/ingest/sensor/{missing}", json=DEVICE_PAYLOAD, headers=_key(missing)
+    )
     assert resp.status_code == 404
 
 
@@ -89,7 +100,9 @@ async def test_sensor_ingest_rejects_out_of_range_ph(
 ) -> None:
     pond = await _seed_pond(db_session)
     bad_payload = {**DEVICE_PAYLOAD, "ph": 15.0}
-    resp = await db_client.post(f"/v1/ingest/sensor/{pond.id}", json=bad_payload)
+    resp = await db_client.post(
+        f"/v1/ingest/sensor/{pond.id}", json=bad_payload, headers=_key(pond.id)
+    )
     assert resp.status_code == 422
 
 
@@ -100,7 +113,9 @@ async def test_sensor_ingest_reading_visible_via_logs_and_timeseries(
 ) -> None:
     pond = await _seed_pond(db_session)
 
-    ingest_resp = await db_client.post(f"/v1/ingest/sensor/{pond.id}", json=DEVICE_PAYLOAD)
+    ingest_resp = await db_client.post(
+        f"/v1/ingest/sensor/{pond.id}", json=DEVICE_PAYLOAD, headers=_key(pond.id)
+    )
     assert ingest_resp.status_code == 201
     reading_id = ingest_resp.json()["id"]
 
@@ -119,3 +134,17 @@ async def test_sensor_ingest_reading_visible_via_logs_and_timeseries(
         p["air_temperature_c"] == 0.0 and p["humidity_pct"] == 0.0 and p["turbidity_ntu"] == 7.8
         for p in points
     )
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio(loop_scope="session")
+async def test_sensor_ingest_rejects_missing_wrong_and_other_ponds_key(
+    db_session: AsyncSession, db_client: AsyncClient
+) -> None:
+    pond = await _seed_pond(db_session)
+    other = await _seed_pond(db_session)
+    for headers in ({}, {"X-Device-Key": "not-a-key"}, _key(other.id)):
+        resp = await db_client.post(
+            f"/v1/ingest/sensor/{pond.id}", json=DEVICE_PAYLOAD, headers=headers
+        )
+        assert resp.status_code == 401, resp.text

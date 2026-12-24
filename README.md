@@ -4,93 +4,73 @@
 
 ---
 
-## Frontend — Flutter Mobile Application
+## Mobile app (Flutter)
 
-AquaVerse AI mobile is an offline-first, voice-guided Flutter application that enables seamless pond management, daily water parameter logging, AI voice assistance, automated risk alerts, and extension officer supervision.
+One Android app for farmers and extension officers, in Tamil (default), English, Telugu and Hindi. It works without a connection: entries are saved on the phone and sent when the server can be reached.
 
-### 🌟 Tech Stack
+What works, what is partial and what still needs credentials or a device is listed in [docs/MOBILE_APP_STATUS.md](docs/MOBILE_APP_STATUS.md).
 
-- **Framework**: Flutter 3.8 / Dart SDK `^3.8.0`
-- **State Management**: `flutter_riverpod` (`^2.5.1`) with `riverpod_annotation`
-- **Routing**: `go_router` (`^14.2.0`)
-- **Database & Offline Queue**: `drift` (`^2.34.3`) + `sqlite3_flutter_libs` (SQLite outbox pattern)
-- **Secure Secret Storage**: `flutter_secure_storage` (`^9.2.2`)
-- **Simple Launch Gating**: `shared_preferences` (`^2.3.2`) — restricted strictly to `has_onboarded` flag
-- **Networking**: `dio` (`^5.7.0`) + `retrofit` (`^4.4.1`)
-- **Audio & Media**: `just_audio` (`^0.9.40`) for TTS voice guidance
-- **Push Notifications**: `firebase_messaging` (`^15.1.3`) + `flutter_local_notifications` (`^17.2.3`)
+### Run it against the demo server
 
-### 🔒 3-Layer Storage Contract
-
-| Storage Layer | Allowed Usage | Constraints |
-|---|---|---|
-| **Drift (SQLite)** | Structured data (ponds, water logs, risk alerts, sync outbox) | Offline-first, reactive query streams |
-| **`flutter_secure_storage`** | Auth tokens, refresh tokens, API credentials | Encrypted device keychain/keystore |
-| **`shared_preferences`** | Simple launch-gating flag (`has_onboarded`) | Strictly restricted to `has_onboarded` only |
-
-### 🔀 Onboarding & Routing Matrix
-
-| `has_onboarded` | Valid/refreshable Token | Navigation Target |
-|---|---|---|
-| `false` | — | Full Onboarding (`/onboarding/language` ➔ `/mobile` ➔ `/otp` ➔ `/role`) |
-| `true` | Yes | Today Dashboard (`/today` for Farmers, `/officer/dashboard` for Officers) |
-| `true` | No | Re-login (`/login` — OTP only, no language/role pickers) |
-
-### 📁 Directory Structure
-
-```
-lib/
-├── app/                  # Application root & Riverpod config
-├── core/                 # Core utilities & cross-cutting concerns
-│   ├── config/           # App config & environment constants
-│   ├── database/         # Drift SQLite database, tables, & connections
-│   ├── errors/           # Failure & exception handling
-│   ├── network/          # Dio HTTP client, Retrofit services, & auth API
-│   ├── repositories/     # Offline-first repository implementations
-│   ├── router/           # GoRouter route definitions & auth guards
-│   ├── services/         # Audio TTS, connectivity monitoring, push notifications
-│   ├── storage/          # SharedPreferences flag store & SecureStorage
-│   ├── sync/             # Offline queue manager & auto-sync worker
-│   └── theme/            # AquaVerse design system tokens & colors
-├── features/             # Feature modules
-│   ├── alerts/           # Risk alerts & warning center
-│   ├── ask/              # Voice-first AI assistant & speech queries
-│   ├── crop/             # Crop cycle management & stocking history
-│   ├── help/             # Help center & FAQ resources
-│   ├── log/              # Offline-first pond parameter logging
-│   ├── notifications/    # Broadcast & targeted alert history
-│   ├── officer/          # Extension officer dashboard & farmer list
-│   ├── onboarding/       # Language selection, mobile entry, OTP, role picker
-│   ├── ponds/            # Pond management & parameter thresholds
-│   ├── profile/          # User profile & farm setup
-│   ├── settings/         # App preferences & offline sync status
-│   ├── splash/           # Animated splash screen & route guard
-│   └── today/            # Farmer daily summary & task action cards
-└── shared/               # Reusable UI widgets & components
-    ├── models/           # Shared domain entities & enums
-    └── widgets/          # AppCard, ActionCard, SpeakerButton, StatusDisc, StalenessBadge
-```
-
-### 🚀 Getting Started
+With PostgreSQL and Redis running (see Backend below) and `APP_ENV=demo`, `SMS_PROVIDER=mock` in `.env`:
 
 ```bash
-# 1. Clone the repository
-git clone -b farmer-application https://github.com/AquaverseAI/AquaVerse.git
-cd AquaVerse
-
-# 2. Install dependencies
-flutter pub get
-
-# 3. Run code generation (if updating Drift / Retrofit / Freezed schemas)
-dart run build_runner build --delete-conflicting-outputs
-
-# 4. Lint & test
-flutter analyze
-flutter test
-
-# 5. Run the app
-flutter run
+make migrate
+python scripts/seed_demo.py seed             # prints the demo phone numbers
+python scripts/seed_demo.py tick --every 60  # optional: keeps readings arriving
+make run
 ```
+
+Then, with an emulator open:
+
+```bash
+flutter run --dart-define=AQUA_ENV=demo
+```
+
+The emulator reaches the server at `http://10.0.2.2:8000`. Demo readings are stored and shown as simulated.
+
+To make a demo APK that works on a phone connected by USB as well as on an emulator:
+
+```bash
+flutter build apk --debug --dart-define=AQUA_ENV=demo --dart-define=API_BASE_URL=http://127.0.0.1:8000 -P demo=true
+adb install build/app/outputs/flutter-apk/app-debug.apk
+adb reverse tcp:8000 tcp:8000                # repeat after reconnecting the phone
+```
+
+### Build settings
+
+| `--dart-define` | Values |
+|---|---|
+| `AQUA_ENV` | `development`, `demo`, `staging`, `production`. Release builds default to `production`. |
+| `API_BASE_URL` | Server address. Staging and production refuse anything but `https://`. |
+| `AQUA_ON_DEVICE_AI` | `true` lets Gemini Nano reword offline answers, for experiments only. Nothing checks yet that a reworded answer keeps its meaning. |
+
+`android/key.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) signs release builds; without it a release build fails, except the demo app (`-P demo=true`). Check the result with `tool/check_release_signature.sh`. `android/app/google-services.json` turns on push notifications. Neither is committed.
+
+### Where things are
+
+```
+lib/core/session/     who is signed in, restoring and ending sessions
+lib/core/router/      routes, and the one function that decides who may open what
+lib/core/sync/        outbox, sync engine, background sync
+lib/core/data/        farm records on this phone (reads and writes)
+lib/core/assistant/   server answers, offline guide, Gemini Nano
+lib/features/         screens
+tool/strings.txt      every text in four languages; run tool/build_strings.py, then flutter gen-l10n
+```
+
+Secrets stay in the phone's keystore (`flutter_secure_storage`), farm data in SQLite, and only preferences in `shared_preferences`.
+
+### Check it
+
+```bash
+dart run build_runner build   # after changing models, tables or the API client
+flutter analyze
+flutter test                  # skips test/live
+flutter test test/live --run-skipped --concurrency=1 --dart-define=API_BASE_URL=http://127.0.0.1:8000  # needs the demo server
+```
+
+`SCREENSHOT_DIR=/some/folder flutter test test/screens_test.dart` also writes a picture of every screen.
 
 ---
 
@@ -102,7 +82,7 @@ Predictive analytics backend for fish/shrimp aquaculture. Modular monolith: Fast
 
 - Docker with Compose v2 (full stack and infrastructure dependencies)
 - Python 3.11 and `uv` (host backend development)
-- Node.js 20 and npm (web frontend development)
+- Node.js 20.19 or later and npm (web frontend development)
 
 Copy `.env.example` to `.env` and replace every `CHANGE_ME` value. Local `.env` files are
 ignored by Git. The real FastAPI backend is the default; MSW is enabled only when
@@ -115,10 +95,23 @@ cp .env.example .env
 docker compose -f infra/docker-compose.yml up -d --build
 docker compose -f infra/docker-compose.yml exec app python scripts/seed_db.py
 docker compose -f infra/docker-compose.yml ps
-curl http://localhost:8000/v1/health
+curl http://localhost:8000/v1/ready
 ```
 
 The app container runs `alembic upgrade head` before FastAPI starts. The seed is idempotent.
+
+### Production
+
+`infra/docker-compose.prod.yml` needs `DOMAIN` to point at the server, an S3 or R2 bucket, Twilio Verify, and every secret in `.env`. It stops when one is missing.
+
+```bash
+mkdir -p backups && sudo chown 1000 backups   # the database container writes here
+docker compose --env-file .env -f infra/docker-compose.prod.yml up -d --build
+docker compose --env-file .env -f infra/docker-compose.prod.yml exec -T db backup.sh          # daily, from cron
+docker compose --env-file .env -f infra/docker-compose.prod.yml exec -T db restore_drill.sh   # monthly, and before a deployment
+```
+
+What has and has not been verified is in `docs/AUDIT_CLOSEOUT.md`.
 
 ### Local Development
 
@@ -146,8 +139,8 @@ npm run dev
 
 Seeded development logins:
 
-- Admin: `aquaverse_admin` / `AquaAdmin@2026!`
-- Staff: `priya_officer` / `Officer@Nagapattinam2026`
+- Admin: `aquaverse_admin`, created only when `ADMIN_PASSWORD` is set for the seed. There is no default.
+- Staff: `priya_officer`, with a password only when `OFFICER_PASSWORD` is set.
 - Farmer OTP: use the seeded farmer phone printed by `make seed`; development mode returns
   `dev_otp` from `POST /v1/auth/otp/request`.
 
@@ -205,6 +198,7 @@ FastAPI (uvicorn, async)
   ├── /v1/twin/*          ← digital twin state + what-if simulation
   ├── /v1/reason          ← internal-only: Qwen3-8B + LoRA advisory
   ├── /v1/ask             ← farmer-facing conversational Q&A
+  ├── /v1/chat            ← Aqua AI, see docs/AQUA_AI_ENDPOINTS.md
   ├── /v1/alerts/*        ← alert rules, suppression, ack, feedback
   ├── /v1/advisories/*    ← broadcast advisories
   ├── /v1/models/*        ← model registry, metrics, drift
@@ -270,9 +264,12 @@ Every pull request runs:
 3. `pytest tests/unit tests/integration` (testcontainers)
 4. `schemathesis run openapi.yaml` (contract tests)
 5. `openapi-diff` — fails on unversioned breaking changes
+6. Dashboard: known vulnerabilities, lint, contract, build without demo accounts
+7. Mobile app: analysis, tests, and that a release without its key fails
+8. Deployment files: configuration checks and image builds
 
 Merges to `main` additionally run:
-6. SDK regeneration (`.github/workflows/sdk-gen.yml`)
+9. SDK regeneration (`.github/workflows/sdk-gen.yml`)
 
 ### Free Tier Compliance
 

@@ -22,7 +22,7 @@ Set up the database and run migrations:
 make db-setup
 ```
 
-*(This will run Alembic migrations and seed the database with required default data via `scripts/seed_db.py`).*
+*(This will run Alembic migrations and seed the database with demo data via `scripts/seed_db.py`).*
 
 ---
 

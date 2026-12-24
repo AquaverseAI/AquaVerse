@@ -5,7 +5,12 @@ Database seed script — inserts sample data for local development.
 Creates 3 test users:
   1. Farmer  : Karthik (+919876543210) — login via OTP
   2. Staff   : Priya  (+919876543211) — login via OTP (Executive Officer)
-  3. Admin   : aquaverse_admin        — login via password only (hidden)
+  3. Admin   : aquaverse_admin        — only when ADMIN_PASSWORD is set
+
+No password has a default. OFFICER_PASSWORD gives the officer one too.
+Readings are random and stored with source="simulated".
+
+Refuses to run unless APP_ENV is set to development or demo.
 
 Run: python scripts/seed_db.py
 """
@@ -40,19 +45,18 @@ async def seed() -> None:
     from sqlalchemy.ext.asyncio import create_async_engine
 
     from app.config import get_settings
+    from scripts.demo_env import require_demo_env
 
+    require_demo_env()
     settings = get_settings()
     engine = create_async_engine(settings.database_url, echo=False)
 
     # -----------------------------------------------------------------------
-    # Admin password — read from env or use dev default
+    # Passwords come from the environment or do not exist
     # -----------------------------------------------------------------------
-    admin_password = os.environ.get("ADMIN_PASSWORD", "AquaAdmin@2026!")
-    admin_hash = _hash_password(admin_password)
-
-    # Staff (executive officer) test password — for future staff password login
-    officer_password = os.environ.get("OFFICER_PASSWORD", "Officer@Nagapattinam2026")
-    officer_hash = _hash_password(officer_password)
+    admin_password = os.environ.get("ADMIN_PASSWORD")
+    officer_password = os.environ.get("OFFICER_PASSWORD")
+    officer_hash = _hash_password(officer_password) if officer_password else None
 
     now = datetime.now(UTC)
 
@@ -100,17 +104,20 @@ async def seed() -> None:
                 "district": "Nagapattinam",
                 "is_active": True,
             },
-            {
-                "id": admin_id,
-                "phone": None,
-                "username": "aquaverse_admin",
-                "password_hash": admin_hash,
-                "role": "admin",
-                "name": "AquaVerse Admin",
-                "district": None,
-                "is_active": True,
-            },
         ]
+        if admin_password:
+            users.append(
+                {
+                    "id": admin_id,
+                    "phone": None,
+                    "username": "aquaverse_admin",
+                    "password_hash": _hash_password(admin_password),
+                    "role": "admin",
+                    "name": "AquaVerse Admin",
+                    "district": None,
+                    "is_active": True,
+                }
+            )
 
         for u in users:
             await conn.execute(
@@ -122,6 +129,7 @@ async def seed() -> None:
                         (:id, :phone, :username, :password_hash, :role, :name, :district,
                          :is_active, :created_at, :updated_at)
                     ON CONFLICT (id) DO UPDATE SET
+                        password_hash = COALESCE(EXCLUDED.password_hash, users.password_hash),
                         name = EXCLUDED.name,
                         district = EXCLUDED.district,
                         is_active = EXCLUDED.is_active,
@@ -194,7 +202,7 @@ async def seed() -> None:
                             "pond_id": pond_id,
                             "recorded_by": farmer_id,
                             "recorded_at": recorded_at,
-                            "source": "sensor",
+                            "source": "simulated",
                             "temp": round(27 + random.uniform(-2, 3), 2),
                             "do": round(6 + random.uniform(-2, 1), 2),
                             "ph": round(7.5 + random.uniform(-0.5, 0.5), 2),
@@ -223,10 +231,10 @@ async def seed() -> None:
     print("    Phone  : +919876543211")
     print("    Same OTP flow as farmer")
     print()
-    print("  ADMIN  (password login — hidden)")
-    print("    Username : aquaverse_admin")
-    print(f"    Password : {admin_password}")
-    print("    Endpoint : POST /v1/auth/token  { grant_type=password, username, password }")
+    if admin_password:
+        print("  ADMIN  (password login): aquaverse_admin, with the ADMIN_PASSWORD you set")
+    else:
+        print("  ADMIN  : not created. Set ADMIN_PASSWORD to create one.")
     print("=" * 60)
 
 

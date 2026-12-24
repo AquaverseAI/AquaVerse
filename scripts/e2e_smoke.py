@@ -11,8 +11,8 @@ from typing import Any
 import httpx
 
 BASE_URL = os.getenv("AQUAVERSE_BASE_URL", "http://localhost:8000").rstrip("/")
-USERNAME = os.getenv("AQUAVERSE_SMOKE_USERNAME", "aquaverse_admin")
-PASSWORD = os.getenv("AQUAVERSE_SMOKE_PASSWORD", "AquaAdmin@2026!")
+USERNAME = os.getenv("AQUAVERSE_SMOKE_USERNAME", "")
+PASSWORD = os.getenv("AQUAVERSE_SMOKE_PASSWORD", "")
 
 
 def request(client: httpx.Client, method: str, path: str, **kwargs: Any) -> Any:
@@ -24,6 +24,8 @@ def request(client: httpx.Client, method: str, path: str, **kwargs: Any) -> Any:
 
 
 def main() -> int:
+    if not USERNAME or not PASSWORD:
+        raise SystemExit("Set AQUAVERSE_SMOKE_USERNAME and AQUAVERSE_SMOKE_PASSWORD.")
     with httpx.Client(base_url=BASE_URL, timeout=30) as client:
         request(client, "GET", "/v1/health")
         token = request(

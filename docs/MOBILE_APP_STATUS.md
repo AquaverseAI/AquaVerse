@@ -16,7 +16,7 @@ As of 24 December 2026, branch `feat/mobile-backend-integration`.
 | Alerts | List, "I have seen this", feedback on whether an alert was right, notification history | `test_alerts.py`, `test/screens_test.dart` |
 | Home-screen widget (Android) | The pond's name, condition and oxygen with the time and source of the reading, what to do, and with more height pH, temperature and ammonia. Redrawn after every sync and background check. Android also redraws it about every half hour, so "Good" becomes "Not known" once the reading is four hours old, without a connection too. Emptied on sign-out. Settings offers to add it. | `test/unit/pond_widget_test.dart`, `test/flows_test.dart` |
 | Aqua AI | `POST /v1/chat`. With an LLM connected, its reply is shown only if its numbers, units and language pass the checks; otherwise the answer is built from the farm's own records. Offline it uses saved readings and a built-in guide. **Tested with a stand-in LLM only.** See [AQUA_AI_ENDPOINTS.md](AQUA_AI_ENDPOINTS.md). | `test_chat.py`, `test_chat_api.py`, `test/flows_test.dart`, live |
-| Waiting | Saved data is shown first, then the server's answer. Until there is any, each area shows a placeholder in its own shape; "no alerts" and the like are said only after the first update. Taps, results and failures can be felt if the phone's touch feedback is on. **Not yet tried on a phone.** | `test/loading_test.dart`, `test/unit/sent_photos_test.dart` |
+| Waiting | Saved data is shown first, then the server's answer. Until there is any, each area shows a placeholder in its own shape; "no alerts" and the like are said only after the first update. Taps, results and failures can be felt if the phone's touch feedback is on. **Vibration not yet confirmed on a phone:** the test phone has touch feedback switched off. | `test/loading_test.dart`, `test/unit/sent_photos_test.dart` |
 | Languages and display | Tamil, English, Telugu, Hindi; light and dark; text up to twice the normal size | `test/screens_test.dart` |
 | Demo | `scripts/seed_demo.py`: 9 accounts, 8 ponds (one per farmer), 8 scenarios. Refuses to run in staging or production. Its readings are labelled as simulated everywhere. | run by hand |
 
@@ -50,6 +50,8 @@ A pond without a reading in the last four hours is shown as "Not known", never a
 - A sensor reading of 1.2 mg/L oxygen as a critical Tamil notification, with the app in the background. The phone had no connection to the server until 21:35; the alert came with the next check at 21:38. Alerts need a connection: a phone without one shows them when it is back.
 - An alert while the app was fully closed: an officer's task made at 10:12 appeared as a Tamil notification by 10:18.
 - The home-screen widget, added from Settings. With the app closed, a sensor reading of 1.2 mg/L sent at 08:53 turned the widget red and raised a critical Tamil notification at 09:06, the phone's next background check. Signing out empties the widget.
+- The oxygen estimate rests on the pond's past days only. It said "5 to 5 mg/L" with 3.6 mg/L measured, so the pond page and Aqua AI now withhold it once the pond is below it. That change is tested, not yet seen on the phone.
+- The demo as a release build (19 MB, `flutter build apk --release --target-platform android-arm64 … -P demo=true`): with answers held back nine seconds, Today, Pond, Photo, Crop and Aqua AI each showed their placeholder, then the data. After closing the app it opened in 0.8 seconds with the saved pond and no server. Scrolling the pond page: 532 frames at 60 per second, none dropped.
 
 ## Not done
 
@@ -65,12 +67,12 @@ A pond without a reading in the last four hours is shown as "Not known", never a
 
 ## Last full run
 
-App tests and `flutter analyze` on 24 December 2026, the rest on 23 December:
+App tests, backend tests and `flutter analyze` on 24 December 2026, the rest on 23 December:
 
 | Check | Result |
 |---|---|
-| Backend tests (`tests/`) | 317 passed |
-| App tests (`flutter test`) | 96 passed |
+| Backend tests (`tests/`) | 373 passed, 1 skipped |
+| App tests (`flutter test`) | 97 passed |
 | App against a running server (`test/live`) | 7 passed, three times in a row |
 | `flutter analyze` | no issues |
 | Dashboard | `npm audit` 0, lint, contract and build pass |

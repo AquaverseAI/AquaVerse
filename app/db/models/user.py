@@ -37,3 +37,8 @@ class User(Base, UUIDPrimaryKeyMixin, TimestampMixin):
 
     # Soft-disable without deleting
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+
+    preferred_language: Mapped[str] = mapped_column(
+        String(10), nullable=False, default="ta", server_default="ta"
+    )
+    village: Mapped[str | None] = mapped_column(String(200), nullable=True)

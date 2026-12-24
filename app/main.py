@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+import hmac
 import sys
 import time
 from contextlib import asynccontextmanager
@@ -25,8 +27,11 @@ from app.db.session import close_db, init_db
 from app.geo.router import router as geo_router
 from app.i18n.router import router as i18n_router
 from app.identity.router import router as identity_router
+from app.ingest.devices import router as devices_router
+from app.ingest.media import router as media_router
 from app.ingest.router import router as ingest_router
 from app.ml_inference.router import router as ml_router
+from app.operations.router import router as operations_router
 from app.reporting.router import router as reporting_router
 from app.twin.router import router as twin_router
 
@@ -140,14 +145,16 @@ def _configure_middleware(app: FastAPI, settings: object) -> None:
         response: Response = await call_next(request)
         elapsed = time.perf_counter() - start
 
+        # The route's template: a label per pond id would grow without end.
+        route = getattr(request.scope.get("route"), "path", "unmatched")
         REQUEST_COUNT.labels(
             method=request.method,
-            path=request.url.path,
+            path=route,
             status_code=response.status_code,
         ).inc()
         REQUEST_LATENCY.labels(
             method=request.method,
-            path=request.url.path,
+            path=route,
         ).observe(elapsed)
 
         response.headers["X-Correlation-ID"] = correlation_id
@@ -163,6 +170,10 @@ def _mount_routers(app: FastAPI) -> None:
     prefix = "/v1"
     app.include_router(identity_router, prefix=prefix)
     app.include_router(ingest_router, prefix=prefix)
+    app.include_router(media_router, prefix=prefix)
+    app.include_router(devices_router, prefix=prefix)
+    # Before ml_router: /ponds/summary must win over /ponds/{pond_id}.
+    app.include_router(operations_router, prefix=prefix)
     app.include_router(ml_router, prefix=prefix)
     app.include_router(alerts_router, prefix=prefix)
     app.include_router(advisory_router, prefix=prefix)
@@ -170,6 +181,21 @@ def _mount_routers(app: FastAPI) -> None:
     app.include_router(geo_router, prefix=prefix)
     app.include_router(i18n_router, prefix=prefix)
     app.include_router(reporting_router, prefix=prefix)
+
+
+async def _database_answers() -> None:
+    from sqlalchemy import text
+
+    from app.db.session import get_async_session
+
+    async with get_async_session() as session:
+        await session.execute(text("SELECT 1"))
+
+
+async def _redis_answers() -> None:
+    from app.deps import get_redis
+
+    await (await get_redis()).ping()
 
 
 def _add_utility_endpoints(app: FastAPI) -> None:
@@ -216,13 +242,39 @@ def _add_utility_endpoints(app: FastAPI) -> None:
             "env": s.app_env,
         }
 
+    @app.get("/v1/ready", tags=["Utility"], summary="Readiness: can requests be served?")
+    async def ready(response: Response) -> dict[str, str]:
+        """`/v1/health` only says the process runs. This asks the dependencies."""
+        checks = {"database": _database_answers(), "redis": _redis_answers()}
+        results = await asyncio.gather(
+            *(asyncio.wait_for(check, timeout=3) for check in checks.values()),
+            return_exceptions=True,
+        )
+        body = {}
+        for name, result in zip(checks, results, strict=True):
+            if isinstance(result, BaseException):
+                log.error("ready.check_failed", dependency=name, error=type(result).__name__)
+                response.status_code = 503
+                body[name] = "unavailable"
+            else:
+                body[name] = "ok"
+        return body
+
     @app.get(
         "/metrics",
         tags=["Utility"],
         summary="Prometheus metrics scrape endpoint",
         include_in_schema=False,
     )
-    async def metrics() -> PlainTextResponse:
+    async def metrics(request: Request) -> PlainTextResponse:
+        token = _gs().metrics_token
+        if token:
+            sent = request.headers.get("Authorization", "")
+            allowed = hmac.compare_digest(sent.encode(), f"Bearer {token}".encode())
+        else:
+            allowed = request.client is not None and request.client.host in ("127.0.0.1", "::1")
+        if not allowed:
+            return PlainTextResponse("Forbidden", status_code=403)
         return PlainTextResponse(
             generate_latest().decode(),
             media_type=CONTENT_TYPE_LATEST,

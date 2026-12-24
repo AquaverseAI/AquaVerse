@@ -111,6 +111,7 @@ def register_exception_handlers(app: FastAPI) -> None:
             status_code=exc.status_code,
             content=problem.model_dump(exclude_none=True),
             media_type=PROBLEM_MEDIA_TYPE,
+            headers=exc.headers,  # Retry-After, for one
         )
 
     @app.exception_handler(RequestValidationError)

@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import io
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from typing import Any
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Query, UploadFile, File
+from fastapi import APIRouter, File, HTTPException, Query, UploadFile
+from PIL import Image
 from sqlalchemy import and_, case, func, or_, select
 
 from app.core import rbac
@@ -18,13 +22,14 @@ from app.core.pagination import (
     encode_cursor,
     encode_keyset_cursor,
 )
+from app.core.pond_access import authorize_pond
 from app.core.timezones import utcnow
 from app.db.models.crop import Crop
-from app.db.models.log import Log
+from app.db.models.log import MEASUREMENTS, Log
 from app.db.models.model_registry import ModelRegistry
 from app.db.models.pond import Pond
-from app.db.models.model_registry import ModelRegistry
 from app.deps import CurrentStaff, CurrentUser, DbSession
+from app.ml_inference import multimodal_readiness
 from app.ml_inference.drift import compute_drift_report
 from app.ml_inference.model_registry_sync import ensure_active_model_registered
 from app.ml_inference.numeric import do_forecast, m2_risk_engine
@@ -43,10 +48,10 @@ from app.ml_inference.schemas import (
     ShapContribution,
     WorklistItem,
 )
-from PIL import Image
-import io
 
 router = APIRouter(tags=["Ponds & ML"])
+
+_MAX_IMAGE_BYTES = 10 * 1024 * 1024
 
 
 # ---------------------------------------------------------------------------
@@ -132,11 +137,7 @@ async def list_ponds(
 
 @router.get("/ponds/{pond_id}", response_model=PondOut, summary="Get pond details")
 async def get_pond(pond_id: UUID, user: CurrentUser, session: DbSession) -> PondOut:
-    if user.role not in ("staff", "admin"):
-        rbac.require_pond_scope(user.pond_ids, pond_id)
-    pond = await session.get(Pond, pond_id)
-    if pond is None:
-        raise HTTPException(status_code=404, detail="Pond not found")
+    pond = await authorize_pond(session, user, pond_id)
     return PondOut.model_validate(pond, from_attributes=True)
 
 
@@ -159,14 +160,7 @@ async def get_pond_timeseries(
     cursor: str | None = Query(default=None),
     limit: int | None = Query(default=None),
 ) -> PondTimeseriesOut:
-    if user.role not in ("staff", "admin"):
-        rbac.require_pond_scope(user.pond_ids, pond_id)
-
-    pond_exists = (
-        await session.execute(select(Pond.id).where(Pond.id == pond_id))
-    ).scalar_one_or_none()
-    if pond_exists is None:
-        raise HTTPException(status_code=404, detail="Pond not found")
+    await authorize_pond(session, user, pond_id)
 
     effective_limit = clamp_limit(limit)
     stmt = select(Log).where(Log.pond_id == pond_id)
@@ -218,6 +212,7 @@ async def get_pond_timeseries(
             turbidity_ntu=log.turbidity_ntu,
             air_temperature_c=log.air_temperature_c,
             humidity_pct=log.humidity_pct,
+            source=log.source,
         )
         for log in logs
     ]
@@ -249,14 +244,7 @@ async def get_pond_events(
     intentionally deferred, not forgotten; today every event is
     `event_type="log"`.
     """
-    if user.role not in ("staff", "admin"):
-        rbac.require_pond_scope(user.pond_ids, pond_id)
-
-    pond_exists = (
-        await session.execute(select(Pond.id).where(Pond.id == pond_id))
-    ).scalar_one_or_none()
-    if pond_exists is None:
-        raise HTTPException(status_code=404, detail="Pond not found")
+    await authorize_pond(session, user, pond_id)
 
     effective_limit = clamp_limit(limit)
     stmt = select(Log).where(Log.pond_id == pond_id)
@@ -337,54 +325,123 @@ _RISK_LOOKBACK_DAYS = 30
 class _PondRiskComputation:
     risk_out: RiskOut
     last_log_at: datetime | None
+    is_stale: bool
+    stale_reason: str | None
+
+
+# Inputs the M2 score leans on. Ones not measured recently are reported in
+# `missing_inputs`; without dissolved oxygen the score is withheld altogether.
+_RISK_INPUTS = (
+    "dissolved_oxygen_mgl",
+    "ph",
+    "temperature_c",
+    "ammonia_nh3_mgl",
+    "salinity_ppt",
+)
+_RISK_INPUT_MAX_AGE = timedelta(hours=24)
 
 
 async def _fetch_recent_logs(session: DbSession, pond_id: UUID, since: datetime) -> list[Log]:
-    stmt = (
-        select(Log)
-        .where(Log.pond_id == pond_id, Log.recorded_at >= since)
-        .order_by(Log.recorded_at.asc(), Log.id.asc())
-    )
-    result = await session.execute(stmt)
-    return list(result.scalars().all())
+    return (await _logs_by_pond(session, [pond_id], since, utcnow()))[pond_id]
 
 
 async def _fetch_active_crop(session: DbSession, pond_id: UUID) -> Crop | None:
-    stmt = (
-        select(Crop)
-        .where(Crop.pond_id == pond_id, Crop.status == "active")
-        .order_by(Crop.stocking_date.desc())
-        .limit(1)
+    return (await _active_crops(session, [pond_id])).get(pond_id)
+
+
+async def _logs_by_pond(
+    session: DbSession, pond_ids: Sequence[UUID], since: datetime, now: datetime
+) -> dict[UUID, list[Log]]:
+    """Oldest first. Rows dated in the future are left out: they would pass for
+    the newest reading until that time comes."""
+    rows = await session.execute(
+        select(Log)
+        .where(Log.pond_id.in_(pond_ids), Log.recorded_at >= since, Log.recorded_at <= now)
+        .order_by(Log.recorded_at.asc(), Log.id.asc())
     )
-    result = await session.execute(stmt)
-    return result.scalar_one_or_none()
+    logs: dict[UUID, list[Log]] = {pond_id: [] for pond_id in pond_ids}
+    for entry in rows.scalars():
+        logs[entry.pond_id].append(entry)
+    return logs
 
 
-async def _compute_pond_risk(session: DbSession, pond: Pond, now: datetime) -> _PondRiskComputation:
-    """Real M2-model-backed risk computation, shared by `get_pond_risk` and
-    `get_risk_worklist` (per the task brief: one computation, reused
-    everywhere) so both endpoints agree with each other by construction.
+async def _active_crops(session: DbSession, pond_ids: Sequence[UUID]) -> dict[UUID, Crop]:
+    rows = await session.execute(
+        select(Crop)
+        .where(Crop.pond_id.in_(pond_ids), Crop.status == "active")
+        .order_by(Crop.stocking_date.asc())
+    )
+    return {crop.pond_id: crop for crop in rows.scalars()}  # the latest stocking wins
+
+
+@dataclass(frozen=True)
+class PondState:
+    logs: list[Log]
+    crop: Crop | None
+    risk: _PondRiskComputation
+
+
+async def assess_ponds(
+    session: DbSession, ponds: Sequence[Pond], now: datetime
+) -> dict[UUID, PondState]:
+    """Logs, crop and risk of many ponds, in two queries however many there are.
+
+    The scoring itself still runs per pond, in this process.
     """
-    since = now - timedelta(days=_RISK_LOOKBACK_DAYS)
-    logs = await _fetch_recent_logs(session, pond.id, since)
-    crop = await _fetch_active_crop(session, pond.id)
+    ids = [p.id for p in ponds]
+    logs = await _logs_by_pond(session, ids, now - timedelta(days=_RISK_LOOKBACK_DAYS), now)
+    crops = await _active_crops(session, ids)
+    return {
+        p.id: PondState(
+            logs[p.id], crops.get(p.id), _score_pond(p, logs[p.id], crops.get(p.id), now)
+        )
+        for p in ponds
+    }
 
-    if not logs:
+
+async def compute_pond_risk(session: DbSession, pond: Pond, now: datetime) -> _PondRiskComputation:
+    """Real M2-model-backed risk computation: one implementation for every
+    endpoint, so they agree with each other by construction."""
+    return (await assess_ponds(session, [pond], now))[pond.id].risk
+
+
+def _score_pond(
+    pond: Pond, logs: list[Log], crop: Crop | None, now: datetime
+) -> _PondRiskComputation:
+    """`logs` oldest first, none later than `now`."""
+    # Freshness is the age of the oxygen reading, not of the newest row: a note
+    # or a pH-only sensor says nothing about whether the animals can breathe.
+    suppressed, suppression_reason = False, None
+    last_log_at = next(
+        (
+            e.recorded_at
+            for e in reversed(logs)
+            if any(getattr(e, m) is not None for m in MEASUREMENTS)
+        ),
+        None,
+    )
+    oxygen_at = next(
+        (e.recorded_at for e in reversed(logs) if e.dissolved_oxygen_mgl is not None), None
+    )
+    if oxygen_at is None:
         suppressed = True
-        suppression_reason = "No sensor data recorded for this pond."
-        last_log_at: datetime | None = None
-    else:
-        last_log_at = logs[-1].recorded_at
-        age_hours = (now - last_log_at).total_seconds() / 3600.0
-        if age_hours > _STALE_LOG_THRESHOLD_HOURS:
-            suppressed = True
-            suppression_reason = (
-                f"Most recent reading is {age_hours:.1f}h old — data may be stale "
-                f"(suppression threshold: {_STALE_LOG_THRESHOLD_HOURS}h)."
-            )
-        else:
-            suppressed = False
-            suppression_reason = None
+        suppression_reason = (
+            "No measurements recorded for this pond."
+            if last_log_at is None
+            else "Dissolved oxygen has not been measured recently, so risk cannot be scored."
+        )
+    elif (age := now - oxygen_at) > timedelta(hours=_STALE_LOG_THRESHOLD_HOURS):
+        suppressed = True
+        suppression_reason = (
+            f"The last oxygen reading is {age.total_seconds() / 3600:.1f}h old "
+            f"(limit {_STALE_LOG_THRESHOLD_HOURS}h)."
+        )
+
+    is_stale, stale_reason = suppressed, suppression_reason
+    recent = [entry for entry in logs if entry.recorded_at >= now - _RISK_INPUT_MAX_AGE]
+    missing_inputs = [
+        name for name in _RISK_INPUTS if all(getattr(entry, name) is None for entry in recent)
+    ]
 
     if crop is not None:
         doc_value: int | None = max((now.date() - crop.stocking_date).days, 0)
@@ -426,10 +483,6 @@ async def _compute_pond_risk(session: DbSession, pond: Pond, now: datetime) -> _
     components = {
         "chemistry": chemistry,
         "health": round(result.risk_score, 4),
-        # Documented neutral default — no feed-log/FCR ingestion exists to
-        # compute a real production-risk axis (same honesty convention as
-        # m2_risk_engine's other PLACEHOLDER fields).
-        "production": 0.5,
     }
 
     risk_out = RiskOut(
@@ -447,8 +500,14 @@ async def _compute_pond_risk(session: DbSession, pond: Pond, now: datetime) -> _
         scored_at=now,
         suppressed=suppressed,
         suppression_reason=suppression_reason,
+        missing_inputs=missing_inputs,
     )
-    return _PondRiskComputation(risk_out=risk_out, last_log_at=last_log_at)
+    return _PondRiskComputation(
+        risk_out=risk_out,
+        last_log_at=last_log_at,
+        is_stale=is_stale,
+        stale_reason=stale_reason,
+    )
 
 
 @router.get(
@@ -464,13 +523,9 @@ async def _compute_pond_risk(session: DbSession, pond: Pond, now: datetime) -> _
     ),
 )
 async def get_pond_risk(pond_id: UUID, user: CurrentUser, session: DbSession) -> RiskOut:
-    if user.role not in ("staff", "admin"):
-        rbac.require_pond_scope(user.pond_ids, pond_id)
-    pond = await session.get(Pond, pond_id)
-    if pond is None:
-        raise HTTPException(status_code=404, detail="Pond not found")
+    pond = await authorize_pond(session, user, pond_id)
     now = utcnow()
-    computation = await _compute_pond_risk(session, pond, now)
+    computation = await compute_pond_risk(session, pond, now)
     return computation.risk_out
 
 
@@ -523,12 +578,8 @@ async def get_risk_worklist(
     ponds = list(result.scalars().all())
 
     now = utcnow()
-    # Sequential, not gather()'d: a single SQLAlchemy AsyncSession is not
-    # safe for concurrent queries. See the endpoint's docstring above for
-    # the scaling caveat this implies.
-    computations: list[_PondRiskComputation] = []
-    for pond in ponds:
-        computations.append(await _compute_pond_risk(session, pond, now))
+    states = await assess_ponds(session, ponds, now)
+    computations = [states[pond.id].risk for pond in ponds]
 
     items = [
         WorklistItem(
@@ -575,7 +626,8 @@ async def get_risk_worklist(
         "by hour-of-day. This is an honest empirical seasonal-naive baseline, NOT a trained "
         "temporal model — no TCN/TFT/PatchTST exists anywhere in this repo (see "
         "app/ml_inference/numeric/do_forecast.py module docstring). "
-        "RULE: Bare point estimates are forbidden — bands are always returned."
+        "RULE: Bare point estimates are forbidden — bands are always returned. A pond with "
+        "too few oxygen readings gets no points and an `unavailable_reason`."
     ),
 )
 async def get_do_forecast(
@@ -584,11 +636,7 @@ async def get_do_forecast(
     session: DbSession,
     horizon_hours: int = Query(default=24, ge=1, le=168),
 ) -> ForecastOut:
-    if user.role not in ("staff", "admin"):
-        rbac.require_pond_scope(user.pond_ids, pond_id)
-    pond = await session.get(Pond, pond_id)
-    if pond is None:
-        raise HTTPException(status_code=404, detail="Pond not found")
+    await authorize_pond(session, user, pond_id)
 
     now = utcnow()
     # Reuses the same lookback window and log-fetch helper as risk scoring
@@ -599,7 +647,6 @@ async def get_do_forecast(
     # and keeps one "how far back do we look at this pond's history" answer
     # per codebase instead of two.
     logs = await _fetch_recent_logs(session, pond_id, now - timedelta(days=_RISK_LOOKBACK_DAYS))
-    species_key = m2_risk_engine.resolve_species_key(pond.species)
     forecast = do_forecast.build_do_forecast(
         historical_readings=[
             (log.recorded_at, log.dissolved_oxygen_mgl)
@@ -607,8 +654,17 @@ async def get_do_forecast(
             if log.dissolved_oxygen_mgl is not None
         ],
         target_timestamps=[now + timedelta(hours=i) for i in range(1, horizon_hours + 1)],
-        species_key=species_key,
     )
+    if forecast is None:
+        return ForecastOut(
+            pond_id=pond_id,
+            parameter="dissolved_oxygen_mgl",
+            horizon_hours=horizon_hours,
+            points=[],
+            unavailable_reason=do_forecast.NO_HISTORY,
+            model_version=do_forecast.MODEL_VERSION,
+            generated_at=now,
+        )
     return ForecastOut(
         pond_id=pond_id,
         parameter="dissolved_oxygen_mgl",
@@ -765,11 +821,7 @@ async def _scoped_pond_ids_for_data_quality(
     scope" (fail closed for a staff token with no district claim), never
     an unscoped global query a caller didn't ask for."""
     if pond_id is not None:
-        exists = (
-            await session.execute(select(Pond.id).where(Pond.id == pond_id))
-        ).scalar_one_or_none()
-        if exists is None:
-            raise HTTPException(status_code=404, detail="Pond not found")
+        await authorize_pond(session, user, pond_id)
         return [pond_id]
 
     stmt = select(Pond.id)
@@ -838,7 +890,10 @@ async def get_data_quality(
 
     latest_rows = await session.execute(
         select(Log.pond_id, func.max(Log.recorded_at))
-        .where(Log.pond_id.in_(scoped_pond_ids))
+        .where(
+            Log.pond_id.in_(scoped_pond_ids),
+            or_(*(getattr(Log, name).is_not(None) for name in MEASUREMENTS)),
+        )
         .group_by(Log.pond_id)
     )
     latest_by_pond: dict[UUID, datetime | None] = {row[0]: row[1] for row in latest_rows}
@@ -858,26 +913,29 @@ async def get_data_quality(
         evaluated_at=now,
     )
 
+
 # ---------------------------------------------------------------------------
 # Multimodal M2
 # ---------------------------------------------------------------------------
 @router.post(
     "/ponds/{pond_id}/multimodal_risk",
     summary="Compute multimodal risk score using PyTorch Fusion (M2)",
-    description="Fuses Tabular Sensor Data with Image Concept Bottleneck outputs.",
+    description=(
+        "Fuses tabular sensor data with image concept outputs. Answers 503 with the reason "
+        "unless a verified model bundle is installed (multimodal_readiness.py)."
+    ),
+    responses={503: {"description": "The model is not installed or not validated"}},
 )
 async def compute_multimodal_risk(
     pond_id: UUID,
     user: CurrentUser,
     session: DbSession,
     image: UploadFile | None = File(default=None),
-    image_age_hours: float = Query(default=0.0)
-):
-    if user.role not in ("staff", "admin"):
-        rbac.require_pond_scope(user.pond_ids, pond_id)
-    pond = await session.get(Pond, pond_id)
-    if pond is None:
-        raise HTTPException(status_code=404, detail="Pond not found")
+    image_age_hours: float = Query(default=0.0, ge=0),
+) -> Any:  # noqa: ANN401 — the engine's own dataclass, importable only with PyTorch
+    pond = await authorize_pond(session, user, pond_id)
+    if reason := multimodal_readiness.unavailable_reason():
+        raise HTTPException(503, detail=f"Multimodal risk is not available: {reason}.")
 
     now = utcnow()
     since = now - timedelta(days=_RISK_LOOKBACK_DAYS)
@@ -889,8 +947,14 @@ async def compute_multimodal_risk(
 
     pil_image = None
     if image is not None:
-        contents = await image.read()
-        pil_image = Image.open(io.BytesIO(contents))
+        contents = await image.read(_MAX_IMAGE_BYTES + 1)
+        if len(contents) > _MAX_IMAGE_BYTES:
+            raise HTTPException(413, detail="The image is too large.")
+        try:
+            pil_image = Image.open(io.BytesIO(contents), formats=["JPEG", "PNG", "WEBP"])
+            pil_image.load()
+        except (OSError, Image.DecompressionBombError) as exc:
+            raise HTTPException(422, detail="The file is not a readable image.") from exc
 
     points = [
         m2_risk_engine.RawLogPoint(
@@ -908,15 +972,14 @@ async def compute_multimodal_risk(
     ]
 
     from app.ml_inference.multimodal_m2_engine import score_multimodal
-    
+
     result = score_multimodal(
         points=points,
         doc_value=doc_value,
         stocking_count=stocking_count,
         now=now,
         image=pil_image,
-        image_age_hours=image_age_hours
+        image_age_hours=image_age_hours,
     )
 
     return result
-

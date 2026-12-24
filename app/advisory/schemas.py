@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, Field
@@ -70,20 +70,74 @@ class ReasonOut(BaseModel):
 # Ask (farmer-facing — POST /v1/ask)
 # ---------------------------------------------------------------------------
 class AskIn(BaseModel):
-    pond_id: UUID
-    question: str = Field(..., max_length=1000)
-    language: str = Field(default="ta", description="BCP-47 language code")
-    include_tts: bool = Field(default=False, description="Return TTS audio URL in response")
+    pond_id: UUID | None = None
+    question: str = Field(..., min_length=1, max_length=1000)
+    language: Literal["ta", "en", "te", "hi"] = "ta"
+
+
+class FactOut(BaseModel):
+    key: str
+    value: float
+    unit: str
+    source: str
+    recorded_at: datetime | None = None
 
 
 class AskOut(BaseModel):
-    pond_id: UUID
+    pond_id: UUID | None = None
     question: str
     answer: str
     language: str
-    tts_url: str | None = None
+    topic: str
+    facts: list[FactOut] = Field(description="Every number used, with where it came from")
+    missing: list[str] = Field(description="Inputs that were not measured or recorded")
+    contact_officer: bool
+    composed_by: str = Field(description="records | llm")
     generated_at: datetime
     rejected_attempts_this_request: int
+
+
+# ---------------------------------------------------------------------------
+# Aqua AI chat
+# ---------------------------------------------------------------------------
+class ChatTurn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(..., min_length=1, max_length=4000)
+
+
+class ChatIn(BaseModel):
+    message: str = Field(..., min_length=1, max_length=1000)
+    pond_id: UUID | None = Field(None, description="The pond being asked about")
+    language: Literal["ta", "en", "te", "hi"] = "ta"
+    history: list[ChatTurn] = Field(
+        default=[],
+        max_length=10,
+        description="Earlier turns, oldest first. The server keeps none, and never takes a "
+        "number from them.",
+    )
+
+
+class ChatOut(BaseModel):
+    pond_id: UUID | None = None
+    answer: str
+    language: str
+    topic: str
+    facts: list[FactOut] = Field(description="The numbers in the answer, with where each is from")
+    missing: list[str] = Field(description="Inputs that were not measured or recorded")
+    contact_officer: bool
+    composed_by: Literal["records", "llm"]
+    llm: Literal["used", "off", "unavailable", "rejected", "not_asked"] = Field(
+        description="`rejected`: its reply failed a check. `not_asked`: a question about "
+        "medicines. In every case but `used`, the answer is built from the records."
+    )
+    generated_at: datetime
+
+
+class ChatStatusOut(BaseModel):
+    enabled: bool
+    reachable: bool | None = Field(description="Null while the LLM is switched off")
+    model: str
+    model_found: bool | None = Field(description="Whether the server lists that model")
 
 
 # ---------------------------------------------------------------------------

@@ -1,99 +1,115 @@
-"""Ingest — routers for /v1/logs, /v1/media, and /v1/ingest/sensor."""
+"""Ingest — routers for /v1/logs and /v1/ingest/sensor."""
 
 from __future__ import annotations
 
-import hmac
 from datetime import datetime, timedelta
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Header, HTTPException, Query, Response, status
+from fastapi import APIRouter, BackgroundTasks, Query, Response, status
 from sqlalchemy import and_, or_, select
 
-from app.alerts import fanout, rules, suppression
+from app.alerts import notify, rules, suppression, texts
 from app.config import get_settings
-from app.core import rbac, s3
-from app.core.idempotency import check_idempotency, store_idempotency
+from app.core.client_ops import claim_client_id
+from app.core.crops import crop_id_at
 from app.core.pagination import CursorPage, clamp_limit, decode_keyset_cursor, encode_keyset_cursor
+from app.core.pond_access import authorize_pond, user_uuid, visible_ponds
 from app.core.timezones import utcnow
 from app.db.models.alert import Alert
-from app.db.models.crop import Crop
 from app.db.models.log import Log
-from app.db.models.media import Media
+from app.db.models.notification import Notification
 from app.db.models.pond import Pond
-from app.deps import CurrentUser, DbSession, RedisClient
+from app.deps import CurrentUser, DbSession
+from app.ingest.devices import Sensor
 from app.ingest.schemas import (
     LogIn,
     LogOut,
-    MediaCommitIn,
-    MediaOut,
-    MediaUploadUrlIn,
-    MediaUploadUrlOut,
     SensorIngestIn,
     SensorIngestOut,
 )
 
 router = APIRouter(tags=["Ingest"])
 
-# Sentinel `recorded_by` for logs written by an unattended sensor device —
-# there's no human user account to attribute these to. `Log.recorded_by` is
-# a plain UUID column with no FK constraint (see app/db/models/log.py), so
-# this is safe to use without a matching `users` row.
-_SENSOR_DEVICE_USER_ID = UUID("00000000-0000-0000-0000-0000000000fe")
+_SEVERITY_RANK = {"low": 0, "medium": 1, "high": 2, "critical": 3}
 
 
-async def _raise_alerts_for_log(session: DbSession, log_entry: Log, pond: Pond) -> None:
+async def raise_alerts_for_log(
+    session: DbSession, log_entry: Log, pond: Pond
+) -> list[Notification]:
     """Evaluate threshold rules against `log_entry` and persist any breach.
 
     Called from both `POST /v1/logs` and `POST /v1/ingest/sensor/{pond_id}`
-    right after the log row is committed — every write is evaluated
-    inline, not on a separate poll/cron (see `app/alerts/rules.py`).
-    Suppression (blind-state) and dedup (an unacked alert of the same type
-    already open) are both checked before a new `Alert` row is written.
+    in the same transaction as the log row, so a reading can never be stored
+    without its alerts (see `app/alerts/rules.py`). Returns the notifications
+    to push once the caller has committed.
+
+    A breach that no longer describes the pond (an old or already superseded
+    reading) is stored as suppressed, with the reason, and notifies nobody.
     """
     candidates = rules.evaluate_thresholds(log_entry, pond.species)
     if not candidates:
-        return
+        return []
 
+    notifications: list[Notification] = []
     now = utcnow()
-    blind_state = await suppression.check_blind_state(session, pond.id, now)
-    settings = get_settings()
-    dedup_cutoff = now - timedelta(hours=settings.alert_dedup_window_hours)
+    dedup_cutoff = now - timedelta(hours=get_settings().alert_dedup_window_hours)
+    # Two readings arriving together must not both open the same alert.
+    await session.execute(select(Pond.id).where(Pond.id == pond.id).with_for_update())
 
     for candidate in candidates:
-        dedup_stmt = (
-            select(Alert.id)
-            .where(
-                Alert.pond_id == pond.id,
-                Alert.alert_type == candidate.alert_type,
-                Alert.acked.is_(False),
-                Alert.created_at >= dedup_cutoff,
+        blind = await suppression.check_blind_state(
+            session, pond.id, now, parameter=candidate.parameter
+        )
+        reason = blind.suppression_reason
+        if reason is None and blind.last_log_at and blind.last_log_at > log_entry.recorded_at:
+            reason = "A newer reading had already arrived when this one was received."
+
+        # A suppressed alert must not stand in the way of a live one.
+        alert = (
+            await session.execute(
+                select(Alert)
+                .where(
+                    Alert.pond_id == pond.id,
+                    Alert.alert_type == candidate.alert_type,
+                    Alert.acked.is_(False),
+                    Alert.suppressed.is_(reason is not None),
+                    Alert.created_at >= dedup_cutoff,
+                )
+                .order_by(Alert.created_at.desc())
+                .limit(1)
             )
-            .limit(1)
-        )
-        already_open = (await session.execute(dedup_stmt)).scalar_one_or_none()
-        if already_open is not None:
+        ).scalar_one_or_none()
+        if alert is None:
+            alert = Alert(
+                pond_id=pond.id,
+                alert_type=candidate.alert_type,
+                suppressed=reason is not None,
+                suppression_reason=reason,
+            )
+            session.add(alert)
+        elif _SEVERITY_RANK[candidate.severity] <= _SEVERITY_RANK[alert.severity]:
             continue
-
-        alert = Alert(
-            pond_id=pond.id,
-            alert_type=candidate.alert_type,
-            severity=candidate.severity,
-            title=candidate.title,
-            message=candidate.message,
-            parameter=candidate.parameter,
-            measured_value=candidate.measured_value,
-            threshold_value=candidate.threshold_value,
-            suppressed=blind_state.suppressed,
-            suppression_reason=blind_state.suppression_reason,
-        )
-        session.add(alert)
-        await session.flush()  # assign alert.id before dispatch/log
-
-        result = fanout.dispatch(alert.id, suppressed=alert.suppressed)
-        alert.fcm_sent = result.fcm_sent
-        alert.sms_sent = result.sms_sent
-
-    await session.commit()
+        # New, or the same problem got worse: the open alert takes the new facts.
+        for field in (
+            "severity",
+            "title",
+            "message",
+            "parameter",
+            "measured_value",
+            "threshold_value",
+        ):
+            setattr(alert, field, getattr(candidate, field))
+        await session.flush()  # assign alert.id
+        if not alert.suppressed:
+            notifications += await notify.for_pond(
+                session,
+                pond,
+                kind="alert",
+                severity=alert.severity,
+                text=texts.for_alert(pond.name, alert),
+                entity_id=alert.id,
+            )
+    return notifications
 
 
 # ---------------------------------------------------------------------------
@@ -110,60 +126,37 @@ async def _raise_alerts_for_log(session: DbSession, log_entry: Log, pond: Pond) 
     ),
 )
 async def create_log(
-    body: LogIn, session: DbSession, user: CurrentUser, response: Response, redis: RedisClient
+    body: LogIn,
+    session: DbSession,
+    user: CurrentUser,
+    response: Response,
+    background: BackgroundTasks,
 ) -> LogOut:
-    """Persists the log, then evaluates it against threshold alert rules
-    (`app/alerts/rules.py`) inline — see `_raise_alerts_for_log`."""
-    if user.role not in ("staff", "admin"):
-        rbac.require_pond_scope(user.pond_ids, body.pond_id)
+    """Persists the log and any alerts it triggers in one transaction."""
+    pond = await authorize_pond(session, user, body.pond_id)
+    user_id = user_uuid(user)
+    log_id = uuid4()
 
-    # Check idempotency
-    if body.client_log_id:
-        cached = await check_idempotency(redis, body.client_log_id)
-        if cached:
-            response.status_code = status.HTTP_200_OK
-            return LogOut.model_validate(cached)
-
-    pond = (await session.execute(select(Pond).where(Pond.id == body.pond_id))).scalar_one_or_none()
-    if pond is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Pond not found")
-
-    # Find active crop for this pond
-    crop_stmt = (
-        select(Crop.id).where(Crop.pond_id == body.pond_id, Crop.status == "active").limit(1)
-    )
-    active_crop_id = (await session.execute(crop_stmt)).scalar_one_or_none()
+    existing_id = await claim_client_id(session, user_id, body.client_log_id, "log", log_id)
+    if existing_id is not None:
+        original = (await session.execute(select(Log).where(Log.id == existing_id))).scalar_one()
+        response.status_code = status.HTTP_200_OK
+        return LogOut.model_validate(original, from_attributes=True)
 
     log_entry = Log(
-        pond_id=body.pond_id,
-        crop_id=active_crop_id,
-        recorded_at=body.recorded_at,
-        recorded_by=UUID(user.sub),
-        temperature_c=body.temperature_c,
-        dissolved_oxygen_mgl=body.dissolved_oxygen_mgl,
-        ph=body.ph,
-        salinity_ppt=body.salinity_ppt,
-        ammonia_nh3_mgl=body.ammonia_nh3_mgl,
-        turbidity_ntu=body.turbidity_ntu,
-        nitrite_mgl=body.nitrite_mgl,
-        nitrate_mgl=body.nitrate_mgl,
-        alkalinity_mgl=body.alkalinity_mgl,
-        hardness_mgl=body.hardness_mgl,
-        notes=body.notes,
-        source="manual",  # TODO: Phase 2 IoT should set to 'sensor' based on token?
-        client_log_id=body.client_log_id,
+        id=log_id,
+        crop_id=await crop_id_at(session, body.pond_id, body.recorded_at),
+        recorded_by=user_id,
+        source="manual",
+        **body.model_dump(),
     )
     session.add(log_entry)
+    await session.flush()
+    notifications = await raise_alerts_for_log(session, log_entry, pond)
     await session.commit()
     await session.refresh(log_entry)
-
-    await _raise_alerts_for_log(session, log_entry, pond)
-
-    out = LogOut.model_validate(log_entry, from_attributes=True)
-    if body.client_log_id:
-        await store_idempotency(redis, body.client_log_id, out.model_dump(mode="json"))
-
-    return out
+    notify.push_later(background, notifications)
+    return LogOut.model_validate(log_entry, from_attributes=True)
 
 
 @router.get(
@@ -184,14 +177,14 @@ async def list_logs(
     limit: int | None = Query(default=None),
 ) -> CursorPage[LogOut]:
     """Real keyset pagination — sorted by recorded_at DESC, id DESC."""
-    if pond_id is not None and user.role not in ("staff", "admin"):
-        rbac.require_pond_scope(user.pond_ids, pond_id)
-
     effective_limit = clamp_limit(limit)
 
     stmt = select(Log)
-    if pond_id:
+    if pond_id is not None:
+        await authorize_pond(session, user, pond_id)
         stmt = stmt.where(Log.pond_id == pond_id)
+    else:
+        stmt = stmt.where(Log.pond_id.in_(select(Pond.id).where(visible_ponds(user))))
 
     decoded = decode_keyset_cursor(cursor)
     if decoded is not None:
@@ -237,135 +230,8 @@ async def list_logs(
 
 
 # ---------------------------------------------------------------------------
-# Media
-# ---------------------------------------------------------------------------
-@router.post(
-    "/media/upload-url",
-    response_model=MediaUploadUrlOut,
-    status_code=status.HTTP_201_CREATED,
-    summary="Request a presigned upload URL",
-    description=(
-        "Returns a presigned S3/R2 PUT URL. The client uploads directly to object storage, "
-        "then calls POST /v1/media/{media_id}/commit to finalise."
-    ),
-)
-async def media_upload_url(
-    body: MediaUploadUrlIn, user: CurrentUser, session: DbSession
-) -> MediaUploadUrlOut:
-    """Persists a real `pending` Media row and returns a real presigned S3
-    PUT URL (`app/core/s3.py` — pure local signing, no network call, so
-    this works even against an unreachable/misconfigured object store;
-    the round-trip is verified for real at commit time instead).
-    """
-    if user.role not in ("staff", "admin"):
-        rbac.require_pond_scope(user.pond_ids, body.pond_id)
-
-    media_id = uuid4()
-    s3_key = f"ponds/{body.pond_id}/{media_id}/{body.filename}"
-    upload_url = s3.generate_presigned_put_url(s3_key, body.mime_type)
-
-    try:
-        uploaded_by = UUID(user.sub)
-    except ValueError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="Token 'sub' claim is not a valid UUID."
-        ) from exc
-
-    media = Media(
-        id=media_id,
-        pond_id=body.pond_id,
-        uploaded_by=uploaded_by,
-        filename=body.filename,
-        mime_type=body.mime_type,
-        size_bytes=body.size_bytes,
-        s3_key=s3_key,
-        status="pending",
-        client_log_id=body.client_log_id,
-    )
-    session.add(media)
-    await session.commit()
-
-    settings = get_settings()
-    expires_at = utcnow() + timedelta(seconds=settings.s3_presign_expiry_seconds)
-    return MediaUploadUrlOut(media_id=media_id, upload_url=upload_url, expires_at=expires_at)
-
-
-@router.post(
-    "/media/{media_id}/commit",
-    response_model=MediaOut,
-    status_code=status.HTTP_200_OK,
-    summary="Commit an uploaded media file",
-    description=(
-        "Mark an upload as committed after the client has PUT the file to the presigned URL. "
-        "HEADs the real object in S3/MinIO first — never marks `committed` without confirming "
-        "the object actually exists. Returns 409 if it can't be found or the store is unreachable."
-    ),
-)
-async def media_commit(
-    media_id: UUID,
-    body: MediaCommitIn,
-    user: CurrentUser,
-    session: DbSession,
-) -> MediaOut:
-    if user.role not in ("staff", "admin"):
-        rbac.require_pond_scope(user.pond_ids, body.pond_id)
-
-    media = await session.get(Media, media_id)
-    if media is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Media not found")
-    if media.pond_id != body.pond_id:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="pond_id does not match the upload's original pond_id.",
-        )
-
-    head = s3.head_object(media.s3_key)
-    if head is None:
-        media.status = "failed"
-        await session.commit()
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=(
-                "Could not verify the uploaded object in object storage — either it was "
-                "never uploaded, or the store is unreachable. Not marking committed."
-            ),
-        )
-
-    media.status = "committed"
-    media.size_bytes = head.size_bytes  # real, verified size — not the client's estimate
-    await session.commit()
-
-    return MediaOut(
-        media_id=media.id,
-        pond_id=body.pond_id,  # same as media.pond_id — verified equal above
-        filename=media.filename,
-        mime_type=media.mime_type,
-        size_bytes=media.size_bytes,
-        status=media.status,
-        created_at=media.created_at,
-    )
-
-
-# ---------------------------------------------------------------------------
 # Sensor ingest (IoT device webhook)
 # ---------------------------------------------------------------------------
-def _check_device_key(x_device_key: str | None) -> None:
-    """Validate the optional per-deployment shared secret.
-
-    `settings.iot_device_key` empty (the default) disables this check
-    entirely — see app/config.py. Once set, the header is required and
-    compared in constant time.
-    """
-    settings = get_settings()
-    if not settings.iot_device_key:
-        return
-    if not x_device_key or not hmac.compare_digest(x_device_key, settings.iot_device_key):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Missing or invalid X-Device-Key.",
-        )
-
-
 @router.post(
     "/ingest/sensor/{pond_id}",
     response_model=SensorIngestOut,
@@ -373,46 +239,59 @@ def _check_device_key(x_device_key: str | None) -> None:
     summary="Push a reading from a pond's IoT sensor unit",
     description=(
         "Webhook for pond-side sensor hardware — accepts the device's raw JSON shape "
-        "(`ph`, `air_temperature`, `humidity`, `water_temperature`, `turbidity`) directly, "
-        'no farmer/staff login required. Persisted as a `Log` row with `source="sensor"`, '
-        "timestamped at server receipt time, and immediately visible via "
-        "GET /v1/logs and GET /v1/ponds/{pond_id}/timeseries. "
-        "Optionally gated by a shared `X-Device-Key` header — see app/config.py."
+        "(`ph`, `air_temperature`, `humidity`, `water_temperature`, `turbidity`, and "
+        "`dissolved_oxygen`, `salinity`, `ammonia` where the unit has the probe) directly, "
+        'no farmer/staff login required. Persisted as a `Log` row with `source="sensor"` and '
+        "immediately visible via GET /v1/logs and GET /v1/ponds/{pond_id}/timeseries. "
+        "Requires the device's own `X-Device-Key` (see POST /v1/ponds/{pond_id}/sensor-devices), "
+        "which only works for the pond it was registered to. A repeated `event_id` returns the "
+        "original record with `200`."
     ),
 )
 async def ingest_sensor_reading(
     pond_id: UUID,
     body: SensorIngestIn,
+    device: Sensor,
     session: DbSession,
-    x_device_key: str | None = Header(default=None),
+    response: Response,
+    background: BackgroundTasks,
 ) -> SensorIngestOut:
-    _check_device_key(x_device_key)
+    device.last_seen_at = utcnow()
+    log_id = uuid4()
+    existing_id = await claim_client_id(session, device.id, body.event_id, "sensor_log", log_id)
+    if existing_id is not None:
+        original = (await session.execute(select(Log).where(Log.id == existing_id))).scalar_one()
+        response.status_code = status.HTTP_200_OK
+        return _sensor_out(original)
 
-    pond = (await session.execute(select(Pond).where(Pond.id == pond_id))).scalar_one_or_none()
-    if pond is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Pond not found")
-
-    crop_stmt = select(Crop.id).where(Crop.pond_id == pond_id, Crop.status == "active").limit(1)
-    active_crop_id = (await session.execute(crop_stmt)).scalar_one_or_none()
-
+    pond = (await session.execute(select(Pond).where(Pond.id == pond_id))).scalar_one()
+    recorded_at = body.recorded_at or device.last_seen_at
     log_entry = Log(
+        id=log_id,
         pond_id=pond_id,
-        crop_id=active_crop_id,
-        recorded_at=utcnow(),
-        recorded_by=_SENSOR_DEVICE_USER_ID,
+        crop_id=await crop_id_at(session, pond_id, recorded_at),
+        recorded_at=recorded_at,
+        recorded_by=device.id,
         temperature_c=body.water_temperature,
         ph=body.ph,
         turbidity_ntu=body.turbidity,
         air_temperature_c=body.air_temperature,
         humidity_pct=body.humidity,
+        dissolved_oxygen_mgl=body.dissolved_oxygen,
+        salinity_ppt=body.salinity,
+        ammonia_nh3_mgl=body.ammonia,
         source="sensor",
     )
     session.add(log_entry)
+    await session.flush()
+    notifications = await raise_alerts_for_log(session, log_entry, pond)
     await session.commit()
     await session.refresh(log_entry)
+    notify.push_later(background, notifications)
+    return _sensor_out(log_entry)
 
-    await _raise_alerts_for_log(session, log_entry, pond)
 
+def _sensor_out(log_entry: Log) -> SensorIngestOut:
     return SensorIngestOut(
         id=log_entry.id,
         pond_id=log_entry.pond_id,
@@ -422,5 +301,8 @@ async def ingest_sensor_reading(
         humidity_pct=log_entry.humidity_pct,
         water_temperature_c=log_entry.temperature_c,
         turbidity_ntu=log_entry.turbidity_ntu,
+        dissolved_oxygen_mgl=log_entry.dissolved_oxygen_mgl,
+        salinity_ppt=log_entry.salinity_ppt,
+        ammonia_nh3_mgl=log_entry.ammonia_nh3_mgl,
         source=log_entry.source,
     )

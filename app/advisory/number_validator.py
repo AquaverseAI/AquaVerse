@@ -116,7 +116,6 @@ def validate_llm_output(
             "number_validator.mismatch",
             violating_numerals=violating,
             allowed_count=len(allowed),
-            output_preview=llm_output[:200],
         )
         raise NumberMismatchError(
             detail=(

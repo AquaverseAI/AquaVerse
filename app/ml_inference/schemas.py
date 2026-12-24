@@ -41,6 +41,7 @@ class PondTimeseriesPoint(BaseModel):
     # see POST /v1/ingest/sensor/{pond_id}. Null for manually-logged rows.
     air_temperature_c: float | None = None
     humidity_pct: float | None = None
+    source: str = Field(..., description="manual | sensor | import | simulated")
 
 
 class PondTimeseriesOut(BaseModel):
@@ -75,7 +76,7 @@ class RiskOut(BaseModel):
     risk_level: str  # critical | high | medium | low
     components: dict[str, float] = Field(
         ...,
-        description="Per-component risk scores: chemistry, health, production",
+        description="Per-component risk scores: chemistry, health",
     )
     shap_contributions: list[ShapContribution]
     model_version: str
@@ -90,6 +91,9 @@ class RiskOut(BaseModel):
         ),
     )
     suppression_reason: str | None = None
+    missing_inputs: list[str] = Field(
+        default_factory=list, description="Risk inputs not measured in the last 24h"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -120,7 +124,8 @@ class ForecastOut(BaseModel):
     pond_id: UUID
     parameter: str  # dissolved_oxygen | temperature | ph | etc.
     horizon_hours: int
-    points: list[ForecastPoint]
+    points: list[ForecastPoint] = Field(..., description="Empty when there is no forecast")
+    unavailable_reason: str | None = Field(None, description="Set when `points` is empty")
     model_version: str
     generated_at: datetime
     # RULE: bands required — never a bare point estimate

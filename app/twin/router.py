@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
 from uuid import UUID
 
@@ -11,90 +11,93 @@ from fastapi.responses import HTMLResponse
 
 from app.alerts import suppression
 from app.config import get_settings
-from app.core import rbac
-from app.core.timezones import utcnow
+from app.core.pond_access import authorize_pond
+from app.core.timezones import to_kolkata, utcnow
 from app.db.models.pond import Pond
 from app.deps import CurrentUser, DbSession
 from app.ml_inference.numeric import m2_risk_engine
 from app.ml_inference.router import _RISK_LOOKBACK_DAYS, _fetch_active_crop, _fetch_recent_logs
 from app.twin import simulator_adapter
-from app.twin.schemas import StateVector, WhatIfOut, WhatIfScenario
-
+from app.twin.schemas import Provenance, StateVector, WhatIfOut, WhatIfScenario
 
 if TYPE_CHECKING:
+    from app.db.models.crop import Crop
     from app.db.models.log import Log
 
 router = APIRouter(prefix="/twin", tags=["Digital Twin"])
 
 
-async def _get_pond_or_404(session: DbSession, pond_id: UUID) -> Pond:
-    pond = await session.get(Pond, pond_id)
-    if pond is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Pond not found")
-    return pond
+_MEASURED = (
+    "temperature_c",
+    "dissolved_oxygen_mgl",
+    "ph",
+    "salinity_ppt",
+    "ammonia_nh3_mgl",
+    "turbidity_ntu",
+)
+_MODELLED = ("biomass_kg_estimated", "fcr_estimated")
 
 
-async def _build_state_vector(
-    session: DbSession, pond: Pond, logs: list[Log] | None = None
-) -> StateVector:
-    """Build the twin's state vector — real sensor data when the pond has
-    a recent reading, a species-parameterized simulated baseline
-    (`simulator_adapter.py`) otherwise. Per the schema's own rule, the
-    caller can never tell which branch produced the response other than
-    via the always-visible `suppressed`/`suppression_reason` fields.
-
-    Biomass/FCR are always simulator-estimated (see
-    `simulator_adapter.py`'s honesty notes) — there is no real biomass
-    telemetry or feed-log pipeline anywhere in this repo, real sensor data
-    or not.
-    """
-    now = utcnow()
-    blind = await suppression.check_blind_state(session, pond.id, now)
+def _simulate(pond: Pond, crop: Crop | None, now: datetime) -> simulator_adapter.SimulatedState:
     species_key = m2_risk_engine.resolve_species_key(pond.species)
-
-    crop = await _fetch_active_crop(session, pond.id)
     if crop is not None:
         doc = max((now.date() - crop.stocking_date).days, 0)
         stocking_count = crop.post_larvae_count or m2_risk_engine.STOCKING_COUNT_PLACEHOLDER
     else:
         doc = m2_risk_engine.DEFAULT_DOC
         stocking_count = m2_risk_engine.STOCKING_COUNT_PLACEHOLDER
+    return simulator_adapter.simulate_state(pond.id, species_key, doc, stocking_count)
 
-    sim = simulator_adapter.simulate_state(pond.id, species_key, doc, stocking_count)
 
-    if not blind.suppressed:
-        if logs is None:
-            since = now - timedelta(days=_RISK_LOOKBACK_DAYS)
-            logs = await _fetch_recent_logs(session, pond.id, since)
-        latest = logs[-1] if logs else None
-        if latest is not None:
-            return StateVector(
-                pond_id=pond.id,
-                as_of=now,
-                temperature_c=latest.temperature_c,
-                dissolved_oxygen_mgl=latest.dissolved_oxygen_mgl,
-                ph=latest.ph,
-                salinity_ppt=latest.salinity_ppt,
-                ammonia_nh3_mgl=latest.ammonia_nh3_mgl,
-                turbidity_ntu=latest.turbidity_ntu,
-                biomass_kg_estimated=sim.biomass_kg_estimated,
-                fcr_estimated=sim.fcr_estimated,
-                suppressed=False,
-            )
+async def _build_state_vector(
+    session: DbSession, pond: Pond, logs: list[Log], crop: Crop | None
+) -> StateVector:
+    """The newest value of each parameter that is still fresh, with its source.
+
+    Biomass and FCR have no telemetry behind them anywhere in this repo, so
+    outside a demo environment they are unavailable, like any other gap.
+    """
+    now = utcnow()
+    settings = get_settings()
+    blind = await suppression.check_blind_state(session, pond.id, now)
+    fresh_from = now - timedelta(hours=settings.alert_stale_threshold_hours)
+
+    values: dict[str, float] = {}
+    recorded_at: dict[str, datetime] = {}
+    sources: dict[str, Provenance] = dict.fromkeys((*_MEASURED, *_MODELLED), "unavailable")
+    for entry in reversed(logs):  # newest first
+        if entry.recorded_at < fresh_from:
+            break
+        for field in _MEASURED:
+            value = getattr(entry, field)
+            if value is not None and field not in values:
+                values[field] = value
+                recorded_at[field] = entry.recorded_at
+                sources[field] = "simulated" if entry.source == "simulated" else "recorded"
+
+    if settings.app_env == "demo":
+        sim = _simulate(pond, crop, now)
+        for field in sources:
+            if field not in values:
+                values[field] = getattr(sim, field)
+                sources[field] = "simulated"
 
     return StateVector(
         pond_id=pond.id,
         as_of=now,
-        temperature_c=sim.temperature_c,
-        dissolved_oxygen_mgl=sim.dissolved_oxygen_mgl,
-        ph=sim.ph,
-        salinity_ppt=sim.salinity_ppt,
-        ammonia_nh3_mgl=sim.ammonia_nh3_mgl,
-        turbidity_ntu=sim.turbidity_ntu,
-        biomass_kg_estimated=sim.biomass_kg_estimated,
-        fcr_estimated=sim.fcr_estimated,
-        suppressed=True,
+        **values,
+        sources=sources,
+        recorded_at=recorded_at,
+        suppressed=blind.suppressed,
         suppression_reason=blind.suppression_reason,
+    )
+
+
+async def _load(session: DbSession, pond: Pond) -> tuple[list[Log], Crop | None]:
+    since = utcnow() - timedelta(days=_RISK_LOOKBACK_DAYS)
+    return (
+        await _fetch_recent_logs(session, pond.id, since),
+        await _fetch_active_crop(session, pond.id),
     )
 
 
@@ -103,17 +106,31 @@ async def _build_state_vector(
     response_model=StateVector,
     summary="Get the current digital twin state for a pond",
     description=(
-        "Returns the current state vector. "
-        "RULE: The response is identical whether backed by real sensors or the simulator. "
-        "The source is never revealed in the response schema — only suppressed/suppression_reason "
-        "hint at data quality, and are always populated when the pond is blind-state."
+        "Returns the current state vector. `sources` says for every value whether it was "
+        "recorded, simulated or is unavailable; only a demo environment returns simulated "
+        "values. suppressed/suppression_reason are always populated when the pond is blind-state."
     ),
 )
 async def get_twin_state(pond_id: UUID, user: CurrentUser, session: DbSession) -> StateVector:
-    if user.role not in ("staff", "admin"):
-        rbac.require_pond_scope(user.pond_ids, pond_id)
-    pond = await _get_pond_or_404(session, pond_id)
-    return await _build_state_vector(session, pond)
+    pond = await authorize_pond(session, user, pond_id)
+    return await _build_state_vector(session, pond, *await _load(session, pond))
+
+
+def _card(state: StateVector, field: str, label: str, unit: str) -> str:
+    value, source = getattr(state, field), state.sources[field]
+    if value is None:
+        shown = '<span class="metric-unit">Not available</span>'
+    else:
+        shown = f'{value}<span class="metric-unit">{unit}</span>'
+    note = source.capitalize()
+    if field in state.recorded_at:
+        note += f" {to_kolkata(state.recorded_at[field]):%d %b, %H:%M}"
+    return f"""
+            <div class="metric-card" data-source="{source}">
+                <div class="metric-label">{label}</div>
+                <div class="metric-value">{shown}</div>
+                <div class="metric-source">{note}</div>
+            </div>"""
 
 
 @router.get(
@@ -131,7 +148,20 @@ async def get_twin_view(pond_id: UUID, user: CurrentUser, session: DbSession) ->
         else ""
     )
     badge_class = "badge-suppressed" if state.suppressed else "badge-live"
-    badge_text = f"Blind state: {state.suppression_reason}" if state.suppressed else "Live data"
+    badge_text = f"Blind state: {state.suppression_reason}" if state.suppressed else "Recent data"
+    cards = "".join(
+        _card(state, field, label, unit)
+        for field, label, unit in (
+            ("temperature_c", "Temperature", "°C"),
+            ("dissolved_oxygen_mgl", "Dissolved oxygen", "mg/L"),
+            ("ph", "pH", ""),
+            ("salinity_ppt", "Salinity", "ppt"),
+            ("ammonia_nh3_mgl", "Ammonia (TAN)", "mg/L"),
+            ("turbidity_ntu", "Turbidity", "NTU"),
+            ("biomass_kg_estimated", "Biomass", "kg"),
+            ("fcr_estimated", "FCR", ""),
+        )
+    )
 
     html_content = f"""
     <!DOCTYPE html>
@@ -259,25 +289,14 @@ async def get_twin_view(pond_id: UUID, user: CurrentUser, session: DbSession) ->
                 gap: 0.25rem;
             }}
 
+            .metric-source {{ margin-top: 0.75rem; color: var(--text-muted); }}
+            .metric-card[data-source="simulated"] {{ border-style: dashed; border-color: #f59e0b; }}
+
             .metric-unit {{
                 font-size: 1.1rem;
                 font-weight: 400;
                 color: var(--text-muted);
             }}
-
-            .status-indicator {{
-                position: absolute;
-                top: 1.5rem;
-                right: 1.5rem;
-                width: 10px;
-                height: 10px;
-                border-radius: 50%;
-                background-color: #10b981; /* Default healthy green */
-                box-shadow: 0 0 10px #10b981;
-            }}
-
-            .status-warning {{ background-color: #f59e0b; box-shadow: 0 0 10px #f59e0b; }}
-            .status-danger {{ background-color: #ef4444; box-shadow: 0 0 10px #ef4444; }}
 
             @keyframes fadeInUp {{
                 from {{ opacity: 0; transform: translateY(30px); }}
@@ -288,16 +307,6 @@ async def get_twin_view(pond_id: UUID, user: CurrentUser, session: DbSession) ->
                 from {{ opacity: 0; transform: translateY(-30px); }}
                 to {{ opacity: 1; transform: translateY(0); }}
             }}
-
-            /* Responsive delays for stagger effect */
-            .metric-card:nth-child(1) {{ animation-delay: 0.1s; }}
-            .metric-card:nth-child(2) {{ animation-delay: 0.2s; }}
-            .metric-card:nth-child(3) {{ animation-delay: 0.3s; }}
-            .metric-card:nth-child(4) {{ animation-delay: 0.4s; }}
-            .metric-card:nth-child(5) {{ animation-delay: 0.5s; }}
-            .metric-card:nth-child(6) {{ animation-delay: 0.6s; }}
-            .metric-card:nth-child(7) {{ animation-delay: 0.7s; }}
-            .metric-card:nth-child(8) {{ animation-delay: 0.8s; }}
 
             .visualise-btn {{
                 display: inline-block;
@@ -322,7 +331,7 @@ async def get_twin_view(pond_id: UUID, user: CurrentUser, session: DbSession) ->
     </head>
     <body>
         <div class="header">
-            <h1>Digital Twin Active</h1>
+            <h1>Digital Twin</h1>
             <p>Pond ID: {state.pond_id}</p>
             <span class="badge {badge_class}">
                 {badge_text}
@@ -331,53 +340,7 @@ async def get_twin_view(pond_id: UUID, user: CurrentUser, session: DbSession) ->
         </div>
 
         <div class="dashboard">
-            <div class="metric-card" style="animation: fadeInUp 0.5s ease-out 0.1s both;">
-                <div class="status-indicator"></div>
-                <div class="metric-label">Temperature</div>
-                <div class="metric-value">{state.temperature_c}<span class="metric-unit">°C</span></div>
-            </div>
-
-            <div class="metric-card" style="animation: fadeInUp 0.5s ease-out 0.2s both;">
-                <div class="status-indicator"></div>
-                <div class="metric-label">Dissolved Oxygen</div>
-                <div class="metric-value">{state.dissolved_oxygen_mgl}<span class="metric-unit">mg/L</span></div>
-            </div>
-
-            <div class="metric-card" style="animation: fadeInUp 0.5s ease-out 0.3s both;">
-                <div class="status-indicator"></div>
-                <div class="metric-label">pH Level</div>
-                <div class="metric-value">{state.ph}</div>
-            </div>
-
-            <div class="metric-card" style="animation: fadeInUp 0.5s ease-out 0.4s both;">
-                <div class="status-indicator"></div>
-                <div class="metric-label">Salinity</div>
-                <div class="metric-value">{state.salinity_ppt}<span class="metric-unit">ppt</span></div>
-            </div>
-
-            <div class="metric-card" style="animation: fadeInUp 0.5s ease-out 0.5s both;">
-                <div class="status-indicator status-warning"></div>
-                <div class="metric-label">Ammonia (NH3)</div>
-                <div class="metric-value">{state.ammonia_nh3_mgl}<span class="metric-unit">mg/L</span></div>
-            </div>
-
-            <div class="metric-card" style="animation: fadeInUp 0.5s ease-out 0.6s both;">
-                <div class="status-indicator"></div>
-                <div class="metric-label">Turbidity</div>
-                <div class="metric-value">{state.turbidity_ntu}<span class="metric-unit">NTU</span></div>
-            </div>
-
-            <div class="metric-card" style="animation: fadeInUp 0.5s ease-out 0.7s both;">
-                <div class="status-indicator"></div>
-                <div class="metric-label">Est. Biomass</div>
-                <div class="metric-value">{state.biomass_kg_estimated}<span class="metric-unit">kg</span></div>
-            </div>
-
-            <div class="metric-card" style="animation: fadeInUp 0.5s ease-out 0.8s both;">
-                <div class="status-indicator"></div>
-                <div class="metric-label">Est. FCR</div>
-                <div class="metric-value">{state.fcr_estimated}</div>
-            </div>
+{cards}
         </div>
     </body>
     </html>
@@ -402,78 +365,25 @@ async def get_twin_view(pond_id: UUID, user: CurrentUser, session: DbSession) ->
 async def whatif(
     pond_id: UUID, scenario: WhatIfScenario, user: CurrentUser, session: DbSession
 ) -> WhatIfOut:
-    if user.role not in ("staff", "admin"):
-        rbac.require_pond_scope(user.pond_ids, pond_id)
-    pond = await _get_pond_or_404(session, pond_id)
+    pond = await authorize_pond(session, user, pond_id)
     now = utcnow()
 
-    since = now - timedelta(days=_RISK_LOOKBACK_DAYS)
-    logs = await _fetch_recent_logs(session, pond.id, since)
-    crop = await _fetch_active_crop(session, pond.id)
+    logs, crop = await _load(session, pond)
     doc = max((now.date() - crop.stocking_date).days, 0) if crop else None
     stocking_count = crop.post_larvae_count if crop else None
 
-    current_state = await _build_state_vector(session, pond, logs=logs)
-
-    sim_current = simulator_adapter.SimulatedState(
-        temperature_c=current_state.temperature_c or 0.0,
-        dissolved_oxygen_mgl=current_state.dissolved_oxygen_mgl or 0.0,
-        ph=current_state.ph or 0.0,
-        salinity_ppt=current_state.salinity_ppt or 0.0,
-        ammonia_nh3_mgl=current_state.ammonia_nh3_mgl or 0.0,
-        turbidity_ntu=current_state.turbidity_ntu or 0.0,
-        biomass_kg_estimated=current_state.biomass_kg_estimated or 0.0,
-        fcr_estimated=current_state.fcr_estimated or 0.0,
-    )
-    sim_scenario = simulator_adapter.apply_scenario_deltas(
-        sim_current,
-        delta_temperature_c=scenario.delta_temperature_c,
-        delta_dissolved_oxygen_mgl=scenario.delta_dissolved_oxygen_mgl,
-        delta_salinity_ppt=scenario.delta_salinity_ppt,
-    )
-    simulated = StateVector(
-        pond_id=pond_id,
-        as_of=now,
-        temperature_c=sim_scenario.temperature_c,
-        dissolved_oxygen_mgl=sim_scenario.dissolved_oxygen_mgl,
-        ph=sim_scenario.ph,
-        salinity_ppt=sim_scenario.salinity_ppt,
-        ammonia_nh3_mgl=sim_scenario.ammonia_nh3_mgl,
-        turbidity_ntu=sim_scenario.turbidity_ntu,
-        biomass_kg_estimated=current_state.biomass_kg_estimated,
-        fcr_estimated=current_state.fcr_estimated,
-        suppressed=current_state.suppressed,
-        suppression_reason=current_state.suppression_reason,
-    )
-
-    baseline_points = _points_from_logs(logs) or [
-        m2_risk_engine.RawLogPoint(
-            recorded_at=now,
-            do_mg_l=sim_current.dissolved_oxygen_mgl,
-            tan_mg_l=sim_current.ammonia_nh3_mgl,
-            ph=sim_current.ph,
-            water_temp_c=sim_current.temperature_c,
-            alkalinity_mg_l=None,
-            no2_mg_l=None,
-            no3_mg_l=None,
-            salinity_ppt=sim_current.salinity_ppt,
+    current = await _build_state_vector(session, pond, logs, crop)
+    if current.dissolved_oxygen_mgl is None:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            detail="Measure dissolved oxygen first: a what-if needs the pond's current state.",
         )
-    ]
-    last_baseline_point = baseline_points[-1]
-    scenario_points = [
-        *baseline_points[:-1],
-        m2_risk_engine.RawLogPoint(
-            recorded_at=last_baseline_point.recorded_at,
-            do_mg_l=sim_scenario.dissolved_oxygen_mgl,
-            tan_mg_l=last_baseline_point.tan_mg_l,
-            ph=sim_scenario.ph,
-            water_temp_c=sim_scenario.temperature_c,
-            alkalinity_mg_l=last_baseline_point.alkalinity_mg_l,
-            no2_mg_l=last_baseline_point.no2_mg_l,
-            no3_mg_l=last_baseline_point.no3_mg_l,
-            salinity_ppt=sim_scenario.salinity_ppt,
-        ),
-    ]
+    simulated = _apply(current, scenario)
+
+    # Both runs share the pond's history and differ only in the latest point.
+    history = _points_from_logs(logs)
+    baseline_points = [*history[:-1], _point(current, history)]
+    scenario_points = [*history[:-1], _point(simulated, history)]
 
     baseline_result = m2_risk_engine.score_pond(
         points=baseline_points,
@@ -497,6 +407,44 @@ async def whatif(
         simulated_state=simulated,
         risk_delta=risk_delta,
         generated_at=now,
+    )
+
+
+def _apply(state: StateVector, scenario: WhatIfScenario) -> StateVector:
+    """A value nobody measured stays unavailable: there is nothing to add to."""
+    changes: dict[str, float] = {}
+    for field, delta, lowest in (
+        ("temperature_c", scenario.delta_temperature_c, None),
+        ("dissolved_oxygen_mgl", scenario.delta_dissolved_oxygen_mgl, 0.0),
+        ("salinity_ppt", scenario.delta_salinity_ppt, 0.0),
+    ):
+        value = getattr(state, field)
+        if delta and value is not None:
+            changed = round(value + delta, 2)
+            changes[field] = changed if lowest is None else max(changed, lowest)
+    return state.model_copy(
+        update={
+            **changes,
+            "sources": {**state.sources, **dict.fromkeys(changes, "simulated")},
+            "recorded_at": {k: v for k, v in state.recorded_at.items() if k not in changes},
+        }
+    )
+
+
+def _point(
+    state: StateVector, history: list[m2_risk_engine.RawLogPoint]
+) -> m2_risk_engine.RawLogPoint:
+    last = history[-1] if history else None
+    return m2_risk_engine.RawLogPoint(
+        recorded_at=last.recorded_at if last else state.as_of,
+        do_mg_l=state.dissolved_oxygen_mgl,
+        tan_mg_l=state.ammonia_nh3_mgl,
+        ph=state.ph,
+        water_temp_c=state.temperature_c,
+        alkalinity_mg_l=last.alkalinity_mg_l if last else None,
+        no2_mg_l=last.no2_mg_l if last else None,
+        no3_mg_l=last.no3_mg_l if last else None,
+        salinity_ppt=state.salinity_ppt,
     )
 
 

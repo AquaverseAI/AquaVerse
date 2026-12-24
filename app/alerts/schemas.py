@@ -40,6 +40,7 @@ class AlertOut(BaseModel):
     acked: bool
     acked_at: datetime | None = None
     risk_score: float | None = None
+    feedback_useful: bool | None = None
     created_at: datetime
 
 

@@ -782,19 +782,12 @@ def evaluate_m2(holdout: dict[str, Any], report: MarkdownReportWriter) -> None:
         print("  ⚠  PyTorch not available — M2 runs in random-weights NumPy stub.")
 
     # Load M2 calibrator (Platt scaling fitted on M2 GMU validation outputs)
-    import pickle as _p2
-    _m2_calib_path = REPO_ROOT / "ml" / "artifacts" / "m2_health" / "calibrator.pkl"
-    _m2_calibrator = None
-    if _m2_calib_path.exists():
-        try:
-            with open(_m2_calib_path, "rb") as _f2:
-                _m2_cal_raw = _p2.load(_f2)
-                _m2_calibrator = _m2_cal_raw["calibrator"] if isinstance(_m2_cal_raw, dict) else _m2_cal_raw
-            print(f"  ✅  Loaded M2 calibrator ({type(_m2_calibrator).__name__}) from {_m2_calib_path}")
-        except Exception as _e2:
-            print(f"  ⚠  M2 calibrator load failed ({_e2}) — using raw probabilities.")
-    else:
-        print("  ℹ  No M2 calibrator at calibration/calibrator.pkl — using raw probabilities.")
+    from app.ml_inference.multimodal_readiness import calibrate as _calibrate_m2
+
+    _m2_calib_path = REPO_ROOT / "ml" / "artifacts" / "m2_health" / "calibrator.json"
+    _m2_calibrator = json.loads(_m2_calib_path.read_text()) if _m2_calib_path.exists() else None
+    if _m2_calibrator is None:
+        print("  ℹ  No M2 calibrator at m2_health/calibrator.json — using raw probabilities.")
 
     proba_list: list[float] = []
     latencies_ms: list[float] = []
@@ -813,11 +806,7 @@ def evaluate_m2(holdout: dict[str, Any], report: MarkdownReportWriter) -> None:
 
                     # Apply M2 calibrator if available
                     if _m2_calibrator is not None:
-                        _raw = np.array([[prob]])
-                        if hasattr(_m2_calibrator, "predict_proba"):
-                            prob = float(_m2_calibrator.predict_proba(_raw)[0, 1])
-                        else:
-                            prob = float(_m2_calibrator.predict(np.array([prob]))[0])
+                        prob = _calibrate_m2(_m2_calibrator, prob)
                         prob = float(np.clip(prob, 0.0, 1.0))
             else:
                 # Pure numpy fallback: use DO feature as risk signal

@@ -23,6 +23,7 @@ from app.core.pagination import (
     decode_keyset_cursor,
     encode_keyset_cursor,
 )
+from app.core.pond_access import authorize_pond, visible_ponds
 from app.core.timezones import utcnow
 from app.db.models.alert import Alert
 from app.db.models.pond import Pond
@@ -53,26 +54,16 @@ async def list_alerts(
     """Real keyset pagination — sorted by generated_at DESC, id DESC."""
     if district is not None and user.role in ("staff", "admin"):
         rbac.require_district(user.district, district, user.role)
-    elif user.role not in ("staff", "admin") and pond_id is not None:
-        rbac.require_pond_scope(user.pond_ids, pond_id)
 
     effective_limit = clamp_limit(limit)
     stmt = select(Alert, Pond.name).join(Pond, Pond.id == Alert.pond_id)
 
+    stmt = stmt.where(visible_ponds(user))
     if pond_id is not None:
-        if user.role not in ("staff", "admin"):
-            rbac.require_pond_scope(user.pond_ids, pond_id)
+        await authorize_pond(session, user, pond_id)
         stmt = stmt.where(Alert.pond_id == pond_id)
-    elif user.role == "farmer":
-        if not user.pond_ids:
-            return CursorPage[AlertOut](items=[], next_cursor=None)
-        stmt = stmt.where(Alert.pond_id.in_(user.pond_ids))
-    elif user.role == "staff":
-        if user.district is None:
-            # No district claim and no explicit pond_id — fail closed.
-            return CursorPage[AlertOut](items=[], next_cursor=None)
-        stmt = stmt.where(Pond.district == user.district)
-    # admin with no pond_id filter: unrestricted.
+    if district is not None:
+        stmt = stmt.where(Pond.district == district)
 
     if severity is not None:
         stmt = stmt.where(Alert.severity == severity)
@@ -127,6 +118,7 @@ async def list_alerts(
             acked=alert.acked,
             acked_at=alert.acked_at,
             risk_score=alert.risk_score,
+            feedback_useful=alert.feedback_useful,
             created_at=alert.created_at,
         )
         for alert, pond_name in rows
@@ -139,8 +131,7 @@ async def _get_scoped_alert(session: DbSession, user: CurrentUser, alert_id: UUI
     alert = (await session.execute(stmt)).scalar_one_or_none()
     if alert is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Alert not found")
-    if user.role not in ("staff", "admin"):
-        rbac.require_pond_scope(user.pond_ids, alert.pond_id)
+    await authorize_pond(session, user, alert.pond_id)
     return alert
 
 
@@ -153,12 +144,12 @@ async def ack_alert(
     alert_id: UUID, body: AlertAckIn, user: CurrentUser, session: DbSession, redis: RedisClient
 ) -> AlertAckOut:
     if body.client_log_id:
-        cached = await check_idempotency(redis, body.client_log_id)
+        cached = await check_idempotency(redis, f"{user.sub}:{body.client_log_id}")
         if cached:
             return AlertAckOut.model_validate(cached)
 
     alert = await _get_scoped_alert(session, user, alert_id)
-    
+
     alert.acked = True
     alert.acked_by = UUID(user.sub)
     alert.acked_at = utcnow()
@@ -174,7 +165,9 @@ async def ack_alert(
         message="Alert acknowledged successfully",
     )
     if body.client_log_id:
-        await store_idempotency(redis, body.client_log_id, out.model_dump(mode="json"))
+        await store_idempotency(
+            redis, f"{user.sub}:{body.client_log_id}", out.model_dump(mode="json")
+        )
     return out
 
 
@@ -187,7 +180,7 @@ async def alert_feedback(
     alert_id: UUID, body: AlertFeedbackIn, user: CurrentUser, session: DbSession
 ) -> AlertFeedbackOut:
     alert = await _get_scoped_alert(session, user, alert_id)
-    
+
     alert.feedback_useful = body.useful
     alert.feedback_comment = body.comment
     alert.feedback_false_positive = body.false_positive

@@ -7,15 +7,15 @@ from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
 import structlog
-from fastapi import APIRouter, HTTPException, Query, status, Depends
-from fastapi.responses import JSONResponse
+from fastapi import APIRouter, HTTPException, Query, status
+from redis.exceptions import RedisError
 
 from app.core import rbac
-from app.core.timezones import utcnow
+from app.core.pond_access import authorize_pond
 from app.core.s3 import generate_presigned_get_url
-from app.db.models.pond import Pond
 from app.db.models.report_job import ReportJob
 from app.deps import CurrentStaff, DbSession
+from app.reporting.access import authorize_report
 
 if TYPE_CHECKING:
     from arq import ArqRedis
@@ -88,9 +88,7 @@ async def export_report(
         )
 
     if pond_id is not None:
-        pond = await session.get(Pond, pond_id)
-        if pond is None:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Pond not found")
+        pond = await authorize_pond(session, user, pond_id)
         # If pond is provided, district parameter is irrelevant for the report query logic
         district = pond.district
     else:
@@ -124,9 +122,14 @@ async def export_report(
     session.add(job)
     await session.commit()
 
-    pool = await _get_arq_pool()
-    await pool.enqueue_job("generate_report_job", str(job.id), _job_id=str(job.id))
-    log.info("reporting.job_enqueued", job_id=str(job.id), format=format)
+    # The committed row is the queue of record. If Redis is down now, the
+    # worker's `requeue_stuck_reports` finds the row later.
+    try:
+        pool = await _get_arq_pool()
+        await pool.enqueue_job("generate_report_job", str(job.id), _job_id=f"{job.id}:0")
+        log.info("reporting.job_enqueued", job_id=str(job.id), format=format)
+    except (RedisError, OSError) as exc:
+        log.warning("reporting.enqueue_failed", job_id=str(job.id), error=type(exc).__name__)
 
     return {
         "job_id": str(job.id),
@@ -156,6 +159,8 @@ async def get_export_status(job_id: UUID, user: CurrentStaff, session: DbSession
             status_code=status.HTTP_403_FORBIDDEN,
             detail="This report job belongs to a different user.",
         )
+
+    await authorize_report(session, user, job)
 
     download_url: str | None = None
     if job.status == "completed" and job.s3_key is not None:

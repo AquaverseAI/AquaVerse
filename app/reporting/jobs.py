@@ -13,14 +13,17 @@ from typing import Any
 from uuid import UUID
 
 import structlog
-from sqlalchemy import select
+from sqlalchemy import or_, select
 
 from app.core.s3 import put_object
 from app.core.timezones import UTC_TZ, utcnow
 from app.db.models.log import Log
 from app.db.models.pond import Pond
 from app.db.models.report_job import ReportJob
+from app.db.models.user import User
 from app.db.session import get_async_session
+from app.deps import TokenPayload
+from app.reporting.access import authorize_report
 from app.reporting.pdf import render_pond_report_pdf
 from app.reporting.xlsx import render_pond_report_xlsx
 
@@ -36,6 +39,45 @@ def _end_of_day_utc(d: date) -> datetime:
     return _start_of_day_utc(d) + timedelta(days=1)
 
 
+_QUEUED_TOO_LONG = timedelta(minutes=2)
+_RUNNING_TOO_LONG = timedelta(minutes=15)
+_FAILED = "The report could not be generated. Ask for it again."
+_MAX_ATTEMPTS = 3
+
+
+async def requeue_stuck_reports(ctx: dict[str, Any]) -> None:
+    """Worker cron: a report whose queue entry was never written, was lost with
+    Redis, or whose worker died is queued again, and given up on eventually."""
+    now = utcnow()
+    async with get_async_session() as session:
+        stuck = await session.execute(
+            select(ReportJob)
+            .where(
+                or_(
+                    (ReportJob.status == "queued")
+                    & (ReportJob.updated_at < now - _QUEUED_TOO_LONG),
+                    (ReportJob.status == "running")
+                    & (ReportJob.updated_at < now - _RUNNING_TOO_LONG),
+                )
+            )
+            .limit(100)
+            .with_for_update(skip_locked=True)
+        )
+        queue: list[tuple[str, int]] = []
+        for job in stuck.scalars():
+            if job.attempts >= _MAX_ATTEMPTS:
+                job.status = "failed"
+                job.error_message = _FAILED
+                continue
+            job.attempts += 1
+            job.status = "queued"
+            queue.append((str(job.id), job.attempts))
+        await session.commit()
+    for job_id, attempt in queue:
+        await ctx["redis"].enqueue_job("generate_report_job", job_id, _job_id=f"{job_id}:{attempt}")
+        log.info("reporting.job_requeued", report_job_id=job_id, attempt=attempt)
+
+
 async def generate_report_job(ctx: dict[str, Any], report_job_id: str) -> None:
     """ARQ task body — real DB query, real PDF/XLSX render, real S3 upload.
 
@@ -47,13 +89,28 @@ async def generate_report_job(ctx: dict[str, Any], report_job_id: str) -> None:
     session = get_async_session()
     job: ReportJob | None = None
     try:
-        job = await session.get(ReportJob, UUID(report_job_id))
+        # Only one delivery gets past this, however often the job was queued.
+        job = (
+            await session.execute(
+                select(ReportJob)
+                .where(ReportJob.id == UUID(report_job_id), ReportJob.status == "queued")
+                .with_for_update()
+            )
+        ).scalar_one_or_none()
         if job is None:
-            log.warning("reporting.job_not_found", report_job_id=report_job_id)
+            log.warning("reporting.job_not_queued", report_job_id=report_job_id)
             return
-
         job.status = "running"
         await session.commit()
+
+        requester = await session.get(User, job.requested_by)
+        if requester is None or not requester.is_active or requester.role == "farmer":
+            raise PermissionError("The account that asked for this report no longer has access.")
+        await authorize_report(
+            session,
+            TokenPayload(str(requester.id), requester.role, requester.district),
+            job,
+        )
 
         pond_stmt = select(Pond)
         if job.pond_id is not None:
@@ -101,7 +158,8 @@ async def generate_report_job(ctx: dict[str, Any], report_job_id: str) -> None:
             refreshed = await session.get(ReportJob, UUID(report_job_id))
             if refreshed is not None:
                 refreshed.status = "failed"
-                refreshed.error_message = str(exc)[:2000]
+                # Shown to the user. The exception names internal hosts; it goes to the log.
+                refreshed.error_message = _FAILED
                 await session.commit()
         log.warning("reporting.job_failed", report_job_id=report_job_id, error=str(exc))
         raise

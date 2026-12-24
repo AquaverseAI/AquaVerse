@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import math
 from datetime import timedelta
-from typing import Any, TYPE_CHECKING
+from typing import Any
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query, status
@@ -17,9 +17,9 @@ from app.core import rbac
 from app.core.timezones import utcnow
 from app.db.models.alert import Alert
 from app.db.models.pond import Pond
-from app.deps import CurrentStaff, CurrentUser, DbSession
+from app.deps import CurrentUser, DbSession
 from app.geo import clustering
-from app.ml_inference.router import _compute_pond_risk
+from app.ml_inference.router import assess_ponds
 
 router = APIRouter(prefix="/geo", tags=["Geo"])
 
@@ -101,9 +101,9 @@ async def geo_ponds(
 
     now = utcnow()
     features: list[dict[str, Any]] = []
+    states = await assess_ponds(session, [pond for pond, _ in rows], now)
     for pond, geom_json in rows:
-        computation = await _compute_pond_risk(session, pond, now)
-        risk = computation.risk_out
+        risk = states[pond.id].risk.risk_out
         if risk_level is not None and risk.risk_level != risk_level:
             continue
         features.append(

@@ -1,26 +1,22 @@
 """Digital Twin — Pydantic v2 schemas.
 
-RULE: The twin endpoint NEVER reveals whether data came from the simulator or a real sensor.
-Same schema either way.
+RULE: every value says where it came from. A value nobody measured recently is
+null and "unavailable"; only a demo environment fills it in, as "simulated".
 """
 
 from __future__ import annotations
 
 from datetime import datetime
-from typing import TYPE_CHECKING
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, Field
 
-if TYPE_CHECKING:
-    pass
+Provenance = Literal["recorded", "simulated", "unavailable"]
 
 
 class StateVector(BaseModel):
-    """
-    Current state of the digital twin for a pond.
-    Schema is identical whether backed by real sensors or the simulator.
-    """
+    """Current state of the digital twin for a pond."""
 
     pond_id: UUID
     as_of: datetime
@@ -32,6 +28,16 @@ class StateVector(BaseModel):
     turbidity_ntu: float | None = None
     biomass_kg_estimated: float | None = None
     fcr_estimated: float | None = None  # feed conversion ratio
+    sources: dict[str, Provenance] = Field(
+        ...,
+        description=(
+            "Per value above: `recorded` (a person or sensor measured it), `simulated` (model "
+            "output or demo data, never an observation) or `unavailable` (null)."
+        ),
+    )
+    recorded_at: dict[str, datetime] = Field(
+        default_factory=dict, description="When each recorded value was measured"
+    )
     # Suppression — always visible
     suppressed: bool = Field(
         ...,

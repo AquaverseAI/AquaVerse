@@ -7,12 +7,10 @@ actually uploaded. This module wraps the real boto3 S3 client against
 whatever `Settings.s3_*` points at (MinIO by default per
 `infra/docker-compose.yml`, R2/S3-compatible in production).
 
-Presigned URL generation (`generate_presigned_put_url`) is a pure local
-signing operation — boto3 never makes a network call for it, so it works
-even if the object store is unreachable. `head_object`, by contrast,
-genuinely reaches the store; callers must treat `None` (object not found
-*or* store unreachable) as "cannot verify — do not mark committed",
-never as a silent success.
+Presigned URL generation is a pure local signing operation: boto3 makes no
+network call for it, so it works even if the object store is unreachable.
+`inspect_object` genuinely reads the store, and keeps "nothing is stored there"
+(None) apart from "could not check" (StorageUnavailable).
 """
 
 from __future__ import annotations
@@ -45,8 +43,9 @@ def get_s3_client(endpoint_url: str | None = None) -> S3Client:
     )
 
 
-def generate_presigned_put_url(s3_key: str, mime_type: str) -> str:
-    """Real presigned PUT URL — local signing only, no network call."""
+def generate_presigned_put_url(s3_key: str, mime_type: str, size_bytes: int) -> str:
+    """Real presigned PUT URL — local signing only, no network call. Type and
+    size are signed, so the store refuses anything else."""
     settings = get_settings()
     client = get_s3_client(settings.s3_public_endpoint_url)
     url: str = client.generate_presigned_url(
@@ -55,6 +54,7 @@ def generate_presigned_put_url(s3_key: str, mime_type: str) -> str:
             "Bucket": settings.s3_bucket_name,
             "Key": s3_key,
             "ContentType": mime_type,
+            "ContentLength": size_bytes,
         },
         ExpiresIn=settings.s3_presign_expiry_seconds,
     )
@@ -86,32 +86,45 @@ def put_object(s3_key: str, body: bytes, content_type: str) -> None:
     )
 
 
+class StorageUnavailable(Exception):
+    """The store could not answer; nothing is known about the object."""
+
+
 @dataclass(frozen=True)
-class HeadObjectResult:
+class StoredObject:
     size_bytes: int
-    content_type: str | None
+    start: bytes  # enough to recognise the file type
 
 
-def head_object(s3_key: str) -> HeadObjectResult | None:
-    """HEAD the real object. Returns None if it doesn't exist *or* the
-    store couldn't be reached — callers must not distinguish "confirmed
-    missing" from "couldn't check" as grounds to mark something committed.
-    """
+def inspect_object(s3_key: str) -> StoredObject | None:
+    """What is really stored under the key, or None if nothing is."""
     from botocore.exceptions import BotoCoreError, ClientError
 
-    settings = get_settings()
-    client = get_s3_client()
     try:
-        response = client.head_object(Bucket=settings.s3_bucket_name, Key=s3_key)
+        response = get_s3_client().get_object(
+            Bucket=get_settings().s3_bucket_name, Key=s3_key, Range="bytes=0-31"
+        )
+        start = response["Body"].read()
+        # "bytes 0-31/<total>"
+        return StoredObject(int(response["ContentRange"].rpartition("/")[2]), start)
     except ClientError as exc:
-        error_code = exc.response.get("Error", {}).get("Code")
-        log.info("s3.head_object_not_found", s3_key=s3_key, error_code=error_code)
-        return None
+        code = exc.response.get("Error", {}).get("Code")
+        if code in ("NoSuchKey", "404"):
+            return None
+        if code == "InvalidRange":  # an empty object has no first byte
+            return StoredObject(0, b"")
+        log.error("s3.inspect_failed", s3_key=s3_key, error_code=code)
+        raise StorageUnavailable from exc
     except BotoCoreError as exc:
-        log.warning("s3.head_object_unreachable", s3_key=s3_key, error=str(exc))
-        return None
+        log.warning("s3.unreachable", s3_key=s3_key, error=str(exc))
+        raise StorageUnavailable from exc
 
-    return HeadObjectResult(
-        size_bytes=int(response["ContentLength"]),
-        content_type=response.get("ContentType"),
-    )
+
+def delete_object(s3_key: str) -> None:
+    from botocore.exceptions import BotoCoreError, ClientError
+
+    try:
+        get_s3_client().delete_object(Bucket=get_settings().s3_bucket_name, Key=s3_key)
+    except (BotoCoreError, ClientError) as exc:
+        log.warning("s3.delete_failed", s3_key=s3_key, error=str(exc))
+        raise StorageUnavailable from exc

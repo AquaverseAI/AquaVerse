@@ -3,18 +3,18 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Annotated
+from uuid import UUID
 
 from fastapi import Depends, Header, HTTPException, status
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import Settings, get_settings
+from app.core.timezones import utcnow
 
 if TYPE_CHECKING:
     from collections.abc import AsyncGenerator
-    from uuid import UUID
-    
-    # Optional typing if we want to type hint Redis
-    # but we will just use object or Any to avoid strict deps if it's dynamic
+
     from redis.asyncio import Redis
 
 
@@ -59,72 +59,67 @@ RedisClient = Annotated["Redis", Depends(get_redis)]
 
 
 # ---------------------------------------------------------------------------
-# Auth token parsing  (Phase 3 will wire Keycloak / JWT verify fully)
+# Signed-in account
 # ---------------------------------------------------------------------------
 class TokenPayload:
-    """Parsed JWT claims. Populated by verify_token in core/security.py."""
+    """The caller, with role and district as the database holds them now."""
 
-    def __init__(
-        self,
-        sub: str,
-        role: str,
-        pond_ids: list[UUID] | None = None,
-        district: str | None = None,
-    ) -> None:
+    def __init__(self, sub: str, role: str, district: str | None = None) -> None:
         self.sub = sub
         self.role = role
-        self.pond_ids = pond_ids or []
         self.district = district
 
 
-async def _parse_bearer(authorization: str = Header(default="")) -> str:
-    if not authorization.startswith("Bearer "):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Missing or malformed Bearer token",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-    return authorization.removeprefix("Bearer ").strip()
+def _unauthorized(detail: str) -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail=detail,
+        headers={"WWW-Authenticate": "Bearer"},
+    )
 
 
-async def get_current_user(
-    token: Annotated[str, Depends(_parse_bearer)],
-) -> TokenPayload:
-    """Verify JWT and return parsed claims."""
-    from uuid import UUID
-
+async def _verified_ids(authorization: str = Header(default="")) -> tuple[UUID, UUID]:
+    """Session and user id of a correctly signed, unexpired access token."""
     from jose import JWTError
 
     from app.core.security import verify_token
 
+    if not authorization.startswith("Bearer "):
+        raise _unauthorized("Missing or malformed Bearer token")
     try:
-        claims = verify_token(token)
-    except JWTError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or expired token.",
-            headers={"WWW-Authenticate": "Bearer"},
-        ) from exc
+        claims = verify_token(authorization.removeprefix("Bearer ").strip())
+        return UUID(str(claims.get("sid"))), UUID(str(claims.get("sub")))
+    except (JWTError, ValueError) as exc:
+        raise _unauthorized("Invalid or expired token.") from exc
 
-    sub = str(claims.get("sub", ""))
-    role = str(claims.get("role", "farmer"))
-    district = claims.get("district")
 
-    # pond_ids may be a list of UUID strings
-    from contextlib import suppress
+VerifiedIds = Annotated[tuple[UUID, UUID], Depends(_verified_ids)]
 
-    raw_pond_ids: list[object] = claims.get("pond_ids", [])  # type: ignore[assignment]
-    pond_ids: list[UUID] = []
-    for pid in raw_pond_ids:
-        with suppress(ValueError):
-            pond_ids.append(UUID(str(pid)))
 
-    return TokenPayload(
-        sub=sub,
-        role=role,
-        pond_ids=pond_ids,
-        district=str(district) if district else None,
-    )
+async def get_current_user(ids: VerifiedIds, db: DbSession) -> TokenPayload:
+    """The token only identifies the session. Whether that session is still
+    open, and what the account may do, is read here on every request, so
+    logout, reassignment and disablement take effect at once."""
+    from app.db.models.auth_session import AuthSession
+    from app.db.models.user import User
+
+    session_id, user_id = ids
+    row = (
+        await db.execute(
+            select(User.role, User.district)
+            .join(AuthSession, AuthSession.user_id == User.id)
+            .where(
+                AuthSession.id == session_id,
+                AuthSession.revoked_at.is_(None),
+                AuthSession.expires_at > utcnow(),
+                User.id == user_id,
+                User.is_active.is_(True),
+            )
+        )
+    ).one_or_none()
+    if row is None:
+        raise _unauthorized("This session has ended. Sign in again.")
+    return TokenPayload(sub=str(user_id), role=row.role, district=row.district)
 
 
 CurrentUser = Annotated[TokenPayload, Depends(get_current_user)]

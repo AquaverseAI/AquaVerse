@@ -1,7 +1,7 @@
 import os
 import json
 import sys
-import pickle
+import hashlib
 import matplotlib.pyplot as plt
 from pathlib import Path
 
@@ -129,9 +129,32 @@ def main():
     plt.close()
     
     # Save the selected calibrator
-    calibrator_path = ARTIFACTS_DIR / "calibrator.pkl"
-    with open(calibrator_path, "wb") as f:
-        pickle.dump(best_calibrator, f)
+    # As plain numbers: loading a pickle would run whatever code is in it.
+    if best_calibrator is lr_calibrator:
+        params = {
+            "method": "platt",
+            "coef": float(lr_calibrator.coef_[0][0]),
+            "intercept": float(lr_calibrator.intercept_[0]),
+        }
+    else:
+        params = {
+            "method": "isotonic",
+            "x": iso_calibrator.X_thresholds_.tolist(),
+            "y": iso_calibrator.y_thresholds_.tolist(),
+        }
+    calibrator_path = ARTIFACTS_DIR / "calibrator.json"
+    calibrator_path.write_text(json.dumps(params))
+    bundle = [IMAGE_BRANCH_PT, FUSION_PT, TEMPORAL_METRICS, calibrator_path]
+    manifest = {
+        # MultimodalStubDataset is random data. The API refuses this bundle until
+        # calibration runs on labelled field data and this says "field".
+        "calibrated_on": "stub",
+        "sha256": {
+            str(p.relative_to(ARTIFACTS_DIR)): hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in bundle
+        },
+    }
+    (ARTIFACTS_DIR / "manifest.json").write_text(json.dumps(manifest, indent=2))
         
     print(f"Saved calibrator artifact to {calibrator_path}")
     print(f"Saved reliability diagram to {plot_path}")

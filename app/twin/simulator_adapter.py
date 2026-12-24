@@ -128,34 +128,3 @@ def simulate_state(
         biomass_kg_estimated=round(float(last["biomass_kg"]), 3),
         fcr_estimated=round(fcr_last, 3),
     )
-
-
-def apply_scenario_deltas(
-    base: SimulatedState,
-    *,
-    delta_temperature_c: float | None,
-    delta_dissolved_oxygen_mgl: float | None,
-    delta_salinity_ppt: float | None,
-) -> SimulatedState:
-    """Apply what-if deltas to a baseline state, clamped to physically
-    sane bounds. `delta_feed_rate_pct` (on `WhatIfScenario`) deliberately
-    has no effect here — there is no feed-log ingestion pipeline to
-    translate a feed-rate change into a chemistry effect; that gap is
-    surfaced by the caller (`app/twin/router.py`), not silently absorbed.
-    Biomass/FCR are carried over unchanged — a temperature/DO/salinity
-    what-if does not re-run growth; it answers "what would the chemistry
-    (and downstream risk score) look like", not "how would this change
-    the harvest".
-    """
-    return SimulatedState(
-        temperature_c=round(base.temperature_c + (delta_temperature_c or 0.0), 2),
-        dissolved_oxygen_mgl=round(
-            max(base.dissolved_oxygen_mgl + (delta_dissolved_oxygen_mgl or 0.0), 0.0), 2
-        ),
-        ph=base.ph,
-        salinity_ppt=round(max(base.salinity_ppt + (delta_salinity_ppt or 0.0), 0.0), 2),
-        ammonia_nh3_mgl=base.ammonia_nh3_mgl,
-        turbidity_ntu=base.turbidity_ntu,
-        biomass_kg_estimated=base.biomass_kg_estimated,
-        fcr_estimated=base.fcr_estimated,
-    )

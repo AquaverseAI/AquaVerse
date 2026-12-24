@@ -5,7 +5,7 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     # -----------------------------------------------------------------------
     # Application
     # -----------------------------------------------------------------------
-    app_env: Literal["development", "staging", "production"] = "development"
+    app_env: Literal["development", "demo", "staging", "production"] = "development"
     app_debug: bool = False
     app_version: str = "0.1.0"
     app_secret_key: str = Field(..., min_length=32)
@@ -74,21 +74,42 @@ class Settings(BaseSettings):
     sms_provider: Literal["mock", "fast2sms", "twilio"] = "mock"
     sms_api_key: str = ""
 
+    # Twilio Verify (server-side only; the mobile app never sees any of these).
+    # Prefer an API key pair (SK... + secret); the account auth token also works.
+    twilio_account_sid: str = ""
+    twilio_auth_token: str = ""
+    twilio_api_key_sid: str = ""
+    twilio_api_key_secret: str = ""
+    twilio_verify_service_sid: str = ""
+
+    # OTP abuse controls, applied whichever provider is active
+    otp_resend_cooldown_seconds: int = 30
+    otp_max_sends_per_hour: int = 6
+    otp_max_sends_per_ip_per_hour: int = 60
+    otp_max_verify_attempts: int = 5
+
+    # Password sign-in: failures allowed in a quarter of an hour. The second
+    # limit also covers one account being tried from many addresses.
+    login_max_failures_per_source: int = 5
+    login_max_failures_per_account: int = 30
+
+    # Sessions
+    access_token_ttl_seconds: int = 3600
+    refresh_token_ttl_days: int = 30
+    # A just-rotated refresh token is honoured for this long, so a lost response
+    # or a concurrent background sync does not force the user through OTP again.
+    refresh_grace_seconds: int = 60
+
+    # Aqua AI (POST /v1/chat) answers with the LLM below. Its numbers, units, language
+    # and medicine words are checked, but not whether it understood the pond, so it is
+    # refused outside development and demo. Off: answers are built from the records.
+    assistant_llm_enabled: bool = False
+
     # -----------------------------------------------------------------------
     # Rate limiting
     # -----------------------------------------------------------------------
     rate_limit_otp_per_minute: int = 5
     rate_limit_ask_per_minute: int = 30
-
-    # -----------------------------------------------------------------------
-    # IoT sensor ingest
-    # -----------------------------------------------------------------------
-    # Shared secret pond sensor units send back as `X-Device-Key`. Empty
-    # (the default) leaves POST /v1/ingest/sensor/{pond_id} unauthenticated —
-    # deliberately, so field devices that don't send any header aren't
-    # blocked. Set this once devices are updated to send the header, before
-    # exposing the ingest endpoint beyond a trusted LAN.
-    iot_device_key: str = ""
 
     # -----------------------------------------------------------------------
     # Object storage
@@ -101,12 +122,17 @@ class Settings(BaseSettings):
     s3_secret_access_key: str = ""
     s3_bucket_name: str = "aquaverse-media"
     s3_presign_expiry_seconds: int = 900
+    media_max_bytes: int = 10 * 1024 * 1024
+    media_uploads_per_day: int = 200  # per account
 
     # -----------------------------------------------------------------------
     # LLM / vLLM
     # -----------------------------------------------------------------------
     vllm_base_url: str = "http://localhost:8001"
     vllm_model: str = "Qwen/Qwen3-8B"
+    vllm_api_key: SecretStr = SecretStr("")
+    # For the whole answer, a second attempt included. The app waits 60 s.
+    assistant_llm_timeout_seconds: float = Field(default=45, gt=0, le=55)
     vllm_lora_m1: str = "adapters/m1_chemistry"
     vllm_lora_m2: str = "adapters/m2_health"
     vllm_lora_m3: str = "adapters/m3_production"
@@ -134,7 +160,9 @@ class Settings(BaseSettings):
     # Observability
     # -----------------------------------------------------------------------
     sentry_dsn: str = ""
-    prometheus_metrics_path: str = "/metrics"
+    # Bearer token Prometheus sends to /metrics. Without one, only a request
+    # from this machine is answered.
+    metrics_token: str = ""
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     log_format: Literal["json", "console"] = "json"
 
@@ -176,6 +204,43 @@ class Settings(BaseSettings):
     # Empty by default — the button is omitted entirely when unset, rather
     # than rendering a link to a fixed dev-machine LAN IP. See .env.example.
     twin_visualizer_url: str = ""
+
+    @model_validator(mode="after")
+    def refuse_unsafe_deployment(self) -> Settings:
+        """Staging and production must not boot with development shortcuts."""
+        if self.app_env not in ("staging", "production"):
+            return self
+        problems: list[str] = []
+        if self.sms_provider != "twilio":
+            problems.append("SMS_PROVIDER must be 'twilio'")
+        elif not self.twilio_configured:
+            problems.append("Twilio Verify credentials are incomplete")
+        weak = ("change_me", "dev_", "test_")
+        for name in ("app_secret_key", "internal_api_token"):
+            if getattr(self, name).lower().startswith(weak):
+                problems.append(f"{name.upper()} is a placeholder value")
+        if self.assistant_llm_enabled:
+            problems.append(
+                "ASSISTANT_LLM_ENABLED must be off: the LLM's advice has no meaning check yet"
+            )
+        if len(self.metrics_token) < 16:
+            problems.append("METRICS_TOKEN must be set (at least 16 characters)")
+        if not self.s3_secret_access_key:
+            problems.append("S3_SECRET_ACCESS_KEY must be set")
+        if problems:
+            raise ValueError(f"Unsafe {self.app_env} configuration: " + "; ".join(problems))
+        return self
+
+    @property
+    def twilio_configured(self) -> bool:
+        has_key = bool(self.twilio_api_key_sid and self.twilio_api_key_secret)
+        has_token = bool(self.twilio_account_sid and self.twilio_auth_token)
+        return bool(self.twilio_verify_service_sid) and (has_key or has_token)
+
+    @property
+    def exposes_test_otp(self) -> bool:
+        """True only where the mock provider may echo the code to the client."""
+        return self.app_env in ("development", "demo") and self.sms_provider == "mock"
 
     @property
     def is_production(self) -> bool:

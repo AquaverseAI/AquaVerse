@@ -45,19 +45,19 @@ ALGORITHM_STUB = "HS256"  # replaced by RS256 in Phase 3
 
 
 def create_access_token(
-    sub: str,
-    role: str,
-    pond_ids: list[str] | None = None,
-    district: str | None = None,
-    expires_in: int = 3600,
+    sub: str, session_id: str, role: str, district: str | None = None, expires_in: int = 3600
 ) -> str:
-    """Create a signed JWT. Phase 1 uses HS256 with app_secret_key."""
+    """Create a signed JWT. Phase 1 uses HS256 with app_secret_key.
+
+    `role` and `district` are only hints for the client. The server reads both
+    from the account on every request (app/deps.py).
+    """
     settings = get_settings()
     now = datetime.now(UTC)
     payload: dict[str, object] = {
         "sub": sub,
+        "sid": session_id,
         "role": role,
-        "pond_ids": pond_ids or [],
         "district": district,
         "iat": now,
         "exp": now + timedelta(seconds=expires_in),

@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import uuid
+from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import BigInteger, ForeignKey, String
+from sqlalchemy import BigInteger, DateTime, ForeignKey, String
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -47,9 +48,10 @@ class Media(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     status: Mapped[str] = mapped_column(
         String(20), nullable=False, default="pending"
     )  # pending | committed | failed
-    client_log_id: Mapped[str | None] = mapped_column(
-        String(200), nullable=True, unique=True, index=True
-    )
+    # Null for photos from before this was recorded; then created_at is used.
+    taken_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # The reading the photo belongs to; one reading can have several photos.
+    client_log_id: Mapped[str | None] = mapped_column(String(200), nullable=True, index=True)
 
     # Relationships
     pond: Mapped[Pond | None] = relationship("Pond")

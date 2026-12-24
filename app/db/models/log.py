@@ -21,6 +21,23 @@ if TYPE_CHECKING:
     from app.db.models.pond import Pond
 
 
+# What counts as measuring the pond. Air temperature and humidity do not.
+MEASUREMENTS = (
+    "dissolved_oxygen_mgl",
+    "ph",
+    "temperature_c",
+    "ammonia_nh3_mgl",
+    "salinity_ppt",
+    "turbidity_ntu",
+    "nitrite_mgl",
+    "nitrate_mgl",
+    "alkalinity_mgl",
+    "hardness_mgl",
+)
+# The reading every status and risk score depends on.
+OXYGEN = "dissolved_oxygen_mgl"
+
+
 class Log(Base, TimestampMixin):
     """
     A single water-quality measurement log entry for a pond.
@@ -79,7 +96,7 @@ class Log(Base, TimestampMixin):
     # Metadata
     source: Mapped[str] = mapped_column(
         String(20), nullable=False, default="manual"
-    )  # manual | sensor | import
+    )  # manual | sensor | import | simulated
     client_log_id: Mapped[str | None] = mapped_column(
         String(200), nullable=True, unique=False, index=True
     )

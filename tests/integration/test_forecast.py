@@ -16,9 +16,9 @@ from uuid import uuid4
 
 import pytest
 
-from app.core.security import create_access_token
 from app.db.models.log import Log
 from app.db.models.pond import Pond
+from tests.accounts import create_access_token
 
 if TYPE_CHECKING:
     from httpx import AsyncClient
@@ -204,7 +204,7 @@ async def test_horizon_hours_respected_and_bound_unchanged(
 # ---------------------------------------------------------------------------
 @pytest.mark.integration
 @pytest.mark.asyncio(loop_scope="session")
-async def test_forecast_falls_back_honestly_with_no_do_history(
+async def test_no_forecast_without_enough_oxygen_history(
     db_session: AsyncSession, db_client: AsyncClient
 ) -> None:
     pond = Pond(
@@ -224,22 +224,10 @@ async def test_forecast_falls_back_honestly_with_no_do_history(
     )
     assert response.status_code == 200, response.text
     body = response.json()
-
-    assert len(body["points"]) == 12
-    for point in body["points"]:
-        assert point["p10"] <= point["p50"] <= point["p90"]
-
-    # Still the honest baseline model_version either way...
-    assert body["model_version"] == "empirical-do-quantile-baseline-v1"
-    # ...but the note must explicitly call out the no-real-data fallback,
-    # not bury it.
-    assert "no usable historical DO data" in body["uncertainty_note"]
-    assert "species-default" in body["uncertainty_note"]
+    assert body["points"] == []
+    assert "too few oxygen readings" in body["unavailable_reason"]
 
 
-# ---------------------------------------------------------------------------
-# (e) 404 for a nonexistent pond
-# ---------------------------------------------------------------------------
 @pytest.mark.integration
 @pytest.mark.asyncio(loop_scope="session")
 async def test_forecast_404_for_nonexistent_pond(db_client: AsyncClient) -> None:

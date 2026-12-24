@@ -16,9 +16,9 @@ from uuid import uuid4
 import pytest
 from sqlalchemy import select
 
-from app.core.security import create_access_token
 from app.db.models.alert import Alert
 from app.db.models.pond import Pond
+from tests.accounts import create_access_token
 
 if TYPE_CHECKING:
     from httpx import AsyncClient
@@ -216,7 +216,7 @@ async def test_farmer_cannot_ack_alert_outside_pond_scope(
         "items"
     ][0]["id"]
 
-    farmer_token = create_access_token(sub=str(uuid4()), role="farmer", pond_ids=[])
+    farmer_token = create_access_token(sub=str(uuid4()), role="farmer")
     farmer_headers = {"Authorization": f"Bearer {farmer_token}"}
 
     resp = await db_client.post(f"/v1/alerts/{alert_id}/ack", json={}, headers=farmer_headers)

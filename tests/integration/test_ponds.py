@@ -14,9 +14,9 @@ from uuid import uuid4
 
 import pytest
 
-from app.core.security import create_access_token
 from app.db.models.log import Log
 from app.db.models.pond import Pond
+from tests.accounts import create_access_token
 
 if TYPE_CHECKING:
     from httpx import AsyncClient
@@ -92,7 +92,6 @@ async def test_farmer_list_ponds_only_sees_own_pond(
     token = create_access_token(
         sub=str(farmer_a_id),
         role="farmer",
-        pond_ids=[str(pond_a.id)],
         district="Nagapattinam",
     )
     headers = {"Authorization": f"Bearer {token}"}

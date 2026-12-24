@@ -7,15 +7,23 @@ Unit tests use no containers.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+import os
+from typing import TYPE_CHECKING, Annotated, Any
+from uuid import uuid4
 
 import pytest
 import pytest_asyncio
+from fastapi import Depends
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
+from app.deps import TokenPayload, _verified_ids, get_current_user
+from tests.accounts import save_accounts
+
 if TYPE_CHECKING:
     from collections.abc import AsyncGenerator, Generator
+
+_HOOKS = {"request": [save_accounts]}
 
 
 # ---------------------------------------------------------------------------
@@ -37,7 +45,8 @@ def postgres_container() -> Generator[Any, None, None]:
     from testcontainers.postgres import PostgresContainer
 
     with PostgresContainer(
-        image="timescale/timescaledb-ha:pg16",
+        # Any PostgreSQL 16 image with TimescaleDB and PostGIS will do.
+        image=os.environ.get("TEST_POSTGRES_IMAGE", "timescale/timescaledb-ha:pg16"),
         username="test",
         password="test",
         dbname="aquaverse_test",
@@ -56,6 +65,26 @@ def minio_container() -> Generator[dict[str, str], None, None]:
     repo already depends on `boto3` (the same client `app/core/s3.py`
     uses), so we drive the container with that instead.
     """
+    if external := os.environ.get("TEST_S3_ENDPOINT_URL"):
+        # Any S3-compatible server that is already running, e.g. moto_server.
+        import boto3
+
+        config = {
+            "endpoint_url": external,
+            "access_key_id": "test",
+            "secret_access_key": "test-secret",
+            "bucket_name": "aquaverse-media-test",
+        }
+        boto3.client(
+            "s3",
+            endpoint_url=external,
+            aws_access_key_id=config["access_key_id"],
+            aws_secret_access_key=config["secret_access_key"],
+            region_name="us-east-1",
+        ).create_bucket(Bucket=config["bucket_name"])
+        yield config
+        return
+
     pytest.importorskip("testcontainers", reason="testcontainers not installed")
 
     try:
@@ -132,6 +161,7 @@ async def db_engine(postgres_container: Any) -> AsyncGenerator[Any, None]:
     # transaction with "type geometry does not exist" for every table.
     from sqlalchemy import text
 
+    import app.db.models  # noqa: F401 — registers every table
     from app.db.base import Base
 
     async with engine.begin() as conn:
@@ -224,6 +254,7 @@ async def db_client(postgres_container: Any, db_engine: Any) -> AsyncGenerator[A
             AsyncClient(
                 transport=ASGITransport(app=app),
                 base_url="http://test",
+                event_hooks=_HOOKS,
             ) as ac,
         ):
             yield ac
@@ -233,6 +264,53 @@ async def db_client(postgres_container: Any, db_engine: Any) -> AsyncGenerator[A
         else:
             os.environ["DATABASE_URL"] = prev_database_url
         get_settings.cache_clear()
+
+
+@pytest_asyncio.fixture(loop_scope="session")
+async def mobile_client(
+    postgres_container: Any,
+    db_engine: Any,
+    redis_container: Any,
+    monkeypatch: pytest.MonkeyPatch,
+) -> AsyncGenerator[AsyncClient, None]:
+    """The app with real Postgres and Redis and the mock SMS provider, for
+    flows that start from a real OTP sign-in."""
+    from app.config import get_settings
+
+    db_url = postgres_container.get_connection_url().replace("psycopg2", "asyncpg")
+    host = redis_container.get_container_host_ip()
+    port = redis_container.get_exposed_port(redis_container.port)
+    for key, value in {
+        "APP_ENV": "development",
+        "SMS_PROVIDER": "mock",
+        "DATABASE_URL": db_url,
+        "REDIS_URL": f"redis://{host}:{port}/0",
+        "OTP_MAX_SENDS_PER_IP_PER_HOUR": "1000",
+        "ASSISTANT_LLM_ENABLED": "false",  # whatever the .env of this computer says
+    }.items():
+        monkeypatch.setenv(key, value)
+    get_settings.cache_clear()
+
+    import app.deps as deps
+    from app.main import create_app
+
+    monkeypatch.setattr(deps, "_redis_client", None)
+    app = create_app()
+    try:
+        async with (
+            app.router.lifespan_context(app),
+            AsyncClient(
+                transport=ASGITransport(app=app), base_url="http://test/v1", event_hooks=_HOOKS
+            ) as ac,
+        ):
+            yield ac
+    finally:
+        get_settings.cache_clear()
+
+
+async def _signed_in(_: Annotated[Any, Depends(_verified_ids)]) -> TokenPayload:
+    """Checks the token but not the session, for a client without a database."""
+    return TokenPayload(sub=str(uuid4()), role="staff", district="Nagapattinam")
 
 
 @pytest_asyncio.fixture
@@ -272,6 +350,7 @@ async def i18n_client(redis_container: Any) -> AsyncGenerator[AsyncClient, None]
     from app.main import create_app
 
     app = create_app()
+    app.dependency_overrides[get_current_user] = _signed_in
 
     try:
         async with AsyncClient(
@@ -332,6 +411,7 @@ async def media_client(
             AsyncClient(
                 transport=ASGITransport(app=app),
                 base_url="http://test",
+                event_hooks=_HOOKS,
             ) as ac,
         ):
             yield ac
@@ -402,6 +482,7 @@ async def reports_client(
             AsyncClient(
                 transport=ASGITransport(app=app),
                 base_url="http://test",
+                event_hooks=_HOOKS,
             ) as ac,
         ):
             yield ac

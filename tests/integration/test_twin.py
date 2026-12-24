@@ -5,7 +5,8 @@ fixed numbers regardless of pond_id or real data. This exercises the real
 path: a pond with recent real Log data gets its state from that data; a
 blind-state pond (no recent logs) falls back to the repo's real
 `PondSimulator` (app/twin/simulator_adapter.py) — deterministic per pond,
-suppression always visible. `whatif` re-scores risk through the real M2
+suppression always visible — in a demo environment only; elsewhere the values
+are unavailable. `whatif` re-scores risk through the real M2
 engine rather than returning a hardcoded delta.
 """
 
@@ -17,9 +18,10 @@ from uuid import uuid4
 
 import pytest
 
-from app.core.security import create_access_token
+from app.config import get_settings
 from app.db.models.log import Log
 from app.db.models.pond import Pond
+from tests.accounts import create_access_token
 
 if TYPE_CHECKING:
     from httpx import AsyncClient
@@ -85,15 +87,42 @@ async def test_twin_state_uses_real_log_when_not_blind(
     assert body["temperature_c"] == 29.0
     assert body["dissolved_oxygen_mgl"] == 6.1
     assert body["ph"] == 7.9
-    # Biomass/FCR are always simulator-estimated — real data or not.
-    assert body["biomass_kg_estimated"] is not None
-    assert body["fcr_estimated"] is not None
+    assert body["sources"]["dissolved_oxygen_mgl"] == "recorded"
+    assert "dissolved_oxygen_mgl" in body["recorded_at"]
+    # Nothing measures these.
+    assert body["biomass_kg_estimated"] is None
+    assert body["sources"]["biomass_kg_estimated"] == "unavailable"
+
+
+@pytest.fixture
+def demo(monkeypatch: pytest.MonkeyPatch, db_client: AsyncClient) -> None:
+    monkeypatch.setattr(get_settings(), "app_env", "demo")
 
 
 @pytest.mark.integration
 @pytest.mark.asyncio(loop_scope="session")
-async def test_twin_state_falls_back_to_simulator_when_blind(
+async def test_twin_never_invents_values_for_a_real_pond(
     db_session: AsyncSession, db_client: AsyncClient
+) -> None:
+    pond = await _seed_pond(db_session)
+    headers = _admin_headers()
+    body = (await db_client.get(f"/v1/twin/{pond.id}/state", headers=headers)).json()
+    assert body["suppressed"] is True
+    assert set(body["sources"].values()) == {"unavailable"}
+    assert all(body[name] is None for name in body["sources"])
+    view = await db_client.get(f"/v1/twin/{pond.id}/view", headers=headers)
+    assert "Not available" in view.text
+    assert "None" not in view.text
+    whatif = await db_client.post(
+        f"/v1/twin/{pond.id}/whatif", json={"delta_temperature_c": 1}, headers=headers
+    )
+    assert whatif.status_code == 409
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio(loop_scope="session")
+async def test_demo_twin_falls_back_to_simulator_when_blind(
+    db_session: AsyncSession, db_client: AsyncClient, demo: None
 ) -> None:
     pond = await _seed_pond(db_session)
     # No logs at all -> blind state.
@@ -106,12 +135,13 @@ async def test_twin_state_falls_back_to_simulator_when_blind(
     assert body["temperature_c"] is not None
     assert body["dissolved_oxygen_mgl"] is not None
     assert body["biomass_kg_estimated"] is not None
+    assert set(body["sources"].values()) == {"simulated"}
 
 
 @pytest.mark.integration
 @pytest.mark.asyncio(loop_scope="session")
 async def test_twin_state_is_deterministic_per_pond(
-    db_session: AsyncSession, db_client: AsyncClient
+    db_session: AsyncSession, db_client: AsyncClient, demo: None
 ) -> None:
     pond = await _seed_pond(db_session)
     headers = _admin_headers()
@@ -184,7 +214,7 @@ async def test_farmer_cannot_view_twin_outside_pond_scope(
     db_session: AsyncSession, db_client: AsyncClient
 ) -> None:
     pond = await _seed_pond(db_session)
-    farmer_token = create_access_token(sub=str(uuid4()), role="farmer", pond_ids=[])
+    farmer_token = create_access_token(sub=str(uuid4()), role="farmer")
     resp = await db_client.get(
         f"/v1/twin/{pond.id}/state", headers={"Authorization": f"Bearer {farmer_token}"}
     )

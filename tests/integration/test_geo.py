@@ -15,9 +15,9 @@ from uuid import uuid4
 import pytest
 from geoalchemy2.elements import WKTElement
 
-from app.core.security import create_access_token
 from app.db.models.alert import Alert
 from app.db.models.pond import Pond
+from tests.accounts import create_access_token
 
 if TYPE_CHECKING:
     from httpx import AsyncClient
@@ -257,9 +257,7 @@ async def test_farmer_only_sees_own_ponds_in_geo_ponds(
     db_session.add_all([own_pond, other_pond])
     await db_session.commit()
 
-    farmer_token = create_access_token(
-        sub=str(owner_id), role="farmer", pond_ids=[str(own_pond.id)]
-    )
+    farmer_token = create_access_token(sub=str(owner_id), role="farmer")
     resp = await db_client.get("/v1/geo/ponds", headers={"Authorization": f"Bearer {farmer_token}"})
     assert resp.status_code == 200, resp.text
     ids = {f["id"] for f in resp.json()["features"]}

@@ -48,13 +48,14 @@ os.environ.setdefault("DATABASE_URL", "postgresql+asyncpg://x:x@localhost/x")
 os.environ.setdefault("APP_SECRET_KEY", "test_secret_key_minimum_32_chars_here")
 os.environ.setdefault("INTERNAL_API_TOKEN", "test_internal_token_minimum_32_chars")
 
-from app.core.security import create_access_token
 from app.db.models.media import Media
 from app.db.models.pond import Pond
+from tests.accounts import create_access_token
 
 # ---------------------------------------------------------------------------
 # Fixtures / helpers
 # ---------------------------------------------------------------------------
+FARMER_SUB = "33333333-3333-3333-3333-333333333333"
 FARMER_POND_ID = "11111111-1111-1111-1111-111111111111"
 OTHER_POND_ID = "22222222-2222-2222-2222-222222222222"
 DISTRICT_A = "Nagapattinam"
@@ -69,14 +70,18 @@ async def _seed_pond(db_session: AsyncSession, pond_id: str, district: str = DIS
     creates the row for real; later callers just reuse it rather than
     hitting ponds_pkey's unique constraint.
 
-    Owner is an unrelated random UUID — GET /v1/ponds/{id}/risk's
-    farmer-scoping check (rbac.require_pond_scope) works off the token's
-    `pond_ids` claim, not `Pond.owner_user_id`, so it doesn't need to match.
+    Ownership is what grants a farmer access, so the owner is FARMER_SUB, the
+    subject of `_farmer_token`.
     """
     existing = await db_session.get(Pond, UUID(pond_id))
     if existing is not None:
         return existing
-    pond = Pond(id=UUID(pond_id), owner_user_id=uuid4(), name="RBAC Test Pond", district=district)
+    pond = Pond(
+        id=UUID(pond_id),
+        owner_user_id=UUID(FARMER_SUB),
+        name="RBAC Test Pond",
+        district=district,
+    )
     db_session.add(pond)
     await db_session.commit()
     return pond
@@ -95,13 +100,8 @@ PROTECTED_GET_ENDPOINTS = [
 SMOKE_TEST_STUB_BEARER = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.stub"
 
 
-def _farmer_token(pond_ids: list[str] | None = None, district: str | None = DISTRICT_A) -> str:
-    return create_access_token(
-        sub=str(uuid4()),
-        role="farmer",
-        pond_ids=pond_ids if pond_ids is not None else [FARMER_POND_ID],
-        district=district,
-    )
+def _farmer_token() -> str:
+    return create_access_token(sub=FARMER_SUB, role="farmer", district=DISTRICT_A)
 
 
 def _staff_token(district: str | None = DISTRICT_A) -> str:
@@ -218,7 +218,7 @@ async def test_farmer_can_access_own_pond_risk(
     db_session: AsyncSession, db_client: AsyncClient
 ) -> None:
     await _seed_pond(db_session, FARMER_POND_ID)
-    token = _farmer_token(pond_ids=[FARMER_POND_ID])
+    token = _farmer_token()
     response = await db_client.get(f"/v1/ponds/{FARMER_POND_ID}/risk", headers=_auth(token))
     assert response.status_code == 200, response.text
 
@@ -237,7 +237,7 @@ async def test_farmer_cannot_access_other_pond_risk(db_client: AsyncClient) -> N
     empirically). No Pond row needs seeding: require_pond_scope rejects
     before any query is issued.
     """
-    token = _farmer_token(pond_ids=[FARMER_POND_ID])
+    token = _farmer_token()
     response = await db_client.get(f"/v1/ponds/{OTHER_POND_ID}/risk", headers=_auth(token))
     assert response.status_code == 403, response.text
 
@@ -257,7 +257,7 @@ async def test_farmer_can_commit_media_for_own_pond(
     was a stub) now correctly 404s instead.
     """
     await _seed_pond(db_session, FARMER_POND_ID)
-    token = _farmer_token(pond_ids=[FARMER_POND_ID])
+    token = _farmer_token()
 
     media_id = uuid4()
     s3_key = f"ponds/{FARMER_POND_ID}/{media_id}/test.jpg"
@@ -283,7 +283,7 @@ async def test_farmer_can_commit_media_for_own_pond(
         region_name="us-east-1",
     )
     s3_client.put_object(
-        Bucket=minio_container["bucket_name"], Key=s3_key, Body=b"fake-image-bytes"
+        Bucket=minio_container["bucket_name"], Key=s3_key, Body=b"\xff\xd8\xff-image-bytes"
     )
 
     response = await media_client.post(
@@ -305,7 +305,7 @@ async def test_farmer_cannot_commit_media_for_other_pond(db_client: AsyncClient)
     itself never queries anything. No Pond/Media row needs seeding for
     the same reason.
     """
-    token = _farmer_token(pond_ids=[FARMER_POND_ID])
+    token = _farmer_token()
     media_id = str(uuid4())
     response = await db_client.post(
         f"/v1/media/{media_id}/commit",
@@ -319,9 +319,9 @@ async def test_farmer_cannot_commit_media_for_other_pond(db_client: AsyncClient)
 # 4. Staff-only endpoints: farmer 403, staff OK
 # ---------------------------------------------------------------------------
 @pytest.mark.integration
-@pytest.mark.asyncio
-async def test_farmer_cannot_access_risk_worklist(client: AsyncClient) -> None:
-    response = await client.get("/v1/risk/worklist", headers=_auth(_farmer_token()))
+@pytest.mark.asyncio(loop_scope="session")
+async def test_farmer_cannot_access_risk_worklist(db_client: AsyncClient) -> None:
+    response = await db_client.get("/v1/risk/worklist", headers=_auth(_farmer_token()))
     assert response.status_code == 403, response.text
 
 
@@ -336,9 +336,9 @@ async def test_staff_can_access_risk_worklist(
 
 
 @pytest.mark.integration
-@pytest.mark.asyncio
-async def test_farmer_cannot_list_models(client: AsyncClient) -> None:
-    response = await client.get("/v1/models", headers=_auth(_farmer_token()))
+@pytest.mark.asyncio(loop_scope="session")
+async def test_farmer_cannot_list_models(db_client: AsyncClient) -> None:
+    response = await db_client.get("/v1/models", headers=_auth(_farmer_token()))
     assert response.status_code == 403, response.text
 
 
@@ -353,10 +353,10 @@ async def test_staff_can_list_models(db_client: AsyncClient) -> None:
 
 
 @pytest.mark.integration
-@pytest.mark.asyncio
-async def test_farmer_cannot_broadcast_advisory(client: AsyncClient) -> None:
+@pytest.mark.asyncio(loop_scope="session")
+async def test_farmer_cannot_broadcast_advisory(db_client: AsyncClient) -> None:
     body = {"title": "Test advisory", "body": "Body text"}
-    response = await client.post(
+    response = await db_client.post(
         "/v1/advisories/broadcast", json=body, headers=_auth(_farmer_token())
     )
     assert response.status_code == 403, response.text

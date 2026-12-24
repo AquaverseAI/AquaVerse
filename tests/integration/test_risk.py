@@ -15,9 +15,9 @@ from uuid import uuid4
 
 import pytest
 
-from app.core.security import create_access_token
 from app.db.models.log import Log
 from app.db.models.pond import Pond
+from tests.accounts import create_access_token
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -203,7 +203,7 @@ async def test_risk_suppressed_for_pond_with_no_logs(
     body = response.json()
 
     assert body["suppressed"] is True
-    assert body["suppression_reason"] == "No sensor data recorded for this pond."
+    assert body["suppression_reason"] == "No measurements recorded for this pond."
     # R5: suppress/flag, don't hide — a real score is still returned.
     assert isinstance(body["risk_score"], float)
     assert 0.0 <= body["risk_score"] <= 1.0
@@ -227,7 +227,7 @@ async def test_risk_suppressed_for_stale_logs(
 
     assert body["suppressed"] is True
     assert body["suppression_reason"] is not None
-    assert "stale" in body["suppression_reason"].lower()
+    assert "oxygen reading is" in body["suppression_reason"]
     assert isinstance(body["risk_score"], float)
 
 

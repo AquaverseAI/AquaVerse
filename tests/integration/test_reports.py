@@ -19,10 +19,10 @@ from uuid import uuid4
 import httpx
 import pytest
 
-from app.core.security import create_access_token
 from app.db.models.log import Log
 from app.db.models.pond import Pond
 from app.reporting.jobs import generate_report_job
+from tests.accounts import create_access_token
 
 if TYPE_CHECKING:
     from httpx import AsyncClient

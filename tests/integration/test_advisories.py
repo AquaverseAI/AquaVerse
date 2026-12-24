@@ -21,8 +21,8 @@ from uuid import uuid4
 
 import pytest
 
-from app.core.security import create_access_token
 from app.db.models.advisory import Advisory
+from tests.accounts import create_access_token
 
 if TYPE_CHECKING:
     from httpx import AsyncClient
@@ -178,7 +178,7 @@ async def test_broadcast_reports_real_unconfigured_fanout(
 @pytest.mark.integration
 @pytest.mark.asyncio(loop_scope="session")
 async def test_farmer_cannot_broadcast(db_client: AsyncClient) -> None:
-    farmer_token = create_access_token(sub=str(uuid4()), role="farmer", pond_ids=[])
+    farmer_token = create_access_token(sub=str(uuid4()), role="farmer")
     resp = await db_client.post(
         "/v1/advisories/broadcast",
         json={"title": "test", "body": "test body"},

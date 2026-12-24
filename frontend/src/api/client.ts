@@ -1,111 +1,119 @@
 /** Single authenticated transport for every browser-to-FastAPI request. */
-export interface ApiProblem { type?: string; title?: string; status?: number; detail?: string; [key: string]: unknown }
+import type { components } from './generated-sdk';
+import { labelOf } from '../lib/parameters';
+import { endSession, getSession, sessionSignal } from './session';
+
+export type Schemas = components['schemas'];
+type Query = Record<string, string | number | undefined>;
 
 export class ApiError extends Error {
-  constructor(public readonly status: number, message: string, public readonly problem?: ApiProblem) {
+  constructor(public readonly status: number, message: string) {
     super(message);
     this.name = 'ApiError';
   }
 }
 
-export function clearSession(): void {
-  localStorage.removeItem('auth_token');
-  localStorage.removeItem('auth_user');
-}
-
-export function setSession(token: string, user: object): void {
-  localStorage.setItem('auth_token', token);
-  localStorage.setItem('auth_user', JSON.stringify(user));
-}
-
-function buildUrl(path: string, query?: Record<string, unknown>): string {
+export async function apiRequest<T>(
+  path: string,
+  { query, body, ...options }: { method?: string; query?: Query; body?: unknown } = {},
+): Promise<T> {
   const params = new URLSearchParams();
-  Object.entries(query ?? {}).forEach(([key, value]) => {
-    if (value !== undefined && value !== null && value !== '') params.set(key, String(value));
-  });
-  const encoded = params.toString();
-  return encoded ? `${path}${path.includes('?') ? '&' : '?'}${encoded}` : path;
-}
-
-export async function apiRequest<T>(path: string, options: RequestInit & { query?: Record<string, unknown> } = {}): Promise<T> {
-  const { query, ...requestOptions } = options;
-  const headers = new Headers(requestOptions.headers);
-  const token = localStorage.getItem('auth_token');
-  if (token) headers.set('Authorization', `Bearer ${token}`);
-  if (requestOptions.body && !(requestOptions.body instanceof FormData) && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
-  const response = await fetch(buildUrl(path, query), { ...requestOptions, headers });
-  if (!response.ok) {
-    let problem: ApiProblem | undefined;
-    try { problem = (await response.json()) as ApiProblem; } catch { /* non-JSON upstream error */ }
-    if (response.status === 401 && token) {
-      clearSession();
-      window.dispatchEvent(new Event('aquaverse:unauthorized'));
-    }
-    throw new ApiError(response.status, problem?.detail || problem?.title || `Request failed with status ${response.status}`, problem);
+  for (const [key, value] of Object.entries(query ?? {})) {
+    if (value !== undefined && value !== '') params.set(key, String(value));
   }
-  if (response.status === 204) return undefined as T;
-  return (await response.json()) as T;
+  const token = getSession()?.token;
+  const response = await fetch(params.size ? `${path}?${params}` : path, {
+    ...options,
+    body: body === undefined ? undefined : JSON.stringify(body),
+    headers: {
+      ...(token && { Authorization: `Bearer ${token}` }),
+      ...(body !== undefined && { 'Content-Type': 'application/json' }),
+    },
+    signal: sessionSignal(),
+  });
+  if (!response.ok) {
+    const problem = await response.json().catch(() => undefined);
+    if (response.status === 401 && token) endSession(token);
+    const wrong = problem?.errors
+      ?.map((e: { loc: string[]; msg: string }) => `${labelOf(String(e.loc.at(-1)))}: ${e.msg}`)
+      .join('. ');
+    throw new ApiError(response.status, wrong || problem?.detail || `Request failed (${response.status})`);
+  }
+  return (response.status === 204 ? undefined : await response.json()) as T;
 }
 
-const json = (value: unknown) => JSON.stringify(value);
+type Page<T> = { items: T[]; next_cursor?: string | null };
+
+const post = <T>(path: string, body: unknown) => apiRequest<T>(path, { method: 'POST', body });
 
 export const authApi = {
-  loginToken: (username: string, password: string) => apiRequest<any>('/v1/auth/token', { method: 'POST', body: json({ grant_type: 'password', username, password }) }),
-  requestOTP: (phone: string) => apiRequest<any>('/v1/auth/otp/request', { method: 'POST', body: json({ phone }) }),
-  verifyOTP: (phone: string, requestId: string, otp: string) => apiRequest<any>('/v1/auth/otp/verify', { method: 'POST', body: json({ phone, request_id: requestId, otp }) }),
-  me: () => apiRequest<any>('/v1/auth/me'),
+  password: (username: string, password: string) =>
+    post<Schemas['TokenOut']>('/v1/auth/token', { grant_type: 'password', username, password }),
+  requestCode: (phone: string) => post<Schemas['OtpRequestOut']>('/v1/auth/otp/request', { phone }),
+  verifyCode: (phone: string, requestId: string, otp: string) =>
+    post<Schemas['OtpVerifyOut']>('/v1/auth/otp/verify', { phone, request_id: requestId, otp }),
+  me: () => apiRequest<Schemas['UserMeOut']>('/v1/auth/me'),
 };
+
+/** Signs out here at once; the server is told even if this page is leaving. */
+export function signOut() {
+  const token = getSession()?.token;
+  if (!token) return;
+  void fetch('/v1/auth/session', {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` },
+    keepalive: true,
+  }).catch(() => undefined);
+  endSession(token);
+}
+
+export interface PondFeature {
+  id: string;
+  geometry: { type: 'Point'; coordinates: [number, number] };
+  properties: { pond_name: string; district: string };
+}
 
 export const pondsApi = {
-  listPonds: (query?: Record<string, unknown>) => apiRequest<any>('/v1/ponds', { query }),
-  getPondDetail: (pondId: string) => apiRequest<any>(`/v1/ponds/${pondId}`),
-  getPondTimeseries: (pondId: string, query?: Record<string, unknown>) => apiRequest<any>(`/v1/ponds/${pondId}/timeseries`, { query }),
-  getPondEvents: (pondId: string) => apiRequest<any>(`/v1/ponds/${pondId}/events`),
-  getPondRisk: (pondId: string) => apiRequest<any>(`/v1/ponds/${pondId}/risk`),
+  summaries: () => apiRequest<Schemas['PondSummary'][]>('/v1/ponds/summary'),
+  summary: (id: string) => apiRequest<Schemas['PondSummary']>(`/v1/ponds/${id}/summary`),
+  risk: (id: string) => apiRequest<Schemas['RiskOut']>(`/v1/ponds/${id}/risk`),
+  readings: (id: string) =>
+    apiRequest<Schemas['PondTimeseriesOut']>(`/v1/ponds/${id}/timeseries`, { query: { limit: 200 } }),
+  forecast: (id: string) => apiRequest<Schemas['ForecastOut']>(`/v1/ponds/${id}/forecast/do`),
+  twin: (id: string) => apiRequest<Schemas['StateVector']>(`/v1/twin/${id}/state`),
+  whatIf: (id: string, scenario: Partial<Schemas['WhatIfScenario']>) =>
+    post<Schemas['WhatIfOut']>(`/v1/twin/${id}/whatif`, scenario),
+  addReading: (reading: Partial<Schemas['LogIn']>) => post<Schemas['LogOut']>('/v1/logs', reading),
+  ask: (question: Schemas['AskIn']) => post<Schemas['AskOut']>('/v1/ask', question),
 };
 
-export const logsApi = {
-  listLogs: (query?: Record<string, unknown>) => apiRequest<any>('/v1/logs', { query }),
-  ingestLog: (body: unknown) => apiRequest<any>('/v1/logs', { method: 'POST', body: json(body) }),
-};
-
-export const mediaApi = {
-  presignUpload: (body: unknown) => apiRequest<any>('/v1/media/upload-url', { method: 'POST', body: json(body) }),
-  uploadToStorage: async (uploadUrl: string, file: File) => {
-    const response = await fetch(uploadUrl, { method: 'PUT', body: file, headers: { 'Content-Type': file.type } });
-    if (!response.ok) throw new ApiError(response.status, 'Object storage upload failed');
-  },
-  commitUpload: (mediaId: string, pondId: string) => apiRequest<any>(`/v1/media/${mediaId}/commit`, { method: 'POST', body: json({ pond_id: pondId }) }),
-};
-
-export const riskApi = { getWorklist: (query?: Record<string, unknown>) => apiRequest<any>('/v1/risk/worklist', { query }) };
-export const forecastApi = { getDOForecast: (pondId: string) => apiRequest<any>(`/v1/ponds/${pondId}/forecast/do`) };
 export const geoApi = {
-  getPondsGeoJSON: (query?: Record<string, unknown>) => apiRequest<any>('/v1/geo/ponds', { query }),
-  getClustersTopology: (query?: Record<string, unknown>) => apiRequest<any>('/v1/geo/clusters', { query }),
+  ponds: () => apiRequest<{ features: PondFeature[] }>('/v1/geo/ponds'),
+  clusters: () => apiRequest<GeoJSON.FeatureCollection>('/v1/geo/clusters'),
 };
-export const twinApi = {
-  getState: (pondId: string) => apiRequest<any>(`/v1/twin/${pondId}/state`),
-  runWhatIf: (pondId: string, intervention: unknown) => apiRequest<any>(`/v1/twin/${pondId}/whatif`, { method: 'POST', body: json(intervention) }),
-};
-export const askApi = { askAssistant: (query: unknown) => apiRequest<any>('/v1/ask', { method: 'POST', body: json(query) }) };
-export const alertsApi = {
-  getAlerts: (query?: Record<string, unknown>) => apiRequest<any>('/v1/alerts', { query }),
-  ackAlert: (alertId: string) => apiRequest<any>(`/v1/alerts/${alertId}/ack`, { method: 'POST' }),
-  submitFeedback: (alertId: string, body: unknown) => apiRequest<any>(`/v1/alerts/${alertId}/feedback`, { method: 'POST', body: json(body) }),
-};
+
 export const advisoriesApi = {
-  getAdvisories: (query?: Record<string, unknown>) => apiRequest<any>('/v1/advisories', { query }),
-  broadcast: (body: unknown) => apiRequest<any>('/v1/advisories/broadcast', { method: 'POST', body: json(body) }),
+  recent: () => apiRequest<Page<Schemas['AdvisoryOut']>>('/v1/advisories', { query: { limit: 10 } }),
+  broadcast: (advisory: Schemas['BroadcastIn']) =>
+    post<Schemas['AdvisoryOut']>('/v1/advisories/broadcast', advisory),
+  translate: (text: string, target_lang: string) =>
+    post<Schemas['TranslateOut']>('/v1/translate', { text, target_lang }),
 };
-export const modelsApi = {
-  getModels: () => apiRequest<any>('/v1/models'),
-  getMetrics: () => apiRequest<any>('/v1/models/metrics'),
-  getDrift: () => apiRequest<any>('/v1/models/drift'),
+
+export const operationsApi = {
+  metrics: () => apiRequest<Schemas['ModelMetricsOut']>('/v1/models/metrics'),
+  drift: () => apiRequest<Page<Schemas['DriftReport']>>('/v1/models/drift'),
+  dataQuality: () => apiRequest<Schemas['DataQualityOut']>('/v1/data-quality'),
 };
-export const translateApi = { translate: (text: string, targetLang: string) => apiRequest<any>('/v1/translate', { method: 'POST', body: json({ text, target_lang: targetLang }) }) };
-export const dataQualityApi = { getDataQuality: () => apiRequest<any>('/v1/data-quality') };
+
+export interface ReportJob {
+  job_id: string;
+  status: 'queued' | 'running' | 'completed' | 'failed';
+  download_url: string | null;
+  error?: string | null;
+}
+
 export const reportsApi = {
-  exportReport: (format: 'pdf' | 'xlsx', district?: string) => apiRequest<any>('/v1/reports/export', { query: { format, district } }),
-  getExportStatus: (jobId: string) => apiRequest<any>(`/v1/reports/export/${jobId}`),
+  request: (format: 'pdf' | 'xlsx') => apiRequest<ReportJob>('/v1/reports/export', { query: { format } }),
+  status: (id: string) => apiRequest<ReportJob>(`/v1/reports/export/${id}`),
 };

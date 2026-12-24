@@ -1,244 +1,119 @@
 import React, { useState } from 'react';
-import { Lock, Mail, ArrowRight, Sparkles, Sun, Moon, ShieldCheck, Phone } from 'lucide-react';
-import { authApi } from '../api/client';
+import { ArrowRight, Moon, Sun } from 'lucide-react';
+import { ApiError, authApi } from '../api/client';
+import { startSession } from '../api/session';
+import { buttonClass, fieldClass, labelClass } from '../components/common/Panel';
+import { useTheme } from '../lib/theme';
 
-interface LoginPageProps {
-  onLoginSuccess: (user: { username: string; role: string; token: string }) => void;
-  theme?: 'light' | 'dark';
-  onToggleTheme?: () => void;
-}
-
-export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, theme = 'light', onToggleTheme }) => {
-  const [authMode, setAuthMode] = useState<'keycloak' | 'otp'>('keycloak');
-  const [username, setUsername] = useState('aquaverse_admin');
-  const [password, setPassword] = useState('AquaAdmin@2026!');
-  const [phone, setPhone] = useState('+919876543210');
-  const [otpCode, setOtpCode] = useState('');
+export const LoginPage: React.FC = () => {
+  const { isDark, toggle } = useTheme();
+  const [mode, setMode] = useState<'password' | 'code'>('password');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [phone, setPhone] = useState('');
+  const [code, setCode] = useState('');
   const [requestId, setRequestId] = useState('');
-  const [otpSent, setOtpSent] = useState(false);
-  const [role, setRole] = useState<'analyst' | 'extension_officer' | 'farmer'>('analyst');
-  const [isLoading, setIsLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
+  const [isBusy, setIsBusy] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleRequestOtp = async () => {
-    setIsLoading(true);
-    setErrorMsg('');
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setIsBusy(true);
+    setError('');
     try {
-      const data = await authApi.requestOTP(phone);
-      setRequestId(data.request_id);
-      if (data.dev_otp) setOtpCode(data.dev_otp);
-      setOtpSent(true);
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Failed to send OTP code');
+      if (mode === 'code' && !requestId) {
+        setRequestId((await authApi.requestCode(phone)).request_id);
+        return;
+      }
+      const signedIn =
+        mode === 'password'
+          ? await authApi.password(username, password)
+          : await authApi.verifyCode(phone, requestId, code);
+      if (signedIn.role === 'farmer') {
+        setError('This dashboard is for officers and analysts. Farmers use the AquaVerse phone app.');
+        return;
+      }
+      startSession({ token: signedIn.access_token, username: signedIn.name || username, role: signedIn.role });
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'The server cannot be reached. Check your connection.');
     } finally {
-      setIsLoading(false);
+      setIsBusy(false);
     }
   };
 
-  const handleVerifyOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-    setErrorMsg('');
-    try {
-      const data = await authApi.verifyOTP(phone, requestId, otpCode);
-      onLoginSuccess({
-        username: data.name || `Farmer (${phone})`,
-        role: data.role,
-        token: data.access_token,
-      });
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Invalid OTP code. Try again.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleFillDemo = () => {
-    setUsername('aquaverse_admin');
-    setPassword('AquaAdmin@2026!');
-    setRole('analyst');
-    setErrorMsg('');
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-    setErrorMsg('');
-
-    try {
-      const data = await authApi.loginToken(username, password);
-      onLoginSuccess({
-        username: data.name || username,
-        role: data.role,
-        token: data.access_token,
-      });
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Authentication failed. Please verify credentials.');
-    } finally {
-      setIsLoading(false);
-    }
+  const switchTo = (next: typeof mode) => {
+    setMode(next);
+    setRequestId('');
+    setCode('');
+    setError('');
   };
 
   return (
-    <div className="min-h-screen bg-surface-base text-ocean-900 dark:bg-surface-darkBase dark:text-slate-100 flex items-center justify-center p-4 relative overflow-hidden font-sans transition-colors duration-200">
-      {/* Background Subtle Gradient Spheres */}
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-teal-400/20 rounded-full blur-3xl pointer-events-none"></div>
-      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-ocean-400/20 rounded-full blur-3xl pointer-events-none"></div>
+    <div className="min-h-screen bg-surface-base text-ocean-900 dark:bg-surface-darkBase dark:text-slate-100 flex items-center justify-center p-4">
+      <button
+        onClick={toggle}
+        aria-label={isDark ? 'Use light colours' : 'Use dark colours'}
+        className="absolute top-6 right-6 p-2 instrument-card rounded-lg"
+      >
+        {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+      </button>
 
-      {/* Theme Toggle Button */}
-      {onToggleTheme && (
-        <button
-          onClick={onToggleTheme}
-          className="absolute top-6 right-6 p-2 instrument-card rounded-lg text-ocean-900 dark:text-slate-300 transition-all"
-        >
-          {theme === 'light' ? <Moon className="w-4 h-4 text-ocean-900" /> : <Sun className="w-4 h-4 text-amber-400" />}
-        </button>
-      )}
-
-      {/* Main Container */}
-      <div className="w-full max-w-md instrument-card p-8 rounded-2xl shadow-card-elevated relative z-10 space-y-6 animate-fade-in">
-        {/* Header Logo */}
-        <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-teal-600 to-ocean-900 flex items-center justify-center font-bold text-white shadow-md font-mono mx-auto text-lg">
-            AV
-          </div>
-          <div className="flex items-center justify-center gap-2 pt-1">
-            <h1 className="font-bold text-xl text-ocean-900 dark:text-slate-100 tracking-tight font-mono">
-              AquaVerse <span className="text-teal-600 font-extrabold">AI</span>
-            </h1>
-            <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 font-semibold">
-              State Portal
-            </span>
-          </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
-            Analyst &amp; Reasoner Secure Interface
-          </p>
+      <div className="w-full max-w-md instrument-card p-8 rounded-2xl shadow-card-elevated space-y-6">
+        <div>
+          <h1 className="font-bold text-2xl">AquaVerse</h1>
+          <p className="text-sm text-slate-600 dark:text-slate-400">Sign in to the district dashboard</p>
         </div>
 
-        {/* Auth Mode Toggle */}
-        <div className="flex rounded-lg bg-surface-cardSubtle dark:bg-surface-darkCardAlt p-1 border border-surface-border dark:border-surface-darkBorder text-xs font-mono font-semibold">
-          <button
-            onClick={() => setAuthMode('keycloak')}
-            className={`flex-1 py-1.5 rounded transition-all ${
-              authMode === 'keycloak'
-                ? 'bg-teal-600 text-white font-bold shadow-xs'
-                : 'text-slate-500 dark:text-slate-400 hover:text-ocean-900 dark:hover:text-slate-200'
-            }`}
-          >
-            Keycloak OAuth2
-          </button>
-          <button
-            onClick={() => setAuthMode('otp')}
-            className={`flex-1 py-1.5 rounded transition-all ${
-              authMode === 'otp'
-                ? 'bg-teal-600 text-white font-bold shadow-xs'
-                : 'text-slate-500 dark:text-slate-400 hover:text-ocean-900 dark:hover:text-slate-200'
-            }`}
-          >
-            Farmer Mobile OTP
-          </button>
-        </div>
-
-        {/* Error Callout */}
-        {errorMsg && (
-          <div className="p-3 bg-risk-criticalBg border border-risk-criticalBorder rounded-lg text-xs text-risk-critical font-mono text-center">
-            {errorMsg}
-          </div>
-        )}
-
-        {authMode === 'otp' ? (
-          <form onSubmit={handleVerifyOtp} className="space-y-4 font-mono text-xs">
-            <div className="space-y-1.5">
-              <label className="text-slate-600 dark:text-slate-300">Mobile Phone Number</label>
-              <input
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                className="w-full bg-surface-cardSubtle dark:bg-surface-darkCardAlt border border-surface-border dark:border-surface-darkBorder rounded-lg p-2.5 font-mono text-ocean-900 dark:text-slate-100 focus:outline-none focus:border-teal-600"
-                placeholder="+91 98765 43210"
-              />
-            </div>
-            {otpSent ? (
-              <div className="space-y-1.5">
-                <label className="text-slate-600 dark:text-slate-300">6-Digit OTP Code</label>
-                <input
-                  type="text"
-                  value={otpCode}
-                  onChange={(e) => setOtpCode(e.target.value)}
-                  className="w-full bg-surface-cardSubtle dark:bg-surface-darkCardAlt border border-surface-border dark:border-surface-darkBorder rounded-lg p-2.5 font-mono tracking-widest text-center font-bold text-teal-700 dark:text-teal-400 text-base focus:outline-none focus:border-teal-600"
-                  placeholder="1 2 3 4 5 6"
-                />
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={handleRequestOtp}
-                disabled={isLoading}
-                className="w-full py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg shadow-sm transition-all flex items-center justify-center gap-2 active:scale-95"
-              >
-                <span>Send OTP Code</span>
-              </button>
-            )}
-            {otpSent && (
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="w-full py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg shadow-sm transition-all flex items-center justify-center gap-2 active:scale-95"
-              >
-                <span>Verify OTP &amp; Login</span>
-              </button>
-            )}
-          </form>
-        ) : (
-          <form onSubmit={handleSubmit} className="space-y-4 font-mono text-xs">
-            <div className="space-y-1.5">
-              <label className="text-slate-600 dark:text-slate-300">Institutional Username</label>
-              <div className="relative">
-                <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  required
-                  className="w-full bg-surface-cardSubtle dark:bg-surface-darkCardAlt border border-surface-border dark:border-surface-darkBorder rounded-lg pl-9 pr-3 py-2.5 text-ocean-900 dark:text-slate-100 focus:outline-none focus:border-teal-600"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-slate-600 dark:text-slate-300">Keycloak Password</label>
-              <div className="relative">
-                <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  className="w-full bg-surface-cardSubtle dark:bg-surface-darkCardAlt border border-surface-border dark:border-surface-darkBorder rounded-lg pl-9 pr-3 py-2.5 text-ocean-900 dark:text-slate-100 focus:outline-none focus:border-teal-600"
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between pt-1">
-              <button
-                type="button"
-                onClick={handleFillDemo}
-                className="text-[11px] text-teal-700 dark:text-teal-400 hover:underline"
-              >
-                Fill Demo Credentials
-              </button>
-            </div>
-
+        <div className="flex rounded-lg bg-surface-cardSubtle dark:bg-surface-darkCardAlt p-1 border border-surface-border dark:border-surface-darkBorder text-sm font-semibold">
+          {(['password', 'code'] as const).map((m) => (
             <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full py-2.5 bg-ocean-900 hover:bg-ocean-800 text-white font-bold rounded-lg shadow-sm transition-all flex items-center justify-center gap-2 active:scale-95"
+              key={m}
+              onClick={() => switchTo(m)}
+              aria-pressed={mode === m}
+              className={`flex-1 py-1.5 rounded ${mode === m ? 'bg-teal-700 text-white' : ''}`}
             >
-              <span>Authenticate with Keycloak</span>
-              <ArrowRight className="w-4 h-4" />
+              {m === 'password' ? 'Username' : 'Phone code'}
             </button>
-          </form>
+          ))}
+        </div>
+
+        {error && (
+          <p role="alert" className="p-3 bg-risk-criticalBg border border-risk-criticalBorder rounded-lg text-sm text-risk-critical">
+            {error}
+          </p>
         )}
+
+        <form onSubmit={submit} className="space-y-4">
+          {mode === 'password' ? (
+            <>
+              <label className={labelClass}>
+                <span>Username</span>
+                <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required className={fieldClass} />
+              </label>
+              <label className={labelClass}>
+                <span>Password</span>
+                <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required className={fieldClass} />
+              </label>
+            </>
+          ) : (
+            <>
+              <label className={labelClass}>
+                <span>Mobile number</span>
+                <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" required readOnly={!!requestId} className={fieldClass} />
+              </label>
+              {requestId && (
+                <label className={labelClass}>
+                  <span>6-digit code from the message</span>
+                  <input value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" required autoFocus className={fieldClass} />
+                </label>
+              )}
+            </>
+          )}
+          <button type="submit" disabled={isBusy} className={`${buttonClass} w-full flex items-center justify-center gap-2`}>
+            {mode === 'code' && !requestId ? 'Send code' : 'Sign in'}
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </form>
       </div>
     </div>
   );

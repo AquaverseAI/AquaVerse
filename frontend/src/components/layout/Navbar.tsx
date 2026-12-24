@@ -59,7 +59,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const handleExportPDF = async () => {
     try {
-      const data = await reportsApi.exportReport('pdf');
+      const data = await reportsApi.request('pdf');
       alert(`Official Government PDF report queued. Job: ${data.job_id}`);
     } catch (e) {
       alert(e instanceof Error ? e.message : 'Could not queue export.');

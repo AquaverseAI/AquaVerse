@@ -20,16 +20,11 @@ import {
   Radio,
   Fish,
 } from 'lucide-react';
-import { RiskStatusBadge } from './RiskStatusBadge';
+import type { Schemas } from '../../api/client';
+import { sourceLabel } from '../../lib/parameters';
 
 export interface PondDigitalTwin3DProps {
-  pondId: string;
-  theme?: 'light' | 'dark';
-  aerationHours?: number;
-  waterExchangePct?: number;
-  feedReductionPct?: number;
-  simulatedDO?: number;
-  simulatedTAN?: number;
+  state?: Schemas['StateVector'];
   className?: string;
 }
 
@@ -123,15 +118,12 @@ function createOutdoorEnvironmentMap(renderer: THREE.WebGLRenderer, isDark: bool
 }
 
 export const PondDigitalTwin3D: React.FC<PondDigitalTwin3DProps> = ({
-  pondId,
-  theme = 'light',
-  aerationHours = 8,
-  waterExchangePct = 10,
-  feedReductionPct = 20,
-  simulatedDO = 4.6,
-  simulatedTAN = 0.52,
+  state,
   className = '',
 }) => {
+  const oxygen = state?.dissolved_oxygen_mgl ?? null;
+  const oxygenText =
+    oxygen === null ? 'Oxygen: not available' : `Oxygen: ${oxygen} mg/L (${sourceLabel[state!.sources.dissolved_oxygen_mgl]})`;
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasContainerRef = useRef<HTMLDivElement>(null);
 
@@ -175,7 +167,7 @@ export const PondDigitalTwin3D: React.FC<PondDigitalTwin3DProps> = ({
     duration: number;
   } | null>(null);
 
-  const isDark = theme === 'dark';
+  const isDark = document.documentElement.classList.contains('dark');
 
   // Smooth Camera Tween to target position & target center
   const animateCameraTo = useCallback(
@@ -330,11 +322,7 @@ export const PondDigitalTwin3D: React.FC<PondDigitalTwin3DProps> = ({
             if (name === 'watersurface' || name.includes('water')) {
               const originalWaterColor = 0x054059; // Authentic deep aquatic pond teal
               const waterColorHex =
-                simulatedDO < 3.0
-                  ? 0xdc3545 // Severe Hypoxia Alert Red
-                  : simulatedDO < 4.0
-                  ? 0xe8a33d // Caution Amber
-                  : isDark
+                isDark
                   ? 0x05374a
                   : originalWaterColor;
 
@@ -545,14 +533,11 @@ export const PondDigitalTwin3D: React.FC<PondDigitalTwin3DProps> = ({
       }
 
       // Animate Aerator Paddlewheel Rotation
-      if (aeratorPaddleRef.current && aerationHours > 0) {
-        aeratorPaddleRef.current.rotation.x += 0.09 * (aerationHours / 8);
-      }
+      if (aeratorPaddleRef.current) aeratorPaddleRef.current.rotation.x += 0.09;
 
       // Animate Aerator Spray Mist Particles
       if (sprayParticlesRef.current) {
-        if (aerationHours > 0) {
-          sprayParticlesRef.current.visible = true;
+        {
           const posAttr = sprayParticlesRef.current.geometry.attributes.position;
           const posArr = posAttr.array as Float32Array;
 
@@ -570,8 +555,6 @@ export const PondDigitalTwin3D: React.FC<PondDigitalTwin3DProps> = ({
             }
           }
           posAttr.needsUpdate = true;
-        } else {
-          sprayParticlesRef.current.visible = false;
         }
       }
 
@@ -584,7 +567,7 @@ export const PondDigitalTwin3D: React.FC<PondDigitalTwin3DProps> = ({
           } else if (ledMesh.name.toLowerCase().includes('cloud')) {
             mat.emissiveIntensity = 2.5 + Math.sin(elapsedTime * 4.5) * 1.2;
           } else if (ledMesh.name.toLowerCase().includes('alarm')) {
-            mat.emissiveIntensity = simulatedDO < 3.5 ? 4.0 + Math.sin(elapsedTime * 8) * 3.0 : 0.2;
+            mat.emissiveIntensity = 0.2;
           }
         }
       });
@@ -637,7 +620,7 @@ export const PondDigitalTwin3D: React.FC<PondDigitalTwin3DProps> = ({
       renderer.dispose();
       envRenderTarget.dispose();
     };
-  }, [isDark, aerationHours, simulatedDO, simulatedTAN]);
+  }, [isDark]);
 
   // Recalculated Camera Presets Against pond1.glb Geometry
   const handlePresetSelect = (preset: 'aerial' | 'surface' | 'probes' | 'solar' | 'aerator') => {
@@ -699,7 +682,7 @@ export const PondDigitalTwin3D: React.FC<PondDigitalTwin3DProps> = ({
           <div className="w-10 h-10 border-3 border-teal-600/30 border-t-teal-600 rounded-full animate-spin" />
           <div className="text-center">
             <p className="text-xs font-bold text-ocean-900 dark:text-teal-300 tracking-wider">
-              RENDERING DIGITAL TWIN (pond1.glb)
+              Loading the 3D pond
             </p>
             <p className="text-[11px] text-slate-500 mt-0.5">{loadProgress}% complete</p>
           </div>
@@ -729,7 +712,7 @@ export const PondDigitalTwin3D: React.FC<PondDigitalTwin3DProps> = ({
               }`}
             >
               <Activity className="w-3 h-3 text-mint-500" />
-              <span>Multi-Sensor Array: {simulatedDO.toFixed(2)} mg/L DO | pH 7.8</span>
+              <span>{oxygenText}</span>
             </div>
             <div className="w-[1.5px] h-3 bg-mint-500/80 mt-0.5 shadow-xs" />
             <div className="w-1.5 h-1.5 rounded-full bg-mint-600 ring-2 ring-mint-400/50 shadow-xs" />
@@ -759,7 +742,7 @@ export const PondDigitalTwin3D: React.FC<PondDigitalTwin3DProps> = ({
               }`}
             >
               <Sun className="w-3 h-3 text-amber-500" />
-              <span>Solar Telemetry Mast: LoRaWAN Link 99%</span>
+              <span>Solar mast</span>
             </div>
             <div className="w-[1.5px] h-3 bg-amber-500/80 mt-0.5 shadow-xs" />
             <div className="w-1.5 h-1.5 rounded-full bg-amber-600 ring-2 ring-amber-400/50 shadow-xs" />
@@ -789,7 +772,7 @@ export const PondDigitalTwin3D: React.FC<PondDigitalTwin3DProps> = ({
               }`}
             >
               <Wind className="w-3 h-3 text-teal-500" />
-              <span>Paddlewheel Aerator: {aerationHours > 0 ? `${aerationHours}h Active` : 'Off'}</span>
+              <span>Paddlewheel aerator</span>
             </div>
             <div className="w-[1.5px] h-3 bg-teal-500/80 mt-0.5 shadow-xs" />
             <div className="w-1.5 h-1.5 rounded-full bg-teal-600 ring-2 ring-teal-400/50 shadow-xs" />
@@ -810,76 +793,13 @@ export const PondDigitalTwin3D: React.FC<PondDigitalTwin3DProps> = ({
           <div className="flex flex-col items-center">
             <div className="px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold bg-white/90 dark:bg-slate-900/90 text-ocean-900 dark:text-slate-200 border border-surface-border shadow-xs flex items-center gap-1">
               <Fish className="w-2.5 h-2.5 text-teal-500" />
-              <span>Biomass: Active Schooling</span>
+              <span>Fish</span>
             </div>
             <div className="w-[1px] h-2 bg-teal-400/60 mt-0.5" />
             <div className="w-1 h-1 rounded-full bg-teal-500" />
           </div>
         </div>
       )}
-
-      {/* FIXED BOTTOM-RIGHT HUD READOUT PANEL */}
-      <div className="absolute bottom-3 right-3 z-20 w-64 hud-card rounded-xl p-3 space-y-2.5 pointer-events-auto shadow-card-elevated">
-        {/* Panel Header */}
-        <div className="flex items-center justify-between border-b border-surface-border dark:border-surface-darkBorder pb-1.5">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-mint-600 animate-pulse" />
-            <span className="font-mono text-xs font-bold text-ocean-900 dark:text-slate-100">
-              3D Digital Twin HUD
-            </span>
-          </div>
-          <span className="font-mono text-[9px] font-bold px-1.5 py-0.5 rounded bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
-            pond1.glb
-          </span>
-        </div>
-
-        {/* Target Metadata */}
-        <div className="space-y-0.5 text-[11px] font-mono">
-          <div className="flex justify-between items-center text-slate-500 dark:text-slate-400">
-            <span>Target Pond:</span>
-            <span className="font-bold text-teal-700 dark:text-teal-400">{pondId}</span>
-          </div>
-          <div className="flex justify-between items-center text-slate-500 dark:text-slate-400">
-            <span>Telemetry Status:</span>
-            <span className="font-semibold text-ocean-900 dark:text-slate-200 flex items-center gap-1">
-              <Radio className="w-3 h-3 text-mint-500 animate-pulse" /> Submerged & Live
-            </span>
-          </div>
-        </div>
-
-        {/* Live Stacked Telemetry Readout Table */}
-        <div className="pt-1 border-t border-surface-border dark:border-surface-darkBorder space-y-1 font-mono text-[11px]">
-          <div className="flex justify-between items-center p-1 rounded-md bg-surface-cardSubtle dark:bg-surface-darkCardAlt">
-            <span className="text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
-              <Activity className="w-3.5 h-3.5 text-teal-600" /> Live DO State:
-            </span>
-            <RiskStatusBadge risk={simulatedDO} blind_state={false} showValue={true} suffix="mg/L" />
-          </div>
-
-          <div className="flex justify-between items-center p-1 rounded-md bg-surface-cardSubtle dark:bg-surface-darkCardAlt">
-            <span className="text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
-              <Droplets className="w-3.5 h-3.5 text-ocean-600" /> TAN Ammonia:
-            </span>
-            <span className="font-bold text-ocean-900 dark:text-teal-300">{simulatedTAN.toFixed(2)} mg/L</span>
-          </div>
-
-          <div className="flex justify-between items-center p-1 rounded-md bg-surface-cardSubtle dark:bg-surface-darkCardAlt">
-            <span className="text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
-              <Wind className="w-3.5 h-3.5 text-teal-600" /> Aeration:
-            </span>
-            <span className="font-bold text-ocean-900 dark:text-teal-300">
-              {aerationHours > 0 ? `${aerationHours}h Active` : 'Off'}
-            </span>
-          </div>
-
-          <div className="flex justify-between items-center p-1 rounded-md bg-surface-cardSubtle dark:bg-surface-darkCardAlt">
-            <span className="text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
-              <Layers className="w-3.5 h-3.5 text-mint-600" /> Canal Exchange:
-            </span>
-            <span className="font-bold text-ocean-900 dark:text-teal-300">{waterExchangePct}% / day</span>
-          </div>
-        </div>
-      </div>
 
       {/* TOP LEFT CAMERA PRESETS BAR */}
       <div className="absolute top-3 left-3 z-20 flex items-center gap-1 hud-card p-1.5 rounded-xl">

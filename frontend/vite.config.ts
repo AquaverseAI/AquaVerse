@@ -1,9 +1,18 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
+import { rm } from 'node:fs/promises';
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      // The mock server belongs to development. It must not reach a release.
+      name: 'drop-mock-worker',
+      apply: 'build',
+      closeBundle: () => rm(path.resolve(__dirname, 'dist/mockServiceWorker.js'), { force: true }),
+    },
+  ],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
@@ -11,7 +20,6 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    host: true,
     open: true,
     proxy: {
       '/v1': {

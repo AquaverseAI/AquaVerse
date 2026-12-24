@@ -1,260 +1,140 @@
-import React, { useState, useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import Map from 'react-map-gl/maplibre';
-import DeckGL from '@deck.gl/react';
-import { ScatterplotLayer, GeoJsonLayer, ArcLayer } from '@deck.gl/layers';
+import { useNavigate } from '@tanstack/react-router';
+import Map, { Layer, MapLayerMouseEvent, Popup, Source } from 'react-map-gl/maplibre';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { MapPin, Navigation, Filter, Sparkles, Activity, Layers } from 'lucide-react';
-import { Button } from '../components/ui/button';
-import { geoApi } from '../api/client';
+import { geoApi, PondFeature, pondsApi } from '../api/client';
+import { fieldClass, labelClass } from '../components/common/Panel';
+import { Status, StatusBadge, STATUSES } from '../components/common/StatusBadge';
 
-interface DistrictMapProps {
-  selectedDistrict: string;
-  onSelectPondForDeepDive: (pondId: string) => void;
-  theme?: 'light' | 'dark';
+const STYLE = 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json';
+const TAMIL_NADU = { longitude: 78.7, latitude: 10.9, zoom: 6.3 };
+
+type Bounds = [[number, number], [number, number]];
+
+function boundsOf(ponds: PondFeature[]): Bounds | null {
+  if (!ponds.length) return null;
+  const x = ponds.map((p) => p.geometry.coordinates[0]);
+  const y = ponds.map((p) => p.geometry.coordinates[1]);
+  return [
+    [Math.min(...x), Math.min(...y)],
+    [Math.max(...x), Math.max(...y)],
+  ];
 }
 
-const MAP_STYLE_LIGHT = 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json';
-const MAP_STYLE_DARK = 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json';
+export const DistrictMap: React.FC = () => {
+  const navigate = useNavigate();
+  const [district, setDistrict] = useState('');
+  const [status, setStatus] = useState('');
+  const [hovered, setHovered] = useState<PondFeature | null>(null);
+  const [mapError, setMapError] = useState(false);
+  const ponds = useQuery({ queryKey: ['geo-ponds'], queryFn: geoApi.ponds });
+  const summaries = useQuery({ queryKey: ['summaries'], queryFn: pondsApi.summaries });
+  const clusters = useQuery({ queryKey: ['geo-clusters'], queryFn: geoApi.clusters });
 
-const INITIAL_VIEW_STATE = {
-  longitude: 76.972,
-  latitude: 10.992,
-  zoom: 11.5,
-  pitch: 45,
-  bearing: 0,
-};
-
-export const DistrictMap: React.FC<DistrictMapProps> = ({
-  selectedDistrict,
-  onSelectPondForDeepDive,
-  theme = 'light',
-}) => {
-  const isDark = theme === 'dark';
-
-  // Filters State
-  const [filterDistrict, setFilterDistrict] = useState<string>('All');
-  const [filterRisk, setFilterRisk] = useState<string>('All');
-
-  // Fetch Ponds
-  const { data: pondsData } = useQuery({
-    queryKey: ['geo-ponds', filterDistrict],
-    queryFn: () => geoApi.getPondsGeoJSON(filterDistrict !== 'All' ? { district: filterDistrict } : undefined),
-  });
-
-  // Fetch Clusters
-  const { data: clustersData } = useQuery({
-    queryKey: ['geo-clusters', filterDistrict],
-    queryFn: () => geoApi.getClustersTopology(filterDistrict !== 'All' ? { district: filterDistrict } : undefined),
-  });
-
-  // Process data & mock biomass / topology
-  const { ponds, filteredPonds, arcs } = useMemo(() => {
-    if (!pondsData?.features) return { ponds: [], filteredPonds: [], arcs: [] };
-
-    const processedPonds = pondsData.features.map((f: any) => {
-      // Mock biomass based on hash of id to keep it deterministic
-      const mockHash = f.properties.pond_name.length * 1432;
-      const biomass = (mockHash % 12000) + 3000; 
-      
-      // Map risk string to color
-      let color: [number, number, number, number] = [79, 191, 160, 200]; // Optimal (Mint)
-      if (f.properties.suppressed) color = [148, 163, 184, 150]; // Grey
-      else if (f.properties.risk_level === 'critical') color = [220, 53, 69, 200]; // Red
-      else if (f.properties.risk_level === 'high') color = [232, 163, 61, 200]; // Amber
-      else if (f.properties.risk_level === 'medium') color = [232, 163, 61, 150]; // Amber lighter
-
-      return {
-        ...f,
-        properties: {
-          ...f.properties,
-          biomass_kg: biomass,
-          color,
-        },
-      };
-    });
-
-    const filtered = processedPonds.filter((p: any) => {
-      if (filterRisk !== 'All' && p.properties.risk_level !== filterRisk.toLowerCase()) return false;
-      return true;
-    });
-
-    // Generate topological mock arcs (connecting nearby high risk ponds to downstream)
-    // We'll just randomly connect a few points to form a canal line for visual effect
-    const sorted = [...filtered].sort((a: any, b: any) => a.geometry.coordinates[1] - b.geometry.coordinates[1]);
-    const mockArcs = [];
-    for (let i = 0; i < sorted.length - 1; i++) {
-      if (i % 3 === 0) { // Connect some subset
-        const source = sorted[i];
-        const target = sorted[i+1];
-        if (source.properties.risk_score > 0.5) {
-          mockArcs.push({
-            source: source.geometry.coordinates,
-            target: target.geometry.coordinates,
-            sourceRisk: source.properties.risk_score,
-          });
-        }
-      }
-    }
-
-    return { ponds: processedPonds, filteredPonds: filtered, arcs: mockArcs };
-  }, [pondsData, filterRisk]);
-
-  const clusters = clustersData?.features || [];
-
-  // DeckGL Layers
-  const layers = [
-    // 1. Cluster Polygons (GeoJSON)
-    new GeoJsonLayer({
-      id: 'clusters-layer',
-      data: clusters,
-      pickable: true,
-      stroked: true,
-      filled: true,
-      extruded: false,
-      lineWidthMinPixels: 2,
-      getFillColor: [220, 53, 69, 40], // Light red overlay
-      getLineColor: [220, 53, 69, 150], // Red border
-      getLineWidth: 2,
-    }),
-
-    // 2. Topology Arcs (Downstream transmission paths)
-    new ArcLayer({
-      id: 'topology-arcs',
-      data: arcs,
-      getSourcePosition: (d: any) => d.source,
-      getTargetPosition: (d: any) => d.target,
-      getSourceColor: [220, 53, 69, 200],
-      getTargetColor: [232, 163, 61, 200],
-      getWidth: 2,
-    }),
-
-    // 3. Pond Markers (Scatterplot)
-    new ScatterplotLayer({
-      id: 'ponds-layer',
-      data: filteredPonds,
-      pickable: true,
-      opacity: 0.8,
-      stroked: true,
-      filled: true,
-      radiusScale: 1,
-      radiusMinPixels: 4,
-      radiusMaxPixels: 20,
-      lineWidthMinPixels: 1,
-      getPosition: (d: any) => d.geometry.coordinates,
-      // Size by biomass
-      getRadius: (d: any) => Math.sqrt(d.properties.biomass_kg) * 5, 
-      getFillColor: (d: any) => d.properties.color,
-      getLineColor: (d: any) => [255, 255, 255, 200],
-      onClick: ({ object }: any) => {
-        if (object) {
-          onSelectPondForDeepDive(object.id);
-        }
-      },
-    }),
-  ];
+  const statusById = useMemo(() => Object.fromEntries((summaries.data ?? []).map((s) => [s.pond.id, s.status])), [summaries.data]);
+  const statusOf = (pond: PondFeature): Status => statusById[pond.id] ?? 'unknown';
+  const all = ponds.data?.features ?? [];
+  const districts = useMemo(() => [...new Set(all.map((p) => p.properties.district))].sort(), [all]);
+  const shown = all.filter(
+    (p) => (!district || p.properties.district === district) && (!status || statusOf(p) === status),
+  );
+  const collection = {
+    type: 'FeatureCollection' as const,
+    features: shown.map((p) => ({
+      type: 'Feature' as const,
+      geometry: p.geometry,
+      properties: { id: p.id, colour: STATUSES[statusOf(p)].colour },
+    })),
+  };
+  const find = (event: MapLayerMouseEvent) => shown.find((p) => p.id === event.features?.[0]?.properties.id) ?? null;
+  const error = ponds.error ?? summaries.error ?? clusters.error;
+  const bounds = boundsOf(all);
 
   return (
-    <div className="relative w-full h-[calc(100vh-100px)] rounded-xl overflow-hidden border border-surface-border dark:border-surface-darkBorder shadow-sm animate-fade-in flex flex-col">
-      {/* DeckGL Map Canvas */}
-      <div className="flex-1 relative">
-        <DeckGL
-          initialViewState={INITIAL_VIEW_STATE}
-          controller={true}
-          layers={layers}
-          getTooltip={({ object }: any) => {
-            if (!object) return null;
-            if (object.properties?.pond_name) {
-              return `Pond: ${object.properties.pond_name}\nDistrict: ${object.properties.district}\nSpecies: ${object.properties.species}\nRisk: ${object.properties.risk_level.toUpperCase()} (${object.properties.risk_score.toFixed(2)})\nBiomass: ${object.properties.biomass_kg} kg`;
-            }
-            if (object.properties?.cluster_id) {
-              return `Outbreak Cluster\nPonds Affected: ${object.properties.pond_count}\nDominant Risk: ${object.properties.dominant_risk}`;
-            }
-            return null;
-          }}
-        >
-          <Map
-            mapStyle={isDark ? MAP_STYLE_DARK : MAP_STYLE_LIGHT}
-            attributionControl={false}
+    <div className="relative w-full h-[calc(100vh-100px)] rounded-xl overflow-hidden border border-surface-border dark:border-surface-darkBorder">
+      {/* Remounted once the ponds are known, to open on them. */}
+      <Map
+        key={bounds ? 'ponds' : 'empty'}
+        initialViewState={bounds ? { bounds, fitBoundsOptions: { padding: 80, maxZoom: 13 } } : TAMIL_NADU}
+        mapStyle={STYLE}
+        interactiveLayerIds={['ponds']}
+        cursor={hovered ? 'pointer' : 'grab'}
+        onMouseMove={(e) => setHovered(find(e))}
+        onClick={(e) => {
+          const pond = find(e);
+          if (pond) navigate({ to: '/ponds/$pondId', params: { pondId: pond.id } });
+        }}
+        onError={() => setMapError(true)}
+      >
+        {clusters.data && (
+          <Source id="clusters" type="geojson" data={clusters.data}>
+            <Layer id="cluster-area" type="fill" paint={{ 'fill-color': STATUSES.critical.colour, 'fill-opacity': 0.12 }} />
+            <Layer id="cluster-edge" type="line" paint={{ 'line-color': STATUSES.critical.colour, 'line-width': 2 }} />
+          </Source>
+        )}
+        <Source id="ponds" type="geojson" data={collection}>
+          <Layer
+            id="ponds"
+            type="circle"
+            paint={{
+              'circle-radius': 8,
+              'circle-stroke-width': 2,
+              'circle-stroke-color': '#ffffff',
+              'circle-color': ['get', 'colour'],
+            }}
           />
-        </DeckGL>
+        </Source>
+        {hovered && (
+          <Popup
+            longitude={hovered.geometry.coordinates[0]}
+            latitude={hovered.geometry.coordinates[1]}
+            closeButton={false}
+            offset={14}
+          >
+            <div className="space-y-1 text-sm text-slate-800">
+              <div className="font-bold">{hovered.properties.pond_name}</div>
+              <div>{hovered.properties.district}</div>
+              <StatusBadge status={statusOf(hovered)} />
+            </div>
+          </Popup>
+        )}
+      </Map>
 
-        {/* UI Control Overlay Panel */}
-        <div className="absolute top-4 left-4 z-10 w-80 bg-white/95 dark:bg-[#0A0E13]/95 backdrop-blur-md p-4 rounded-xl border border-surface-border dark:border-surface-darkBorder shadow-lg">
-          <div className="flex items-center gap-2 mb-4 pb-3 border-b border-surface-border dark:border-surface-darkBorder">
-            <Layers className="w-5 h-5 text-teal-600 dark:text-teal-400" />
-            <div>
-              <h2 className="text-sm font-bold text-ocean-900 dark:text-slate-100 font-mono tracking-tight">
-                AquaVerse Map Intelligence
-              </h2>
-              <p className="text-[10px] text-slate-500 font-sans">
-                Deck.GL HW-Accelerated Topology Rendering
-              </p>
-            </div>
-          </div>
-
-          <div className="space-y-4">
-            {/* Filter: District */}
-            <div className="space-y-1.5">
-              <label className="text-[11px] font-mono font-bold text-slate-600 dark:text-slate-400 uppercase">
-                Filter by District
-              </label>
-              <select
-                value={filterDistrict}
-                onChange={(e) => setFilterDistrict(e.target.value)}
-                className="w-full text-xs font-mono p-2 rounded-lg bg-surface-cardSubtle dark:bg-surface-darkCardAlt border border-surface-border dark:border-surface-darkBorder text-ocean-900 dark:text-slate-200 outline-none focus:ring-1 focus:ring-teal-500"
-              >
-                <option value="All">All Districts</option>
-                <option value="Coimbatore">Coimbatore</option>
-                <option value="Nagapattinam">Nagapattinam</option>
-                <option value="Tiruppur">Tiruppur</option>
-              </select>
-            </div>
-
-            {/* Filter: Risk Band */}
-            <div className="space-y-1.5">
-              <label className="text-[11px] font-mono font-bold text-slate-600 dark:text-slate-400 uppercase">
-                Filter by Risk Band
-              </label>
-              <select
-                value={filterRisk}
-                onChange={(e) => setFilterRisk(e.target.value)}
-                className="w-full text-xs font-mono p-2 rounded-lg bg-surface-cardSubtle dark:bg-surface-darkCardAlt border border-surface-border dark:border-surface-darkBorder text-ocean-900 dark:text-slate-200 outline-none focus:ring-1 focus:ring-teal-500"
-              >
-                <option value="All">All Risks</option>
-                <option value="Critical">Critical</option>
-                <option value="High">High</option>
-                <option value="Medium">Medium</option>
-                <option value="Low">Low</option>
-              </select>
-            </div>
-            
-            {/* Map Legend */}
-            <div className="pt-2">
-              <span className="text-[11px] font-mono font-bold text-slate-600 dark:text-slate-400 uppercase block mb-2">
-                Legend (Biomass Scale)
-              </span>
-              <div className="space-y-1.5 text-[10px] font-mono text-slate-600 dark:text-slate-300">
-                <div className="flex items-center gap-2">
-                  <span className="w-3 h-3 rounded-full bg-[#dc3545] border border-white" />
-                  <span>Critical Risk</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-3 h-3 rounded-full bg-[#e8a33d] border border-white" />
-                  <span>Elevated Risk</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-3 h-3 rounded-full bg-[#4fbfa0] border border-white" />
-                  <span>Optimal</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-3 h-3 rounded-full bg-slate-400 border border-white" />
-                  <span>Blind State (Suppressed)</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+      <div className="absolute top-4 left-4 w-64 bg-white/95 dark:bg-[#0A0E13]/95 p-4 rounded-xl border border-surface-border dark:border-surface-darkBorder shadow-lg space-y-3">
+        <h1 className="font-bold">Ponds on the map</h1>
+        {error && <p role="alert" className="text-sm text-risk-critical">Could not load the ponds: {error.message}</p>}
+        {ponds.data && !all.length && <p className="text-sm">No pond has a saved location yet.</p>}
+        {mapError && <p className="text-sm text-risk-critical">Part of the background map could not be loaded.</p>}
+        <label className={labelClass}>
+          <span>District</span>
+          <select value={district} onChange={(e) => setDistrict(e.target.value)} className={fieldClass}>
+            <option value="">All</option>
+            {districts.map((d) => (
+              <option key={d}>{d}</option>
+            ))}
+          </select>
+        </label>
+        <label className={labelClass}>
+          <span>Condition</span>
+          <select value={status} onChange={(e) => setStatus(e.target.value)} className={fieldClass}>
+            <option value="">All</option>
+            {Object.entries(STATUSES).map(([key, { label }]) => (
+              <option key={key} value={key}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <ul className="space-y-1 text-xs">
+          {Object.entries(STATUSES).map(([key, { label, colour }]) => (
+            <li key={key} className="flex items-center gap-2">
+              <span className="w-3 h-3 rounded-full" style={{ background: colour }} />
+              {label}
+            </li>
+          ))}
+          {!!clusters.data?.features.length && <li>Red area: ponds close together with recent alerts</li>}
+        </ul>
       </div>
     </div>
   );

@@ -1,0 +1,165 @@
+# =============================================================================
+# AquaVerse AI — Production Docker Compose
+#
+#   docker compose --env-file .env -f infra/docker-compose.prod.yml up -d --build
+#
+# Every secret comes from the env file (see .env.example); a missing one stops
+# the start. The API refuses placeholder secrets and mock SMS by itself.
+# Only Caddy is reachable from outside. Photos go to an external S3 or R2 bucket.
+# =============================================================================
+
+name: aquaverse
+
+x-app: &app
+  build:
+    context: ..
+    dockerfile: infra/Dockerfile
+  image: aquaverse-app
+  environment: &app-env
+    APP_ENV: ${APP_ENV:?set it to production or staging}
+    APP_DEBUG: "false"
+    APP_SECRET_KEY: ${APP_SECRET_KEY:?}
+    INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:?}
+    CORS_ORIGINS: '["https://${DOMAIN:?}"]'
+    # The password becomes part of a URL: use letters and digits only.
+    DATABASE_URL: postgresql+asyncpg://aquaverse:${POSTGRES_PASSWORD:?}@db:5432/aquaverse
+    REDIS_URL: redis://redis:6379/0
+    SMS_PROVIDER: twilio
+    TWILIO_VERIFY_SERVICE_SID: ${TWILIO_VERIFY_SERVICE_SID:?}
+    TWILIO_API_KEY_SID: ${TWILIO_API_KEY_SID:-}
+    TWILIO_API_KEY_SECRET: ${TWILIO_API_KEY_SECRET:-}
+    TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
+    TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
+    S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:?}
+    S3_PUBLIC_ENDPOINT_URL: ${S3_PUBLIC_ENDPOINT_URL:-${S3_ENDPOINT_URL}}
+    S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?}
+    S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?}
+    S3_BUCKET_NAME: ${S3_BUCKET_NAME:?}
+    METRICS_TOKEN: ${METRICS_TOKEN:?}
+    FCM_SERVICE_ACCOUNT_PATH: /app/certs/fcm_service_account.json
+    SENTRY_DSN: ${SENTRY_DSN:-}
+    LOG_FORMAT: json
+    LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  volumes:
+    - ../ml/artifacts:/app/ml/artifacts:ro
+    - ../certs:/app/certs:ro
+  networks: [data, edge]
+
+services:
+  db:
+    image: timescale/timescaledb-ha:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: aquaverse
+      POSTGRES_USER: aquaverse
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes:
+      - pgdata:/home/postgres/pgdata/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ../scripts/backup.sh:/usr/local/bin/backup.sh:ro
+      - ../scripts/restore_drill.sh:/usr/local/bin/restore_drill.sh:ro
+      - ${BACKUP_DIR:-../backups}:/backups
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aquaverse -d aquaverse"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # The job queue must survive a restart and must never be evicted.
+    command:
+      ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redisdata:/data
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  # Runs once per start. The API and the worker wait until it has succeeded.
+  migrate:
+    <<: *app
+    restart: "no"
+    command: ["alembic", "upgrade", "head"]
+    healthcheck:
+      disable: true
+    depends_on:
+      db: { condition: service_healthy }
+
+  app:
+    <<: *app
+    restart: unless-stopped
+    # Nothing but Caddy can reach this port, so its X-Forwarded-For is trusted.
+    command:
+      ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2",
+       "--proxy-headers", "--forwarded-allow-ips", "*"]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/v1/ready"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    depends_on: &ready
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  worker:
+    <<: *app
+    restart: unless-stopped
+    command: ["python", "-m", "arq", "app.worker.WorkerSettings"]
+    healthcheck:
+      test: ["CMD", "python", "-m", "arq", "--check", "app.worker.WorkerSettings"]
+      interval: 60s
+      timeout: 20s
+      retries: 3
+      start_period: 40s
+    depends_on: *ready
+
+  web:
+    build: ../frontend
+    image: aquaverse-web
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+    networks: [edge]
+    depends_on:
+      app: { condition: service_healthy }
+
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    restart: unless-stopped
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheusdata:/prometheus
+    secrets: [metrics_token]
+    ports:
+      - "127.0.0.1:9090:9090"
+    networks: [edge]
+
+secrets:
+  metrics_token:
+    environment: METRICS_TOKEN
+
+networks:
+  # No way in or out: only the API and the worker are on both.
+  data:
+    internal: true
+  edge:
+
+volumes:
+  pgdata:
+  redisdata:
+  caddydata:
+  prometheusdata:

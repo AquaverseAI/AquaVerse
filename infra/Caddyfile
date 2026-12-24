@@ -1,39 +1,31 @@
-{
-  ":443": {
-    "automatic_https": {
-      "disable_redirects": false
-    }
-  }
-}
+# Production reverse proxy (docker-compose.prod.yml). It is the only proxy in
+# front of the API: sign-in limits count failures per client address, which
+# Caddy passes on in X-Forwarded-For after discarding any value a client sent.
 
-# AquaVerse AI — Caddy reverse proxy config
-# Replace aquaverse.example.com with your real domain
+{$DOMAIN} {
+	encode zstd gzip
 
-aquaverse.example.com {
-    reverse_proxy app:8000
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
 
-    # Security headers
-    header {
-        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
-        X-Content-Type-Options "nosniff"
-        X-Frame-Options "DENY"
-        Referrer-Policy "strict-origin-when-cross-origin"
-        -Server
-    }
+	# /metrics is not here on purpose: Prometheus reads it inside the network.
+	handle /v1/* {
+		reverse_proxy app:8000
+	}
 
-    # Rate limit /v1/auth and /v1/ask (Caddy rate_limit plugin required)
-    # @auth_or_ask {
-    #     path /v1/auth/* /v1/ask
-    # }
-    # rate_limit @auth_or_ask 10r/m
+	handle {
+		root * /srv/dist
+		try_files {path} /index.html
+		file_server
+	}
 
-    log {
-        output stdout
-        format json
-    }
-}
-
-# Local development (no TLS)
-:8080 {
-    reverse_proxy app:8000
+	log {
+		output stdout
+		format json
+	}
 }

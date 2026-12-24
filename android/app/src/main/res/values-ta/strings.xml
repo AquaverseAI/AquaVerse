@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tool/build_strings.py. -->
+<resources>
+    <string name="widget_name">என் குளம்</string>
+    <string name="widget_description">உங்கள் குளத்தின் ஆக்சிஜனும் நிலையும்</string>
+    <string name="widget_empty">உங்கள் குளத்தை இங்கே காண AquaVerse-ஐத் திறக்கவும்.</string>
+</resources>

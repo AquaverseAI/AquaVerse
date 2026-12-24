@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tool/build_strings.py. -->
+<resources>
+    <string name="widget_name">My pond</string>
+    <string name="widget_description">Oxygen and condition of your pond</string>
+    <string name="widget_empty">Open AquaVerse to see your pond here.</string>
+</resources>

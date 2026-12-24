@@ -66,5 +66,13 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>To add photos of your pond to its record.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>To add photos of your pond to its record.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>To ask a question or add a note by speaking.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>To turn your spoken question or note into text.</string>
 </dict>
 </plist>

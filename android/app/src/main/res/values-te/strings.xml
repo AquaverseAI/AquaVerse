@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tool/build_strings.py. -->
+<resources>
+    <string name="widget_name">నా చెరువు</string>
+    <string name="widget_description">మీ చెరువు ఆక్సిజన్ మరియు పరిస్థితి</string>
+    <string name="widget_empty">మీ చెరువును ఇక్కడ చూడటానికి AquaVerse తెరవండి.</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tool/build_strings.py. -->
+<resources>
+    <string name="widget_name">मेरा तालाब</string>
+    <string name="widget_description">आपके तालाब की ऑक्सीजन और हालत</string>
+    <string name="widget_empty">अपना तालाब यहाँ देखने के लिए AquaVerse खोलें।</string>
+</resources>

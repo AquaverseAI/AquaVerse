@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The status colours of lib/core/theme/app_theme.dart, for the home-screen widget. -->
+<resources>
+    <color name="status_good">#7FDDB0</color>
+    <color name="status_good_tint">#0B3A29</color>
+    <color name="status_watch">#FFCB70</color>
+    <color name="status_watch_tint">#402B05</color>
+    <color name="status_critical">#FFB4A9</color>
+    <color name="status_critical_tint">#4A1712</color>
+    <color name="status_unknown">#9DB6C1</color>
+    <color name="status_unknown_tint">#17323F</color>
+    <color name="widget_text">#E6F0F2</color>
+    <color name="widget_text_muted">#B5C8D0</color>
+    <color name="widget_chip">#33000000</color>
+</resources>

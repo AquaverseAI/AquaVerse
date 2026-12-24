@@ -41,6 +41,8 @@ android/app/debug/
 android/app/profile/
 android/app/release/
 android/local.properties
+android/key.properties
+android/app/google-services.json
 android/.gradle/
 *.apk
 *.aab
@@ -80,3 +82,14 @@ ml/artifacts/1/
 ml/artifacts/m1_chemistry/
 ml/artifacts/m2_health/
 ml/artifacts/m3_production/
+
+# Database dumps hold personal data
+/backups/
+
+# Keys and service accounts
+/certs/*
+!/certs/.gitkeep
+*service-account*.json
+*service_account*.json
+*.jks
+*.keystore

@@ -1,0 +1,16 @@
+# Secrets and everything the server image does not need.
+.git
+.env
+.env.*
+!.env.example
+certs
+backups
+**/__pycache__
+**/.venv
+**/node_modules
+frontend
+android
+ios
+build
+.dart_tool
+assets

@@ -1,103 +1,85 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../models/models.dart';
 import '../../storage/secure_token_storage.dart';
 
-/// Handles authentication by attaching JWT tokens to every request
-class AuthInterceptor extends QueuedInterceptor {
-  final FlutterSecureStorage secureStorage;
-  final SharedPreferences preferences;
-  late final SecureTokenStorage _tokenStorage;
+/// Adds the access token, and on a 401 refreshes once and repeats the request.
+class AuthInterceptor extends Interceptor {
+  AuthInterceptor({required this.storage, required this.plainDio, this.onSessionEnded});
 
-  AuthInterceptor({
-    required this.secureStorage,
-    required this.preferences,
-  }) {
-    _tokenStorage = SecureTokenStorage(
-      secureStorage: secureStorage,
-      preferences: preferences,
-    );
+  static const _retried = 'auth_retried';
+  static const _publicPaths = {
+    '/v1/auth/otp/request',
+    '/v1/auth/otp/verify',
+    '/v1/auth/token/refresh',
+    '/v1/auth/logout',
+  };
+
+  final SecureTokenStorage storage;
+
+  /// Same base URL, no interceptors: used for the refresh and the repeat.
+  final Dio plainDio;
+
+  /// Called only when the server says the session is over.
+  final Future<void> Function()? onSessionEnded;
+
+  Future<String?>? _refreshing;
+
+  @override
+  Future<void> onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
+    if (!_publicPaths.contains(options.path)) {
+      final session = await storage.read();
+      if (session != null) options.headers['Authorization'] = 'Bearer ${session.accessToken}';
+    }
+    handler.next(options);
   }
 
   @override
-  Future<void> onRequest(
-    RequestOptions options,
-    RequestInterceptorHandler handler,
-  ) async {
-    // Skip auth for public endpoints
-    if (_isPublicEndpoint(options.path)) {
-      return handler.next(options);
+  Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
+    final request = err.requestOptions;
+    if (err.response?.statusCode != 401 ||
+        _publicPaths.contains(request.path) ||
+        request.extra[_retried] == true) {
+      return handler.next(err);
     }
-
     try {
-      final token = await _tokenStorage.getAccessToken();
-      if (token != null) {
-        options.headers['Authorization'] = 'Bearer $token';
-      }
-    } catch (e) {
-      // If token retrieval fails, continue without auth
-      // The error interceptor will handle 401s
+      final token = await _freshToken(request.headers['Authorization'] as String?);
+      if (token == null) return handler.next(err);
+      request.headers['Authorization'] = 'Bearer $token';
+      request.extra[_retried] = true;
+      handler.resolve(await plainDio.fetch<dynamic>(request));
+    } on DioException catch (e) {
+      handler.next(e);
     }
-
-    return handler.next(options);
   }
 
-  @override
-  Future<void> onError(
-    DioException err,
-    ErrorInterceptorHandler handler,
-  ) async {
-    // Handle 401 Unauthorized
-    if (err.response?.statusCode == 401) {
-      try {
-        // Try to refresh token
-        final refreshed = await _attemptTokenRefresh();
-        if (refreshed) {
-          // Retry the original request
-          final retryOptions = err.requestOptions;
-          final token = await _tokenStorage.getAccessToken();
-          retryOptions.headers['Authorization'] = 'Bearer $token';
-          return handler.resolve(await Dio().request(
-            retryOptions.path,
-            options: Options(
-              method: retryOptions.method,
-              headers: retryOptions.headers,
-            ),
-            data: retryOptions.data,
-            queryParameters: retryOptions.queryParameters,
-          ));
-        }
-      } catch (e) {
-        // Token refresh failed, let error pass through
-      }
-    }
-
-    return handler.next(err);
+  /// A token newer than the one that failed, or null if the session is over.
+  /// Throws when the refresh could not be attempted, e.g. offline.
+  Future<String?> _freshToken(String? failedHeader) async {
+    final session = await storage.read();
+    if (session == null) return null;
+    if ('Bearer ${session.accessToken}' != failedHeader) return session.accessToken;
+    return _refreshing ??= _refresh(session.refreshToken).whenComplete(() => _refreshing = null);
   }
 
-  Future<bool> _attemptTokenRefresh() async {
+  Future<String?> _refresh(String refreshToken) async {
     try {
-      final refreshToken = await _tokenStorage.getRefreshToken();
-      if (refreshToken == null) {
-        return false;
-      }
-
-      // In a real app, call /v1/auth/refresh endpoint
-      // For now, we'll just clear credentials on 401
-      // This requires implementing token refresh endpoint in the backend
-      return false;
-    } catch (e) {
-      return false;
+      final res = await plainDio.post<Map<String, dynamic>>(
+        '/v1/auth/token/refresh',
+        data: {'refresh_token': refreshToken},
+      );
+      final tokens = SessionTokens.fromJson(res.data!);
+      await storage.saveTokens(tokens);
+      return tokens.accessToken;
+    } on DioException catch (e) {
+      if (e.response?.statusCode != 401) rethrow;
+      // Another isolate may have refreshed with the same token first.
+      final current = await storage.read();
+      if (current != null && current.refreshToken != refreshToken) return current.accessToken;
+      await onSessionEnded?.call();
+      return null;
     }
-  }
-
-  bool _isPublicEndpoint(String path) {
-    final publicEndpoints = [
-      '/v1/auth/otp/request',
-      '/v1/auth/otp/verify',
-      '/v1/auth/token',
-      '/v1/health',
-    ];
-    return publicEndpoints.any((endpoint) => path.contains(endpoint));
   }
 }

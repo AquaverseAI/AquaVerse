@@ -9,597 +9,1041 @@ class AppLocalizationsTa extends AppLocalizations {
   AppLocalizationsTa([String locale = 'ta']) : super(locale);
 
   @override
-  String get appTitle => 'AquaVerse AI';
-
-  @override
-  String get betterDecisionsBetterHarvest =>
-      'சிறந்த முடிவுகள், சிறந்த விளைச்சல்';
+  String get tagline => 'சரியான முடிவு, சிறந்த அறுவடை';
 
   @override
   String get getStarted => 'தொடங்குங்கள்';
 
   @override
-  String get navToday => 'இன்று';
+  String get continueBtn => 'தொடரவும்';
 
   @override
-  String get navLog => 'குளத்து சோதனை';
-
-  @override
-  String get navAsk => 'AI-ஐ கேளுங்கள்';
-
-  @override
-  String get navAlerts => 'எச்சரிக்கைகள்';
-
-  @override
-  String get navCrop => 'பயிர்ப் பருவம்';
-
-  @override
-  String get navProfile => 'சுயவிவரம்';
-
-  @override
-  String get navSettings => 'அமைப்புகள்';
-
-  @override
-  String get signOut => 'வெளியேறு';
-
-  @override
-  String get back => 'பின்னே';
-
-  @override
-  String get cancel => 'ரத்துசெய்';
-
-  @override
-  String get confirm => 'உறுதிப்படுத்து';
+  String get cancel => 'ரத்து செய்';
 
   @override
   String get save => 'சேமி';
 
   @override
-  String get retry => 'மீண்டும் முயற்சி';
+  String get retry => 'மீண்டும் முயலவும்';
 
   @override
-  String get loading => 'ஏற்றுகிறது…';
+  String optional(String label) {
+    return '$label (விருப்பம்)';
+  }
 
   @override
-  String get unknown => 'தெரியவில்லை';
+  String get yes => 'ஆம்';
 
   @override
-  String get selectLanguage => 'மொழியைத் தேர்ந்தெடுக்கவும்';
+  String get no => 'இல்லை';
 
   @override
-  String get selectLanguageSubtitle =>
-      'உங்கள் விருப்பமான மொழியைத் தேர்வு செய்யுங்கள்';
+  String get navToday => 'இன்று';
 
   @override
-  String get continueBtn => 'தொடரவும்';
+  String get navPonds => 'குளம்';
 
   @override
-  String get phoneNumberLabel => 'கைபேசி எண்';
+  String get navPhoto => 'படம்';
 
   @override
-  String get phoneNumberHint => '10 இலக்க கைபேசி எண்ணை உள்ளிடவும்';
+  String get navAsk => 'Aqua AI';
 
   @override
-  String get roleSelectionTitle => 'நீங்கள் யார்?';
+  String get navCrop => 'பயிர்';
 
   @override
-  String get roleSelectionSubtitle =>
-      'தொடங்குவதற்கு உங்கள் பாத்திரத்தைத் தேர்ந்தெடுக்கவும்';
+  String get navOverview => 'சுருக்கம்';
 
   @override
-  String get roleLabel => 'நான் ஒரு…';
+  String get navFarms => 'பண்ணை';
+
+  @override
+  String get navTriage => 'அவசரம்';
+
+  @override
+  String get navVisits => 'வருகை';
+
+  @override
+  String get navAssistant => 'Aqua AI';
+
+  @override
+  String get welcomeTitle => 'குளத்தின் நிலையை முன்கூட்டியே அறியுங்கள்';
+
+  @override
+  String get welcomeBody =>
+      'இறால், மீன் குளங்களுக்கான அளவீடுகள், எச்சரிக்கைகள், ஆலோசனைகள். இணையம் இல்லாமலும் இயங்கும்.';
+
+  @override
+  String get languageTitle => 'மொழியைத் தேர்ந்தெடுங்கள்';
+
+  @override
+  String get languageNote => 'இதை அமைப்புகளில் பிறகு மாற்றலாம்.';
+
+  @override
+  String get introTitle => 'இந்தச் செயலி என்ன செய்கிறது';
+
+  @override
+  String get intro1 =>
+      'குளத்தின் சென்சார்கள் அளவீடுகளை அனுப்பும். நீங்கள் தண்ணீரைப் படம் எடுத்தால் போதும்; அது இந்தப் போனில் இருந்து, இணையம் கிடைத்ததும் அனுப்பப்படும்.';
+
+  @override
+  String get intro2 =>
+      'எந்தக் குளத்தை முதலில் கவனிக்க வேண்டும் என்று காணுங்கள். சமீபத்திய அளவீடு இல்லையென்றால் செயலி அதைச் சொல்லும்.';
+
+  @override
+  String get intro3 =>
+      'உங்கள் மொழியில் பேசிக் கேளுங்கள். பதில்கள் உங்கள் குளத்தின் பதிவுகளைக் கொண்டே தரப்படும்.';
+
+  @override
+  String get listen => 'கேளுங்கள்';
+
+  @override
+  String get stopListening => 'நிறுத்து';
+
+  @override
+  String get roleTitle => 'நீங்கள் யார்?';
 
   @override
   String get roleFarmer => 'விவசாயி';
 
   @override
-  String get farmerSublabel =>
-      'உங்கள் குளத்தை நிர்வகித்து தினசரி பரிந்துரைகளைப் பெறுங்கள்';
+  String get roleFarmerHint => 'என் குளங்களை நானே கவனிக்கிறேன்';
 
   @override
-  String get roleOfficer => 'விரிவாக்க அலுவலர்';
+  String get roleOfficer => 'மீன்வள விரிவாக்க அலுவலர்';
 
   @override
-  String get officerSublabel =>
-      'பல குளங்களை மேற்பார்வையிட்டு கள ஆய்வுகளைப் பதிவு செய்யுங்கள்';
+  String get roleOfficerHint => 'விவசாயிகளைச் சந்தித்து ஆலோசனை தருகிறேன்';
 
   @override
-  String get selectRolePrompt => 'தொடர ஒரு பாத்திரத்தைத் தேர்ந்தெடுக்கவும்';
+  String get officerNote =>
+      'அலுவலர் கணக்குகளை உங்கள் துறை உருவாக்கும். அவர்கள் பதிவு செய்த எண்ணில் உள்நுழையுங்கள்.';
 
   @override
-  String get selectedRoleLabel => 'தேர்ந்தெடுக்கப்பட்ட பாத்திரம்';
+  String get phoneTitle => 'உங்கள் மொபைல் எண்ணில் உள்நுழையுங்கள்';
 
   @override
-  String get changeRole => 'மாற்று';
+  String get phoneLabel => 'மொபைல் எண்';
 
   @override
-  String get phoneTitle => 'உங்கள் கைபேசி எண்ணை உள்ளிடவும்';
+  String get phoneNote => 'SMS மூலம் 6 இலக்கக் குறியீடு அனுப்புவோம்.';
 
   @override
-  String get phoneSubtitle =>
-      'இந்த எண்ணுக்கு சரிபார்ப்புக் குறியீட்டை அனுப்புவோம்';
+  String get phoneInvalid =>
+      '6, 7, 8 அல்லது 9-ல் தொடங்கும் 10 இலக்க எண்ணை உள்ளிடுங்கள்.';
 
   @override
-  String get phoneValidationError => 'சரியான 10 இலக்க கைபேசி எண்ணை உள்ளிடவும்';
+  String get sendCode => 'குறியீடு அனுப்பு';
 
   @override
-  String get sendOtp => 'OTP அனுப்பு';
+  String get codeTitle => 'குறியீட்டை உள்ளிடுங்கள்';
 
   @override
-  String get otpTitle => 'OTP சரிபார்க்கவும்';
-
-  @override
-  String get otpSubtitle =>
-      'இந்த எண்ணுக்கு அனுப்பப்பட்ட 6 இலக்கக் குறியீட்டை உள்ளிடவும்';
-
-  @override
-  String get otpHint => '6 இலக்க OTP';
-
-  @override
-  String get verifyOtp => 'சரிபார்க்க';
-
-  @override
-  String get resendOtp => 'OTP மீண்டும் அனுப்பு';
-
-  @override
-  String resendIn(int seconds) {
-    return '$secondsவி-ல் மீண்டும் அனுப்பு';
+  String codeSentTo(String phone) {
+    return '$phone எண்ணுக்கு அனுப்பப்பட்டது';
   }
 
   @override
-  String get otpExpired => 'OTP காலாவதியானது. புதிய ஒன்றைக் கோருங்கள்.';
+  String get codeWrong => 'குறியீடு தவறு அல்லது காலாவதியாகிவிட்டது.';
 
   @override
-  String get otpInvalid => 'தவறான OTP. மீண்டும் முயற்சிக்கவும்.';
+  String get verify => 'உள்நுழை';
 
   @override
-  String get authError =>
-      'அங்கீகரிப்பு தோல்வியுற்றது. மீண்டும் முயற்சிக்கவும்.';
+  String get resend => 'புதிய குறியீடு அனுப்பு';
 
   @override
-  String get networkError =>
-      'இணைய இணைப்பு இல்லை. இணைப்பை சரிபார்த்து மீண்டும் முயற்சிக்கவும்.';
+  String resendIn(int n) {
+    return '$n வினாடியில் புதிய குறியீடு';
+  }
 
   @override
-  String get sessionExpired => 'உங்கள் அமர்வு காலாவதியானது. மீண்டும் உள்நுழைக.';
+  String get changeNumber => 'எண்ணை மாற்று';
 
   @override
-  String get vanakkam => 'வணக்கம்,';
+  String demoCode(String code) {
+    return 'டெமோ சர்வர்; SMS அனுப்பப்படவில்லை. குறியீடு: $code';
+  }
 
   @override
-  String get overallPondRisk => 'ஒட்டுமொத்தக் குளத்து அபாய நிலை';
+  String get sessionExpired =>
+      'நீங்கள் வெளியேற்றப்பட்டீர்கள். மீண்டும் உள்நுழையுங்கள்; இந்தப் போனில் சேமித்த பதிவுகள் அப்படியே உள்ளன.';
 
   @override
-  String get lowRisk => 'குறைந்த அபாயம்';
+  String get failOffline =>
+      'இணைப்பு இல்லை. மொபைல் டேட்டா அல்லது Wi-Fi-ஐச் சரிபாருங்கள்.';
 
   @override
-  String get mediumRisk => 'நடுத்தர அபாயம்';
+  String get failServer =>
+      'சர்வர் சரியாகப் பதிலளிக்கவில்லை. சில நிமிடங்களில் மீண்டும் முயலுங்கள்.';
 
   @override
-  String get highRisk => 'அதிக அபாயம்';
+  String get failBusy =>
+      'பல முறை முயன்றுவிட்டீர்கள். சிறிது நேரம் கழித்து முயலுங்கள்.';
 
   @override
-  String get lowRiskDesc =>
-      'குளத்தின் சூழல் பாதுகாப்பாகவும் வளர்ப்பிற்கு உகந்ததாகவும் உள்ளது.';
+  String get failForbidden => 'இந்தக் கணக்கிற்கு அனுமதி இல்லை.';
 
   @override
-  String get mediumRiskDesc =>
-      'அளவீடுகளில் சிறிய மாற்றம். இன்று உன்னிப்பாகக் கவனிக்கவும்.';
+  String get failConflict => 'வேறொருவர் இதை முன்பே மாற்றிவிட்டார்.';
 
   @override
-  String get highRiskDesc =>
-      'கவனம் தேவை. சுற்றுப்புற சூழல் உடனடி குளத்து சோதனை தேவைப்படுகிறது.';
+  String get failInvalid => 'சர்வர் இந்த விவரங்களை ஏற்கவில்லை.';
 
   @override
-  String get latestParameters => 'சமீபத்திய நீர் அளவீடுகள்';
+  String get failNotFound => 'இது இப்போது இல்லை.';
 
   @override
-  String get fieldCheck => 'நேரடிச் சோதனை';
+  String get profileTitle => 'உங்களைப் பற்றி';
 
   @override
-  String get recentEvents => 'சமீபத்திய நிகழ்வுகள்';
+  String get profileWhy =>
+      'உங்கள் பெயரும் ஊரும் அலுவலருக்குத் தெரியும். மாவட்ட எச்சரிக்கைகள் உங்கள் மாவட்டத்தைப் பொறுத்தவை.';
 
   @override
-  String get todayFarmAction => 'இன்றைய பண்ணை நடவடிக்கை';
+  String get name => 'பெயர்';
 
   @override
-  String get pondHealthIndex => 'குளத்தின் ஆரோக்கிய நிலை';
+  String get village => 'ஊர்';
 
   @override
-  String get doForecastChart => 'ஆக்சிஜன் கணிப்பு';
+  String get district => 'மாவட்டம்';
 
   @override
-  String get feedRecommendation => 'தீவனப் பரிந்துரை';
+  String get required => 'இதை நிரப்பவும்.';
 
   @override
-  String get sensorReadings => 'சென்சார் அளவீடுகள்';
+  String get restrictedTitle => 'இந்தக் கணக்கால் செயலியைப் பயன்படுத்த முடியாது';
 
   @override
-  String get waterQualityGood => 'நீரின் தரம் சிறப்பாக உள்ளது';
+  String get restrictedBody =>
+      'இந்தச் செயலி விவசாயிகளுக்கும் விரிவாக்க அலுவலர்களுக்கும் உரியது. உங்கள் கணக்கின் பொறுப்பைச் சரிபார்க்கத் துறையிடம் கேளுங்கள்.';
 
   @override
-  String get advisories => 'பண்ணை ஆலோசனைகள்';
+  String get statusGood => 'நன்று';
 
   @override
-  String get noAdvisories => 'இன்று ஆலோசனைகள் இல்லை';
+  String get statusWatch => 'கவனம்';
 
   @override
-  String get offlineNotice => 'பதில்களைப் பெற இணைய இணைப்பு தேவை.';
+  String get statusCritical => 'உடனே செயல்படு';
 
   @override
-  String get pullToRefresh => 'புதுப்பிக்க இழுக்கவும்';
+  String get statusUnknown => 'தெரியவில்லை';
 
   @override
-  String get dataUnavailable => 'தரவு கிடைக்கவில்லை';
+  String get statusGoodLine => 'சமீபத்திய அளவீடுகள் வரம்புக்குள் உள்ளன.';
 
   @override
-  String get blindState => 'மதிப்பீட்டிற்கு போதுமான தரவு இல்லை';
+  String get statusWatchLine =>
+      'ஒரு அளவீடு வரம்பை நெருங்குகிறது அல்லது தாண்டியுள்ளது. விரைவில் மீண்டும் பாருங்கள்.';
 
   @override
-  String get blindStateDetail =>
-      'பரிந்துரைகளை மேம்படுத்த குளம் தரவை பதிவிடுங்கள்.';
+  String get statusCriticalLine =>
+      'ஒரு அளவீடு பாதுகாப்பு வரம்பைத் தாண்டிவிட்டது. உடனே குளத்திற்குச் செல்லுங்கள்.';
 
   @override
-  String get pondCheckTitle => 'குளத்து சோதனை';
+  String get statusUnknownLine =>
+      'சமீபத்திய சென்சார் அளவீடு இல்லை; அதனால் நிலை தெரியவில்லை.';
 
   @override
-  String get feedGiven => 'கொடுக்கப்பட்ட தீவனம் (கிகி)';
+  String get oxygen => 'ஆக்சிஜன்';
 
   @override
-  String get feedGivenHint => 'கிகி-யில் அளவை உள்ளிடவும்';
+  String get ph => 'pH';
 
   @override
-  String get mortality => 'இறப்பு எண்ணிக்கை';
+  String get temperature => 'நீர் வெப்பநிலை';
 
   @override
-  String get mortalityHint => 'இறந்த மீன்களின் எண்ணிக்கை';
+  String get salinity => 'உப்புத்தன்மை';
 
   @override
-  String get feedTray => 'தீவன தட்டு நிலை';
+  String get ammonia => 'அம்மோனியா';
 
   @override
-  String get feedTrayEmpty => 'காலி — மீன்கள் எல்லாம் சாப்பிட்டன';
+  String get turbidity => 'கலங்கல்';
 
   @override
-  String get feedTraySome => 'சிறிது மிச்சம்';
+  String limitLabel(String value) {
+    return 'வரம்பு $value';
+  }
 
   @override
-  String get feedTrayFull => 'நிறைந்துள்ளது — மீன்கள் சாப்பிடவில்லை';
+  String oxygenBelowLimit(String limit, String species) {
+    return '$species வகைக்கான $limit mg/L வரம்பை விடக் குறைவு. ஏரேட்டரை இயக்குங்கள்; தீவனம் போடாதீர்கள்.';
+  }
 
   @override
-  String get waterColor => 'நீரின் தோற்றம்';
+  String get justNow => 'இப்போது';
 
   @override
-  String get waterColorGood => 'நல்லது (பச்சை/தெளிவு)';
+  String minutesAgo(int n) {
+    return '$n நிமிடம் முன்';
+  }
 
   @override
-  String get waterColorMuddy => 'கலங்கல் / பழுப்பு';
+  String hoursAgo(int n) {
+    return '$n மணி நேரம் முன்';
+  }
 
   @override
-  String get waterColorFoamy => 'நுரை / அசாதாரணம்';
+  String daysAgo(int n) {
+    return '$n நாள் முன்';
+  }
 
   @override
-  String get notes => 'கவனிப்புகள் (விரும்பினால்)';
+  String get sourceManual => 'கையால் பதிவு';
 
   @override
-  String get notesHint => 'எந்த அசாதாரண கவனிப்புகளும்…';
+  String get sourceSensor => 'சென்சார்';
 
   @override
-  String get addPhoto => 'புகைப்படம் சேர்';
+  String get sourceImport => 'இறக்குமதி';
 
   @override
-  String get submitLog => 'சமர்ப்பி';
+  String get sourceSimulated => 'மாதிரி தரவு';
 
   @override
-  String get logSaved => 'பதிவு சேமிக்கப்பட்டது';
+  String get simulatedBanner => 'மாதிரி தரவு; உண்மையான குளத்தின் அளவீடு அல்ல';
 
   @override
-  String get logQueued => 'ஆஃப்லைன் சேமிப்பு — இணைக்கும்போது ஒத்திசைக்கும்';
+  String offlineSince(String time) {
+    return 'இணைப்பு இல்லை. கடைசியாகப் புதுப்பித்தது $time.';
+  }
 
   @override
-  String get logError => 'பதிவை சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+  String get offlineNever =>
+      'இணைப்பு இல்லை. இன்னும் எதுவும் பதிவிறக்கப்படவில்லை.';
 
   @override
-  String get dissolvedOxygen => 'கரைந்த ஆக்சிஜன் (mg/L)';
+  String updatedAt(String time) {
+    return 'புதுப்பித்தது $time';
+  }
 
   @override
-  String get pHLevel => 'pH நிலை';
+  String get updating => 'புதுப்பிக்கிறது…';
 
   @override
-  String get temperature => 'நீர் வெப்பநிலை (°C)';
+  String get updateFailed => 'புதுப்பிக்க முடியவில்லை. மீண்டும் முயலும்.';
 
   @override
-  String get salinity => 'உவர்ப்புத்தன்மை (ppt)';
+  String waitingCount(int n) {
+    return '$n அனுப்பக் காத்திருக்கிறது';
+  }
 
   @override
-  String get ammonia => 'அமோனியா (mg/L)';
+  String refusedCount(int n) {
+    return '$n ஏற்கப்படவில்லை';
+  }
 
   @override
-  String get askTitle => 'அக்வா AI-ஐ கேளுங்கள்';
+  String get waiting => 'அனுப்பக் காத்திருக்கிறது';
 
   @override
-  String get tapToAsk => 'கோளத்தைத் தொட்டு உங்கள் கேள்வியைப் பேசுங்கள்';
+  String get refused => 'ஏற்கப்படவில்லை';
 
   @override
-  String get listeningText => 'கேட்கிறது… இப்போது பேசுங்கள்';
+  String greeting(String name) {
+    return 'வணக்கம், $name';
+  }
 
   @override
-  String get thinkingText => 'உங்கள் கேள்வியை செயலாக்குகிறது…';
+  String get otherPonds => 'மற்ற குளங்கள்';
 
   @override
-  String get responsePrompt => 'புதிய கேள்விக்கு கோளத்தைத் தொடவும்';
+  String get tasksTitle => 'உங்கள் அலுவலரிடமிருந்து';
 
   @override
-  String get typeQuestion => 'உங்கள் கேள்வியைத் தட்டச்சு செய்க…';
+  String get markDone => 'முடிந்தது எனக் குறி';
 
   @override
-  String get recentQuestions => 'சமீபத்திய கேள்விகள்';
+  String get cannotDo => 'இதைச் செய்ய இயலாது';
 
   @override
-  String get aquaAnswer => 'அக்வாவின் பதில்';
+  String get adviceTitle => 'உங்கள் மாவட்டத்திற்கான ஆலோசனை';
 
   @override
-  String get callOfficer => 'விரிவாக்க அலுவலரை அழைக்கவும்';
+  String get noPonds => 'இன்னும் குளம் இல்லை';
 
   @override
-  String get askOffline => 'Ask AI-க்கு இணைய இணைப்பு தேவை.';
+  String get noPondsBody =>
+      'சென்சார் அளவீடுகளைக் காண உங்கள் குளத்தைச் சேர்க்கவும்.';
 
   @override
-  String get audioUnavailable => 'குரல் வழிகாட்டல் இல்லை';
+  String get noPondsOfficer =>
+      'உங்களுக்குக் குளங்கள் ஒதுக்கப்படவில்லை. மாவட்டத்தை அமைக்கத் துறையிடம் கேளுங்கள்.';
 
   @override
-  String get sampleQuery1 => 'இன்று மீன்களுக்கு எவ்வளவு தீவனம் போட வேண்டும்?';
+  String get addPond => 'குளம் சேர்';
 
   @override
-  String get sampleQuery2 =>
-      'ஆக்சிஜன் 4 mg/L கீழே குறைந்தால் என்ன செய்ய வேண்டும்?';
+  String get pondName => 'குளத்தின் பெயர்';
 
   @override
-  String get sampleQuery3 => 'மழைக்காலத்தில் pH சமநிலை பராமரிப்பது எப்படி?';
+  String get species => 'இனம்';
 
   @override
-  String get sampleQuery4 => 'அமோனியா அளவை எவ்வாறு கட்டுப்படுத்துவது?';
+  String get speciesVannamei => 'வனாமி இறால்';
+
+  @override
+  String get speciesTilapia => 'கிஃப்ட் திலேப்பியா';
+
+  @override
+  String get speciesMagur => 'நாட்டுக் கெளுத்தி (மாகூர்)';
+
+  @override
+  String get areaHectares => 'பரப்பு (ஹெக்டேர்)';
+
+  @override
+  String get depthMeters => 'ஆழம் (மீட்டர்)';
+
+  @override
+  String get checkPond => 'தண்ணீரைப் படம் எடு';
+
+  @override
+  String get readings => 'சமீபத்திய அளவீடுகள்';
+
+  @override
+  String get notMeasured => 'அளவிடவில்லை';
+
+  @override
+  String get oxygenChart => 'கடந்த 3 நாட்களில் ஆக்சிஜன்';
+
+  @override
+  String get chartEmpty => 'கடந்த 3 நாட்களில் ஆக்சிஜன் அளவீடு இல்லை.';
+
+  @override
+  String get forecastTitle =>
+      'அடுத்த 24 மணி நேரத்தில் எதிர்பார்க்கும் குறைந்த ஆக்சிஜன்';
+
+  @override
+  String forecastRange(String low, String high, String time) {
+    return '$low முதல் $high mg/L வரை, சுமார் $time';
+  }
+
+  @override
+  String get forecastNote =>
+      'இந்தக் குளத்தின் முந்தைய அளவீடுகளைக் கொண்ட மதிப்பீடு. நேரடி அளவீட்டுக்கு மாற்றல்ல.';
+
+  @override
+  String get forecastNone =>
+      'கணிப்பு இல்லை. கூடுதல் ஆக்சிஜன் அளவீடுகள் அல்லது இணைப்பு தேவை.';
+
+  @override
+  String get riskTitle => 'நோய் அழுத்த அபாயம்';
+
+  @override
+  String get riskLow => 'குறைவு';
+
+  @override
+  String get riskMedium => 'நடுத்தரம்';
+
+  @override
+  String get riskHigh => 'அதிகம்';
+
+  @override
+  String get riskNone => 'சமீபத்திய அளவீடுகள் இல்லாமல் மதிப்பிட முடியாது.';
+
+  @override
+  String get riskNote =>
+      'குளத்தின் அளவீடுகளைக் கொண்டு சர்வரில் உள்ள ஆபத்து மாதிரி கணித்தது.';
+
+  @override
+  String get feed7d => 'தீவனம், கடந்த 7 நாள்';
+
+  @override
+  String get deaths7d => 'இறப்பு, கடந்த 7 நாள்';
+
+  @override
+  String get notRecorded => 'பதிவு இல்லை';
+
+  @override
+  String get history => 'பதிவுகள்';
+
+  @override
+  String get historyEmpty => 'இன்னும் பதிவு இல்லை.';
+
+  @override
+  String get callFarmer => 'விவசாயியை அழை';
+
+  @override
+  String get callFailed => 'இந்தப் போனில் அழைக்க முடியவில்லை.';
+
+  @override
+  String get photoTitle => 'தண்ணீர் படம்';
+
+  @override
+  String get choosePond => 'எந்தக் குளம்?';
+
+  @override
+  String get pond => 'குளம்';
+
+  @override
+  String get sectionFeed => 'தீவனம்';
+
+  @override
+  String get sectionDeaths => 'இறப்பு';
+
+  @override
+  String get tray => 'தீவனத் தட்டு';
+
+  @override
+  String get trayEmpty => 'காலி';
+
+  @override
+  String get trayPartial => 'சிறிது மீதம்';
+
+  @override
+  String get trayFull => 'உண்ணவில்லை';
+
+  @override
+  String get notes => 'குறிப்பு';
+
+  @override
+  String get takePhoto => 'படம் எடு';
+
+  @override
+  String get takeAgain => 'மீண்டும் எடு';
+
+  @override
+  String get sendPhoto => 'படத்தை அனுப்பு';
+
+  @override
+  String get photoNote =>
+      'படம் அந்த நேரத்தின் சென்சார் அளவீடுகளுடன் சேர்த்து வைக்கப்படும்; நீங்களும் உங்கள் அலுவலரும் பார்க்கலாம். படத்தை வைத்துச் செயலி தண்ணீரை மதிப்பிடாது.';
+
+  @override
+  String get photosTitle => 'தண்ணீர் படங்கள்';
+
+  @override
+  String get photosEmpty => 'இன்னும் படங்கள் இல்லை.';
+
+  @override
+  String get photosFailed =>
+      'அனுப்பிய படங்களைக் காட்ட முடியவில்லை. இணையம் தேவை.';
+
+  @override
+  String get photoNoReadings => 'அந்த நேரத்தில் சென்சார் அளவீடு இல்லை.';
+
+  @override
+  String get photoFailed => 'படத்தைத் திறக்க முடியவில்லை.';
+
+  @override
+  String get savedOnPhone =>
+      'இந்தப் போனில் சேமிக்கப்பட்டது. இணைப்பு கிடைத்ததும் அனுப்பப்படும்.';
+
+  @override
+  String outOfRange(String min, String max) {
+    return '$min முதல் $max வரை இருக்க வேண்டும்.';
+  }
+
+  @override
+  String get numberInvalid => 'ஒரு எண்ணை உள்ளிடுங்கள்.';
+
+  @override
+  String get askTitle => 'Aqua AI';
+
+  @override
+  String get askHint => 'கேள்வியைத் தட்டச்சு செய்யுங்கள்';
+
+  @override
+  String get askSend => 'கேள்';
+
+  @override
+  String get askTapToSpeak => 'தொட்டுப் பேசுங்கள்';
+
+  @override
+  String get listening => 'கேட்கிறது…';
+
+  @override
+  String get thinking => 'பதிவுகளைப் பார்க்கிறது…';
+
+  @override
+  String get askOxygen => 'இன்றிரவு ஆக்சிஜன் போதுமா?';
+
+  @override
+  String get askFeed => 'இன்று எவ்வளவு தீவனம் போடலாம்?';
+
+  @override
+  String get askDeaths => 'இறப்பு ஏற்படுகிறது. என்ன செய்வது?';
+
+  @override
+  String get askAmmonia => 'அம்மோனியா அதிகமா?';
+
+  @override
+  String get allPonds => 'பொதுக் கேள்வி';
+
+  @override
+  String get fromRecords => 'குளத்தின் பதிவுகளிலிருந்து';
+
+  @override
+  String get fromPhone =>
+      'இந்தப் போனிலேயே, சேமித்த பதிவுகளும் உள்ளமைந்த வழிகாட்டியும் கொண்டு தரப்பட்டது';
+
+  @override
+  String get fromNano => 'இந்தப் போனில் உள்ள Gemini Nano எழுதியது';
+
+  @override
+  String get fromAqua =>
+      'குளத்தின் பதிவுகளைக் கொண்டு Aqua AI எழுதியது. தவறாக இருக்கலாம்.';
+
+  @override
+  String missingData(String list) {
+    return 'அளவிடவில்லை: $list';
+  }
+
+  @override
+  String get contactOfficer =>
+      'இதைப் பற்றி உங்கள் விரிவாக்க அலுவலரிடம் பேசுங்கள்.';
+
+  @override
+  String get sttUnavailable =>
+      'இந்த மொழியில் குரல் உள்ளீடு இந்தப் போனில் இல்லை. கேள்வியைத் தட்டச்சு செய்யுங்கள்.';
+
+  @override
+  String get micRefused =>
+      'மைக்ரோஃபோனைப் பயன்படுத்த AquaVerse-க்கு அனுமதி இல்லை. போன் அமைப்புகளில் அனுமதியுங்கள், அல்லது தட்டச்சு செய்யுங்கள்.';
+
+  @override
+  String get ttsUnavailable =>
+      'இந்த மொழிக்கான குரல் இந்தப் போனில் இல்லை. போனின் text-to-speech அமைப்பில் நிறுவுங்கள்.';
+
+  @override
+  String cropDay(int n) {
+    return 'நாள் $n';
+  }
+
+  @override
+  String stockedOn(String date) {
+    return 'இருப்பு செய்த நாள் $date';
+  }
+
+  @override
+  String get stockCount => 'இருப்பு எண்ணிக்கை';
+
+  @override
+  String get stockingDate => 'இருப்பு செய்த தேதி';
+
+  @override
+  String get noCrop => 'இந்தக் குளத்தில் பயிர் இல்லை';
+
+  @override
+  String get startCrop => 'பயிரைத் தொடங்கு';
+
+  @override
+  String get feedRecorded => 'பதிவான தீவனம்';
+
+  @override
+  String get deathsRecorded => 'பதிவான இறப்பு';
+
+  @override
+  String get last90days =>
+      'இந்தப் போனில் உள்ள பதிவுகள் மட்டும்: அதிகபட்சம் கடந்த 90 நாள்.';
+
+  @override
+  String get growthMissing =>
+      'எடை, உயிர்வாழ்வு, அறுவடை மதிப்பீட்டுக்கு மாதிரி எடை தேவை; அது பதிவாகவில்லை.';
 
   @override
   String get alertsTitle => 'எச்சரிக்கைகள்';
 
   @override
-  String get noAlerts => 'செயலில் உள்ள எச்சரிக்கைகள் இல்லை';
+  String get noAlerts => 'திறந்த எச்சரிக்கை இல்லை';
 
   @override
-  String get noAlertsDetail =>
-      'உங்கள் குளங்கள் கண்காணிக்கப்படுகின்றன. எச்சரிக்கைகள் இங்கே தோன்றும்.';
+  String get noAlertsBody =>
+      'எச்சரிக்கைகள் அளவீடுகளிலிருந்து வருகின்றன. அளவிடாத குளத்திற்கு எச்சரிக்கை வராது.';
 
   @override
-  String get acknowledge => 'ஒப்புக்கொள்';
+  String get acknowledge => 'பார்த்துவிட்டேன்';
 
   @override
-  String get acknowledged => 'ஒப்புக்கொள்ளப்பட்டது';
+  String get seen => 'பார்த்தது';
 
   @override
-  String get alertSuppressed => 'எச்சரிக்கை அடக்கப்பட்டது';
+  String heldBack(String reason) {
+    return 'நிறுத்தி வைக்கப்பட்டது: $reason';
+  }
 
   @override
-  String get feedbackCorrect => 'இந்த எச்சரிக்கை சரியானது';
+  String get alertOxygen => 'குறைந்த ஆக்சிஜன்';
 
   @override
-  String get feedbackIncorrect => 'இந்த எச்சரிக்கை தவறானது';
+  String get alertAmmonia => 'அதிக அம்மோனியா';
 
   @override
-  String get alertsLoadError =>
-      'எச்சரிக்கைகளை ஏற்ற முடியவில்லை. புதுப்பிக்க இழுக்கவும்.';
+  String get alertPh => 'pH வரம்புக்கு வெளியே';
 
   @override
-  String get cropTitle => 'பயிர்ப் பருவம்';
+  String alertMeasured(String value, String limit) {
+    return 'அளவு $value, வரம்பு $limit';
+  }
 
   @override
-  String get stocking => 'இருப்பு';
+  String get notificationsTitle => 'அறிவிப்புகள்';
 
   @override
-  String get milestones => 'மைல்கற்கள்';
+  String get noNotifications => 'இன்னும் அறிவிப்பு இல்லை';
 
   @override
-  String get treatments => 'சிகிச்சைகள்';
+  String get unsentTitle => 'இன்னும் அனுப்பாதவை';
 
   @override
-  String get mortalityTotal => 'மொத்த இறப்பு';
+  String get unsentEmpty => 'அனைத்தும் அனுப்பப்பட்டது';
 
   @override
-  String get cumulativeFeed => 'மொத்த தீவனம்';
+  String get sendAgain => 'மீண்டும் அனுப்பு';
 
   @override
-  String get fcr => 'FCR';
+  String get discard => 'நீக்கு';
 
   @override
-  String get spending => 'செலவு';
+  String get discardTitle => 'இந்தப் பதிவை நீக்கவா?';
 
   @override
-  String get projectedHarvest => 'கணிக்கப்பட்ட அறுவடை';
+  String get discardBody => 'இது இந்தப் போனில் மட்டுமே உள்ளது. மீட்க முடியாது.';
 
   @override
-  String get projectedSize => 'கணிக்கப்பட்ட அளவு';
+  String get kindLog => 'நீர் அளவீடு';
 
   @override
-  String get costPerKg => 'கிகி மதிப்பு';
+  String get kindFeeding => 'தீவனப் பதிவு';
 
   @override
-  String get marketPrice => 'உள்ளூர் சந்தை விலை';
+  String get kindMortality => 'இறப்புப் பதிவு';
 
   @override
-  String get cropDataUnavailable => 'பயிர் தரவு இல்லை';
+  String get kindPond => 'புதிய குளம்';
 
   @override
-  String get estimatedLabel => 'மதிப்பிடப்பட்டது';
+  String get kindCrop => 'புதிய பயிர்';
 
   @override
-  String get unavailableLabel => 'கிடைக்கவில்லை';
+  String get kindVisit => 'கள வருகை';
 
   @override
-  String get myPondsTitle => 'என் குளங்கள்';
+  String get kindTask => 'பணி';
 
   @override
-  String get noPonds => 'குளங்கள் இல்லை';
+  String get kindPhoto => 'படம்';
 
   @override
-  String get noPondsDetail =>
-      'குளத்தை பதிவு செய்ய உங்கள் விரிவாக்க அலுவலரை தொடர்புகொள்ளவும்.';
-
-  @override
-  String get pondDetails => 'குளத்தின் விவரங்கள்';
-
-  @override
-  String get pondArea => 'பரப்பு';
-
-  @override
-  String get pondDepth => 'ஆழம்';
-
-  @override
-  String get pondSpecies => 'இனம்';
-
-  @override
-  String get pondLocation => 'இடம்';
-
-  @override
-  String get pondLastUpdated => 'கடைசியாக புதுப்பிக்கப்பட்டது';
-
-  @override
-  String get profileTitle => 'சுயவிவரம்';
+  String get settingsTitle => 'அமைப்புகள்';
 
   @override
   String get language => 'மொழி';
 
   @override
-  String get notifications => 'அறிவிப்புகள்';
+  String get appearance => 'தோற்றம்';
 
   @override
-  String get notificationsOn => 'இயக்கப்பட்டது';
+  String get themeSystem => 'போனைப் போல';
 
   @override
-  String get notificationsOff => 'முடக்கப்பட்டது';
+  String get themeLight => 'ஒளி';
 
   @override
-  String get helpCenter => 'உதவி மையம்';
+  String get themeDark => 'இருள்';
 
   @override
-  String get aboutApp => 'AquaVerse AI பற்றி';
+  String get pushOn => 'செயலி மூடியிருந்தாலும் எச்சரிக்கைகள் வரும்.';
 
   @override
-  String get version => 'பதிப்பு';
+  String get pushChecked =>
+      'செயலி மூடியிருக்கும்போது சுமார் 15 நிமிடத்திற்கு ஒருமுறை பார்க்கும். உடனடி எச்சரிக்கை இந்தப் பதிப்பில் அமைக்கப்படவில்லை.';
 
   @override
-  String get signOutConfirmTitle => 'வெளியேற?';
+  String get pushDenied =>
+      'அணைக்கப்பட்டுள்ளது. இந்தப் போனில் எச்சரிக்கைகள் காட்டப்படாது.';
 
   @override
-  String get signOutConfirmMessage =>
-      'உங்கள் கைபேசி எண்ணுடன் மீண்டும் உள்நுழைய வேண்டும்.';
+  String get allowNotifications => 'அறிவிப்புகளை அனுமதி';
 
   @override
-  String get officerPortal => 'அலுவலர் தளம்';
+  String get onDeviceAi => 'இந்தப் போனில் AI';
 
   @override
-  String get officerDashboard => 'டாஷ்போர்டு';
+  String get aiDownloadable =>
+      'ஆஃப்லைன் பதில்களுக்கு Gemini Nano-வைப் பதிவிறக்கலாம். Wi-Fi பயன்படுத்துங்கள்.';
 
   @override
-  String get officerPonds => 'ஒதுக்கப்பட்ட குளங்கள்';
+  String get aiDownloading => 'Gemini Nano பதிவிறங்குகிறது.';
 
   @override
-  String get officerAlerts => 'செயலில் உள்ள எச்சரிக்கைகள்';
+  String get aiUnavailable =>
+      'இந்தப் போன் Gemini Nano-வை ஆதரிக்காது. ஆஃப்லைன் பதில்கள் உள்ளமைந்த வழிகாட்டியிலிருந்து வரும்.';
 
   @override
-  String get officerVisits => 'களப் பார்வைகள்';
+  String get download => 'பதிவிறக்கு';
 
   @override
-  String get addVisit => 'களப் பார்வை பதிவிடு';
+  String get signOut => 'வெளியேறு';
 
   @override
-  String get visitDate => 'பார்வை தேதி';
+  String get signOutTitle => 'வெளியேறவா?';
 
   @override
-  String get visitObservations => 'கவனிப்புகள்';
+  String get signOutBody =>
+      'பண்ணைத் தரவு இந்தப் போனிலிருந்து நீக்கப்படும். மீண்டும் உள்நுழையப் புதிய குறியீடு தேவை.';
 
   @override
-  String get visitWater => 'நீர் கவனிப்புகள்';
-
-  @override
-  String get visitMortality => 'கவனிக்கப்பட்ட இறப்பு';
-
-  @override
-  String get visitAction => 'எடுக்கப்பட்ட நடவடிக்கை';
-
-  @override
-  String get visitAdvice => 'வழங்கப்பட்ட ஆலோசனை';
-
-  @override
-  String get visitFollowUp => 'தொடர்வு தேவை';
-
-  @override
-  String get visitFollowUpDate => 'தொடர்வு தேதி';
-
-  @override
-  String get callFarmer => 'விவசாயியை அழைக்கவும்';
-
-  @override
-  String get farmerInfo => 'விவசாயியின் விவரங்கள்';
-
-  @override
-  String get visitSaved => 'பார்வை பதிவிடப்பட்டது';
-
-  @override
-  String get visitQueued => 'ஆஃப்லைன் சேமிப்பு — இணைக்கும்போது ஒத்திசைக்கும்';
-
-  @override
-  String get visitError =>
-      'பார்வையை சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
-
-  @override
-  String get officerLogout => 'வெளியேறு';
-
-  @override
-  String get helpTitle => 'உதவி மையம்';
-
-  @override
-  String get faqTitle => 'அடிக்கடி கேட்கப்படும் கேள்விகள்';
-
-  @override
-  String get contactTitle => 'ஆதரவை தொடர்பு கொள்ளுங்கள்';
-
-  @override
-  String get contactDetail =>
-      'ஆதரவிற்கு உங்கள் மாவட்ட விரிவாக்க அலுவலகத்தை அழைக்கவும்.';
-
-  @override
-  String get offline => 'ஆஃப்லைன்';
-
-  @override
-  String get offlineMessage =>
-      'நீங்கள் ஆஃப்லைனில் உள்ளீர்கள். காட்டப்படும் தரவு பழமையாக இருக்கலாம்.';
-
-  @override
-  String get syncPending => 'ஒத்திசைவு நிலுவையில்';
-
-  @override
-  String get syncing => 'ஒத்திசைக்கிறது…';
-
-  @override
-  String get synced => 'ஒத்திசைக்கப்பட்டது';
-
-  @override
-  String get syncFailed => 'ஒத்திசைவு தோல்வி';
-
-  @override
-  String get staleData => 'தரவு பழமையாக இருக்கலாம்';
-
-  @override
-  String lastUpdated(String time) {
-    return '$time-ல் புதுப்பிக்கப்பட்டது';
+  String signOutUnsent(int n) {
+    return '$n பதிவுகள் இன்னும் அனுப்பப்படவில்லை. மீண்டும் உள்நுழையும் வரை இந்தப் போனில் இருக்கும்.';
   }
 
   @override
-  String get loadError => 'தரவை ஏற்ற முடியவில்லை';
+  String get helpTitle => 'குள வழிகாட்டி';
 
   @override
-  String get permissionDenied => 'அனுமதி மறுக்கப்பட்டது';
+  String get helpNote =>
+      'இணையம் இல்லாமலும் இயங்கும். இது பொது வழிகாட்டுதல்; உங்கள் குளத்தை அலுவலர் அறிவார்.';
 
   @override
-  String get unauthorised => 'இதை பார்க்க உங்களுக்கு அனுமதி இல்லை.';
+  String get guideOxygenTitle => 'ஆக்சிஜன் குறைவு';
+
+  @override
+  String get guideOxygen =>
+      'எல்லா ஏரேட்டர்களையும் உடனே இயக்குங்கள். ஆக்சிஜன் சீராகும் வரை தீவனத்தை நிறுத்துங்கள். சூரிய உதயத்திற்கு முன் ஆக்சிஜன் மிகக் குறைவாக இருக்கும்; அப்போது அளவீட்டைப் பாருங்கள். மேற்பரப்பில் மூச்சுத் திணறுவதும் கரையோரம் கூடுவதும் அவசர நிலை.';
+
+  @override
+  String get guideAmmoniaTitle => 'அம்மோனியா அதிகம்';
+
+  @override
+  String get guideAmmonia =>
+      'தீவனத்தைக் குறைக்கவும்; உண்ணாத தீவனம் அம்மோனியாவாக மாறும். ஏரேட்டரைத் தொடர்ந்து இயக்குங்கள். pH, வெப்பநிலை உயரும்போது அம்மோனியா அதிகத் தீங்கு செய்யும். அதிக நீர் மாற்றத்திற்கு முன் அலுவலரிடம் கேளுங்கள்.';
+
+  @override
+  String get guideFeedTitle => 'எவ்வளவு தீவனம்';
+
+  @override
+  String get guideFeed =>
+      'தீவனத் தட்டைப் பார்த்து முடிவு செய்யுங்கள். தட்டு காலியாக இருந்தால் சிறிது கூட்டலாம்; மீதமிருந்தால் குறைக்கவும். ஆக்சிஜன் குறைவாக இருக்கும்போதும் கனமழையிலும் தீவனம் போடாதீர்கள். சரியான அளவுக்கு மாதிரி எடை தேவை.';
+
+  @override
+  String get guideDeathsTitle => 'இறப்பு ஏற்படுகிறது';
+
+  @override
+  String get guideDeaths =>
+      'முதலில் ஆக்சிஜன் அளவீட்டைப் பாருங்கள். இறந்தவற்றை எண்ணி அகற்றுங்கள். நீர், வலை, உயிரினங்களை வேறு குளத்திற்கு மாற்றாதீர்கள். ஆய்வகச் சோதனைக்குச் சிலவற்றைப் பனிக்கட்டியில் வைத்து, அன்றே அலுவலரை அழையுங்கள்.';
+
+  @override
+  String get guideWaterTitle => 'pH, உப்புத்தன்மை, மழை';
+
+  @override
+  String get guideWater =>
+      'pH-ஐ அதிகாலையிலும் பிற்பகலிலும் பாருங்கள்; பெரிய மாற்றம் உயிரினங்களுக்கு அழுத்தம் தரும். கனமழை உப்புத்தன்மை, pH, வெப்பநிலையை விரைவாகக் குறைக்கும்; மழைக்குப் பின் அளவீடுகளைப் பார்த்து ஏரேட்டரை இயக்கத்தில் வையுங்கள்.';
+
+  @override
+  String get guideHarvestTitle => 'எப்போது அறுவடை';
+
+  @override
+  String get guideHarvest =>
+      'மாதிரி எடை, அந்த அளவுக்கு வாங்குபவர் தரும் விலை, உயிரினங்களின் நலம் ஆகியவற்றைக் கொண்டு முடிவு செய்யுங்கள். இந்தச் செயலியில் சந்தை விலை இல்லை. மாதிரி எடுக்க அலுவலரின் உதவியைக் கேளுங்கள்.';
+
+  @override
+  String get guideTreatmentTitle => 'மருந்துகளும் இரசாயனங்களும்';
+
+  @override
+  String get guideTreatment =>
+      'மருந்து அல்லது அளவை இந்தச் செயலி பரிந்துரைக்காது. தவறான மருந்து பயிரை அழிக்கும் அல்லது விற்க முடியாமல் செய்யும். விரிவாக்க அலுவலரிடம் அல்லது மீன் நல ஆய்வகத்திடம் கேளுங்கள்.';
+
+  @override
+  String localReading(String pond, String name, String value, String time) {
+    return '$pond: $name $value, $time.';
+  }
+
+  @override
+  String get localStale =>
+      'இந்த அளவீடு பழையது; இப்போதைய நிலையைக் காட்டாது. சென்சார் இயங்குகிறதா என்று பாருங்கள்.';
+
+  @override
+  String get overviewNeeds => 'முதலில் கவனிக்க வேண்டியவை';
+
+  @override
+  String get overviewCalm =>
+      'உள்ள அளவீடுகளின்படி எந்தக் குளமும் வரம்பை நெருங்கவில்லை.';
+
+  @override
+  String get countFarmers => 'விவசாயிகள்';
+
+  @override
+  String get countPonds => 'குளங்கள்';
+
+  @override
+  String get countVisitsToday => 'இன்றைய வருகைகள்';
+
+  @override
+  String get countOverdue => 'தாமதமான வருகைகள்';
+
+  @override
+  String get countTasks => 'நிலுவைப் பணிகள்';
+
+  @override
+  String get searchFarms => 'விவசாயி, குளம் அல்லது ஊரைத் தேடு';
+
+  @override
+  String get noMatches => 'பொருந்துவது எதுவும் இல்லை.';
+
+  @override
+  String get triageNote =>
+      'மிக அவசரமானவை முதலில். சமீபத்திய அளவீடு இல்லாதவை, நன்றாக உள்ளவற்றுக்கு முன் வரும்.';
+
+  @override
+  String get planVisit => 'வருகை திட்டமிடு';
+
+  @override
+  String get visitWhen => 'தேதியும் நேரமும்';
+
+  @override
+  String get visitPurpose => 'நோக்கம்';
+
+  @override
+  String get visitPlanned => 'திட்டமிட்டது';
+
+  @override
+  String get visitOverdue => 'தாமதம்';
+
+  @override
+  String get visitCompleted => 'முடிந்தது';
+
+  @override
+  String get visitCancelled => 'ரத்து';
+
+  @override
+  String get completeVisit => 'வருகையை முடி';
+
+  @override
+  String get cancelVisit => 'வருகையை ரத்து செய்';
+
+  @override
+  String get observations => 'நீங்கள் கண்டது';
+
+  @override
+  String get recommendations => 'நீங்கள் கூறிய ஆலோசனை';
+
+  @override
+  String get followUp => 'அடுத்த வருகைத் தேதி';
+
+  @override
+  String get noVisits => 'திட்டமிட்ட வருகை இல்லை';
+
+  @override
+  String get noVisitsBody => 'குளத்தின் பக்கத்திலிருந்து திட்டமிடுங்கள்.';
+
+  @override
+  String get giveTask => 'பணி கொடு';
+
+  @override
+  String get taskKind => 'வகை';
+
+  @override
+  String get taskAeration => 'காற்றூட்டல்';
+
+  @override
+  String get taskFeeding => 'தீவனம்';
+
+  @override
+  String get taskWater => 'நீர் மாற்றம்';
+
+  @override
+  String get taskSampling => 'மாதிரி எடுத்தல்';
+
+  @override
+  String get taskOther => 'மற்றவை';
+
+  @override
+  String get instructions => 'விவசாயி செய்ய வேண்டியது';
+
+  @override
+  String dueBy(String date) {
+    return '$date-க்குள்';
+  }
+
+  @override
+  String get taskOpen => 'நிலுவை';
+
+  @override
+  String get taskDone => 'முடிந்தது';
+
+  @override
+  String get taskDeclined => 'செய்ய இயலவில்லை';
+
+  @override
+  String get tasksForPond => 'இந்தக் குளத்திற்கான பணிகள்';
+
+  @override
+  String version(String version) {
+    return 'பதிப்பு $version';
+  }
+
+  @override
+  String get aiAvailable =>
+      'Gemini Nano தயார். ஆங்கிலத்தில் ஆஃப்லைன் பதில்களை எழுதும்.';
+
+  @override
+  String get alertRight => 'இந்த எச்சரிக்கை சரியா?';
+
+  @override
+  String get thanks => 'குறித்துக்கொண்டோம். எச்சரிக்கைகளை மேம்படுத்த உதவும்.';
+
+  @override
+  String get finishCrop => 'பயிர் அறுவடை முடிந்தது';
+
+  @override
+  String get finishCropTitle => 'இந்தப் பயிரை முடிக்கவா?';
+
+  @override
+  String get finishCropBody =>
+      'இதன் பதிவுகள் பாதுகாக்கப்படும். பிறகு இந்தக் குளத்தில் புதிய பயிரைத் தொடங்கலாம்.';
+
+  @override
+  String get clear => 'அழி';
+
+  @override
+  String openAlerts(int n) {
+    return 'திறந்த எச்சரிக்கைகள்: $n';
+  }
+
+  @override
+  String legacyCount(int n) {
+    return 'முந்தைய பதிப்பிலிருந்து $n, அனுப்பப்படவில்லை';
+  }
+
+  @override
+  String legacyLeft(int n) {
+    return 'இந்தச் செயலியின் முந்தைய பதிப்பிலிருந்து அனுப்பப்படாத பதிவுகள்: $n. அவை இந்தக் கணக்கில் இல்லாத குளங்களுக்கானவை. அவை இன்னும் இந்தப் போனில் உள்ளன.';
+  }
+
+  @override
+  String get widgetName => 'என் குளம்';
+
+  @override
+  String get widgetDescription => 'உங்கள் குளத்தின் ஆக்சிஜனும் நிலையும்';
+
+  @override
+  String get widgetEmpty =>
+      'உங்கள் குளத்தை இங்கே காண AquaVerse-ஐத் திறக்கவும்.';
+
+  @override
+  String get widgetAdd => 'என் குளத்தை முகப்புத் திரையில் காட்டு';
+
+  @override
+  String get widgetAddBody => 'செயலியைத் திறக்காமலே ஆக்சிஜனும் நிலையும்';
+
+  @override
+  String get batteryTitle => 'எச்சரிக்கைகள் தாமதமாக வரலாம்';
+
+  @override
+  String get batteryBody =>
+      'பேட்டரி சேமிப்பு அவற்றைத் தாமதிக்கலாம். இங்கே தட்டி, பேட்டரி பகுதியில் பின்னணிச் செயல்பாட்டை அனுமதியுங்கள்.';
+
+  @override
+  String widgetOxygenLow(String limit) {
+    return '$limit mg/L-ஐ விடக் குறைவு. ஏரேட்டரை இயக்குங்கள்; தீவனம் போடாதீர்கள்.';
+  }
+
+  @override
+  String get widgetTemperature => 'நீர்';
 }

@@ -1,178 +1,258 @@
 import 'package:flutter/material.dart';
-import 'app_colors.dart';
+import 'package:flutter/services.dart';
 
-/// Centralised Material 3 theme for AquaVerse AI.
-/// Light theme — strictly implementing AquaVerse_AI_Design_System.md
-class AppTheme {
-  // Legacy constants kept for backward compatibility with existing widgets.
-  // New code should use AppRadius and AppSpacing from app_spacing.dart.
-  static const double cardRadius   = 16.0;   // = AppRadius.card
-  static const double buttonRadius = 14.0;   // = AppRadius.button
-  static const double inputRadius  = 12.0;   // = AppRadius.sm
-  static const double pageMargin   = 16.0;   // = AppSpacing.lg
-  static const double buttonHeight = 48.0;   // = AppTouchTarget.buttonHeight
+import '../models/models.dart';
 
+/// Colours that carry meaning on top of the Material scheme.
+@immutable
+class AquaColors extends ThemeExtension<AquaColors> {
+  const AquaColors({
+    required this.good,
+    required this.goodTint,
+    required this.watch,
+    required this.watchTint,
+    required this.critical,
+    required this.criticalTint,
+    required this.unknown,
+    required this.unknownTint,
+    required this.water,
+    required this.waterDeep,
+    required this.earth,
+  });
 
-  /// Returns the correct body text line-height for tall Indic scripts.
-  /// Tamil (ta), Telugu (te), Kannada (kn), and Malayalam (ml) glyphs
-  /// have ascenders/descenders that clip at the standard 1.5 height.
-  ///
-  /// Usage: height: AppTheme.bodyLineHeight(Localizations.localeOf(context))
-  static double bodyLineHeight(Locale? locale) {
-    const tallScripts = {'ta', 'te', 'kn', 'ml'};
-    if (locale != null && tallScripts.contains(locale.languageCode)) {
-      return 1.65;
-    }
-    return 1.5;
+  final Color good, goodTint;
+  final Color watch, watchTint;
+  final Color critical, criticalTint;
+  final Color unknown, unknownTint;
+
+  /// The pond drawing: water by depth, and the bund around it.
+  final Color water, waterDeep, earth;
+
+  static const light = AquaColors(
+    good: Color(0xFF17694A),
+    goodTint: Color(0xFFDCF1E6),
+    watch: Color(0xFF7A4B00),
+    watchTint: Color(0xFFFCEBC8),
+    critical: Color(0xFFB3261E),
+    criticalTint: Color(0xFFFBE4E1),
+    unknown: Color(0xFF4A6572),
+    unknownTint: Color(0xFFE3EBEE),
+    water: Color(0xFF7FCBD0),
+    waterDeep: Color(0xFF0B6E7F),
+    earth: Color(0xFFB79A78),
+  );
+
+  static const dark = AquaColors(
+    good: Color(0xFF7FDDB0),
+    goodTint: Color(0xFF0B3A29),
+    watch: Color(0xFFFFCB70),
+    watchTint: Color(0xFF402B05),
+    critical: Color(0xFFFFB4A9),
+    criticalTint: Color(0xFF4A1712),
+    unknown: Color(0xFF9DB6C1),
+    unknownTint: Color(0xFF17323F),
+    water: Color(0xFF2F8C98),
+    waterDeep: Color(0xFF0D4654),
+    earth: Color(0xFF6B5740),
+  );
+
+  Color ofStatus(PondStatus status) => switch (status) {
+    PondStatus.good => good,
+    PondStatus.watch => watch,
+    PondStatus.critical => critical,
+    PondStatus.unknown => unknown,
+  };
+
+  Color tintOf(PondStatus status) => switch (status) {
+    PondStatus.good => goodTint,
+    PondStatus.watch => watchTint,
+    PondStatus.critical => criticalTint,
+    PondStatus.unknown => unknownTint,
+  };
+
+  @override
+  AquaColors copyWith() => this;
+
+  @override
+  AquaColors lerp(AquaColors? other, double t) => t < 0.5 ? this : other ?? this;
+}
+
+extension AquaTheme on BuildContext {
+  AquaColors get aqua => Theme.of(this).extension<AquaColors>()!;
+  ColorScheme get colors => Theme.of(this).colorScheme;
+  TextTheme get texts => Theme.of(this).textTheme;
+}
+
+/// Light for sunlight at the pond, dark for night checks. Type is the phone's
+/// own face, because it is the one that carries Tamil, Telugu and Devanagari.
+abstract final class AppTheme {
+  /// Readable status and navigation bar icons on a page of this brightness.
+  static SystemUiOverlayStyle systemBars(Brightness page) {
+    final icons = page == Brightness.light ? Brightness.dark : Brightness.light;
+    return SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: icons,
+      statusBarBrightness: page,
+      systemNavigationBarColor: (page == Brightness.light ? light : dark).colorScheme.surface,
+      systemNavigationBarIconBrightness: icons,
+    );
   }
 
-  static ThemeData get light {
-    final base = ThemeData.light(useMaterial3: true);
-    const palatino = 'Palatino';
-    const palatinoFallbacks = ['Palatino Linotype', 'Georgia', 'serif'];
+  static final light = _build(
+    const ColorScheme.light(
+      primary: Color(0xFF0B6E7F),
+      onPrimary: Colors.white,
+      primaryContainer: Color(0xFFCFEBEE),
+      onPrimaryContainer: Color(0xFF053B45),
+      secondary: Color(0xFF0B2F45),
+      onSecondary: Colors.white,
+      secondaryContainer: Color(0xFFCFEBEE),
+      onSecondaryContainer: Color(0xFF053B45),
+      surface: Colors.white,
+      onSurface: Color(0xFF0B2F45),
+      onSurfaceVariant: Color(0xFF4A6572),
+      surfaceContainerLowest: Colors.white,
+      surfaceContainerLow: Color(0xFFF7FBFB),
+      surfaceContainer: Color(0xFFEFF6F7),
+      surfaceContainerHigh: Color(0xFFE6F0F2),
+      surfaceContainerHighest: Color(0xFFDDEAED),
+      outline: Color(0xFF6D8894),
+      outlineVariant: Color(0xFFCFE0E4),
+      error: Color(0xFFB3261E),
+      onError: Colors.white,
+    ),
+    const Color(0xFFF1F7F8),
+    AquaColors.light,
+  );
 
-    return base.copyWith(
-      scaffoldBackgroundColor: AppColors.background,
-      primaryColor: AppColors.primary500,
-      colorScheme: const ColorScheme.light(
-        primary:   AppColors.primary500,
-        secondary: AppColors.green600,
-        tertiary:  AppColors.primary300,
-        surface:   AppColors.surface,
-        error:     AppColors.critical,
-        onPrimary:   Colors.white,
-        onSecondary: Colors.white,
-        onSurface:   AppColors.textPrimary,
-      ),
+  static final dark = _build(
+    const ColorScheme.dark(
+      primary: Color(0xFF6CCFD9),
+      onPrimary: Color(0xFF03272E),
+      primaryContainer: Color(0xFF0D4654),
+      onPrimaryContainer: Color(0xFFCFEBEE),
+      secondary: Color(0xFFE4F0F3),
+      onSecondary: Color(0xFF08202D),
+      secondaryContainer: Color(0xFF0D4654),
+      onSecondaryContainer: Color(0xFFCFEBEE),
+      surface: Color(0xFF0E2A3A),
+      onSurface: Color(0xFFE4F0F3),
+      onSurfaceVariant: Color(0xFF9DB6C1),
+      surfaceContainerLowest: Color(0xFF061A26),
+      surfaceContainerLow: Color(0xFF0B2432),
+      surfaceContainer: Color(0xFF0E2A3A),
+      surfaceContainerHigh: Color(0xFF143444),
+      surfaceContainerHighest: Color(0xFF1A3E50),
+      outline: Color(0xFF7593A0),
+      outlineVariant: Color(0xFF1F4153),
+      error: Color(0xFFFFB4A9),
+      onError: Color(0xFF4A1712),
+    ),
+    const Color(0xFF061A26),
+    AquaColors.dark,
+  );
 
-      // ── AppBar ──────────────────────────────────────────────────────────────
-      appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.background,
-        foregroundColor: AppColors.textPrimary,
-        elevation: 0,
-        centerTitle: false,
+  static ThemeData _build(ColorScheme colors, Color page, AquaColors aqua) {
+    final ink = colors.onSurface;
+    TextStyle text(double size, FontWeight weight, double height, [Color? color]) => TextStyle(
+      fontFamily: 'Roboto',
+      fontSize: size,
+      fontWeight: weight,
+      height: height,
+      color: color ?? ink,
+      fontFamilyFallback: const ['Noto Sans Tamil', 'Noto Sans Telugu', 'Noto Sans Devanagari'],
+    );
+
+    // Tall line heights: Tamil and Telugu vowel signs clip below about 1.35.
+    final texts = TextTheme(
+      displayMedium: text(40, FontWeight.w700, 1.1),
+      headlineMedium: text(26, FontWeight.w700, 1.35),
+      headlineSmall: text(22, FontWeight.w700, 1.4),
+      titleLarge: text(19, FontWeight.w700, 1.4),
+      titleMedium: text(16, FontWeight.w600, 1.45),
+      titleSmall: text(14, FontWeight.w600, 1.45),
+      bodyLarge: text(16, FontWeight.w400, 1.55),
+      bodyMedium: text(15, FontWeight.w400, 1.55),
+      bodySmall: text(13, FontWeight.w400, 1.5, colors.onSurfaceVariant),
+      labelLarge: text(16, FontWeight.w600, 1.4),
+      labelMedium: text(13, FontWeight.w600, 1.4),
+      labelSmall: text(12, FontWeight.w500, 1.4, colors.onSurfaceVariant),
+    );
+    final buttonShape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));
+    const buttonSize = Size(64, 52);
+    const buttonPadding = EdgeInsets.symmetric(horizontal: 20, vertical: 12);
+
+    return ThemeData(
+      useMaterial3: true,
+      colorScheme: colors,
+      scaffoldBackgroundColor: page,
+      textTheme: texts,
+      extensions: [aqua],
+      appBarTheme: AppBarTheme(
+        backgroundColor: page,
+        foregroundColor: ink,
         surfaceTintColor: Colors.transparent,
-        titleTextStyle: TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.w700,
-          color: AppColors.textPrimary,
-        ),
-        iconTheme: IconThemeData(color: AppColors.textPrimary, size: 22),
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        titleTextStyle: texts.titleLarge,
       ),
-
-      // ── Card ────────────────────────────────────────────────────────────────
-      cardTheme: CardThemeData(
-        color: AppColors.surface,
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(cardRadius),
-          side: const BorderSide(color: AppColors.border, width: 1),
-        ),
-        margin: EdgeInsets.zero,
-      ),
-
-      // ── Divider ─────────────────────────────────────────────────────────────
-      dividerTheme: const DividerThemeData(
-        color: AppColors.border,
-        thickness: 1,
-        space: 1,
-      ),
-
-      // ── Input ───────────────────────────────────────────────────────────────
+      dividerTheme: DividerThemeData(color: colors.outlineVariant, space: 1, thickness: 1),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.surface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(inputRadius),
-          borderSide: const BorderSide(color: AppColors.border),
-        ),
+        fillColor: colors.surface,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        errorMaxLines: 3,
+        helperMaxLines: 3,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(inputRadius),
-          borderSide: const BorderSide(color: AppColors.border),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: colors.outline),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(inputRadius),
-          borderSide: const BorderSide(color: AppColors.primary500, width: 1.5),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(inputRadius),
-          borderSide: const BorderSide(color: AppColors.critical),
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(inputRadius),
-          borderSide: const BorderSide(color: AppColors.critical, width: 1.5),
-        ),
-        labelStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
-        hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 14),
-      ),
-
-      // ── Primary Button (ElevatedButton) ─────────────────────────────────────
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary500,
-          foregroundColor: Colors.white,
-          minimumSize: const Size(double.infinity, buttonHeight),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(buttonRadius),
-          ),
-          elevation: 0,
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: colors.primary, width: 2),
         ),
       ),
-
-      // ── Secondary Button (OutlinedButton) ───────────────────────────────────
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: buttonSize,
+          padding: buttonPadding,
+          shape: buttonShape,
+          textStyle: texts.labelLarge,
+        ),
+      ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          backgroundColor: AppColors.surface,
-          foregroundColor: AppColors.primary800,
-          side: const BorderSide(color: AppColors.borderStrong),
-          minimumSize: const Size(double.infinity, buttonHeight),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(buttonRadius),
-          ),
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          minimumSize: buttonSize,
+          padding: buttonPadding,
+          shape: buttonShape,
+          side: BorderSide(color: colors.outline),
+          textStyle: texts.labelLarge,
         ),
       ),
-
-      // ── Ghost Button (TextButton) ───────────────────────────────────────────
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          foregroundColor: AppColors.primary700,
-          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-        ),
+        style: TextButton.styleFrom(minimumSize: const Size(48, 48), textStyle: texts.labelLarge),
       ),
-
-      // ── BottomNavigationBar ─────────────────────────────────────────────────
-      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-        backgroundColor: Colors.white,
-        selectedItemColor: AppColors.primary700,
-        unselectedItemColor: AppColors.textMuted,
-        type: BottomNavigationBarType.fixed,
-        elevation: 8,
-        selectedLabelStyle: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
-        unselectedLabelStyle: TextStyle(fontSize: 11),
+      chipTheme: ChipThemeData(
+        labelStyle: texts.titleSmall,
+        side: BorderSide(color: colors.outline),
+        selectedColor: colors.primaryContainer,
+        backgroundColor: colors.surface,
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+        showCheckmark: false,
       ),
-
-      // ── Text ────────────────────────────────────────────────────────────────
-      textTheme: const TextTheme(
-        displayLarge: TextStyle(fontFamily: palatino, fontFamilyFallback: palatinoFallbacks, fontSize: 30, fontWeight: FontWeight.w700, color: AppColors.textPrimary, height: 1.2),
-        headlineLarge: TextStyle(fontFamily: palatino, fontFamilyFallback: palatinoFallbacks, fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.textPrimary, height: 1.2),
-        headlineMedium: TextStyle(fontFamily: palatino, fontFamilyFallback: palatinoFallbacks, fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
-        headlineSmall: TextStyle(fontFamily: palatino, fontFamilyFallback: palatinoFallbacks, fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-        titleLarge: TextStyle(fontFamily: palatino, fontFamilyFallback: palatinoFallbacks, fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
-        titleMedium: TextStyle(fontFamily: palatino, fontFamilyFallback: palatinoFallbacks, fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-        titleSmall: TextStyle(fontFamily: palatino, fontFamilyFallback: palatinoFallbacks, fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-        bodyLarge: TextStyle(fontFamily: palatino, fontFamilyFallback: palatinoFallbacks, fontSize: 15, fontWeight: FontWeight.w400, color: AppColors.textPrimary, height: 1.5),
-        bodyMedium: TextStyle(fontFamily: palatino, fontFamilyFallback: palatinoFallbacks, fontSize: 14, fontWeight: FontWeight.w400, color: AppColors.textPrimary, height: 1.5),
-        bodySmall: TextStyle(fontFamily: palatino, fontFamilyFallback: palatinoFallbacks, fontSize: 12, fontWeight: FontWeight.w400, color: AppColors.textSecondary, height: 1.4),
-        labelLarge: TextStyle(fontFamily: palatino, fontFamilyFallback: palatinoFallbacks, fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-        labelMedium: TextStyle(fontFamily: palatino, fontFamilyFallback: palatinoFallbacks, fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.textSecondary),
-        labelSmall: TextStyle(fontFamily: palatino, fontFamilyFallback: palatinoFallbacks, fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.textMuted),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: colors.surface,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: colors.primaryContainer,
+        labelTextStyle: WidgetStatePropertyAll(texts.labelSmall!.copyWith(color: ink)),
       ),
-
-      // ── Icon ────────────────────────────────────────────────────────────────
-      iconTheme: const IconThemeData(color: AppColors.mountain700, size: 20),
+      snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
+      listTileTheme: ListTileThemeData(
+        titleTextStyle: texts.titleMedium,
+        subtitleTextStyle: texts.bodySmall,
+        minVerticalPadding: 12,
+      ),
     );
   }
 }

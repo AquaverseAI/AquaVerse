@@ -1,46 +1,23 @@
-import 'package:dio/dio.dart';
 import 'dart:developer' as developer;
 
-/// Logs HTTP requests and responses in development mode
+import 'package:dio/dio.dart';
+
+/// Development-only request trace. Bodies, headers and query values are never
+/// logged: they hold codes, tokens, phone numbers and farm records.
 class LoggingInterceptor extends Interceptor {
-  @override
-  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    developer.log(
-      'REQUEST: ${options.method} ${options.path}',
-      name: 'AquaVerse.API',
-    );
-    if (options.data != null) {
-      developer.log(
-        'REQUEST BODY: ${options.data}',
-        name: 'AquaVerse.API',
-      );
-    }
-    handler.next(options);
-  }
+  static void _log(String line) => developer.log(line, name: 'AquaVerse.API');
 
   @override
-  void onResponse(Response response, ResponseInterceptorHandler handler) {
-    developer.log(
-      'RESPONSE: ${response.statusCode} ${response.requestOptions.path}',
-      name: 'AquaVerse.API',
-    );
-    if (response.data != null && response.data is! String) {
-      developer.log(
-        'RESPONSE BODY: ${response.data}',
-        name: 'AquaVerse.API',
-      );
-    }
+  void onResponse(Response<dynamic> response, ResponseInterceptorHandler handler) {
+    final request = response.requestOptions;
+    _log('${response.statusCode} ${request.method} ${request.path}');
     handler.next(response);
   }
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
-    developer.log(
-      'ERROR: ${err.type} ${err.message}',
-      name: 'AquaVerse.API',
-      error: err.error,
-      stackTrace: err.stackTrace,
-    );
+    final request = err.requestOptions;
+    _log('${err.response?.statusCode ?? err.type.name} ${request.method} ${request.path}');
     handler.next(err);
   }
 }

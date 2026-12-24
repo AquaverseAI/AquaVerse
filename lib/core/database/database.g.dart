@@ -3,1743 +3,84 @@
 part of 'database.dart';
 
 // ignore_for_file: type=lint
-class $PondsTableTable extends PondsTable
-    with TableInfo<$PondsTableTable, PondsTableData> {
+class $RecordsTable extends Records with TableInfo<$RecordsTable, Record> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $PondsTableTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  $RecordsTable(this.attachedDatabase, [this._alias]);
   @override
-  late final GeneratedColumn<String> id = GeneratedColumn<String>(
-    'id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _nameMeta = const VerificationMeta('name');
-  @override
-  late final GeneratedColumn<String> name = GeneratedColumn<String>(
-    'name',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _farmerIdMeta = const VerificationMeta(
-    'farmerId',
-  );
-  @override
-  late final GeneratedColumn<String> farmerId = GeneratedColumn<String>(
-    'farmer_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _locationMeta = const VerificationMeta(
-    'location',
-  );
-  @override
-  late final GeneratedColumn<String> location = GeneratedColumn<String>(
-    'location',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _areaSqMMeta = const VerificationMeta(
-    'areaSqM',
-  );
-  @override
-  late final GeneratedColumn<double> areaSqM = GeneratedColumn<double>(
-    'area_sq_m',
-    aliasedName,
-    true,
-    type: DriftSqlType.double,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _depthMMeta = const VerificationMeta('depthM');
-  @override
-  late final GeneratedColumn<double> depthM = GeneratedColumn<double>(
-    'depth_m',
-    aliasedName,
-    true,
-    type: DriftSqlType.double,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _linerTypeMeta = const VerificationMeta(
-    'linerType',
-  );
-  @override
-  late final GeneratedColumn<String> linerType = GeneratedColumn<String>(
-    'liner_type',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _waterSourceMeta = const VerificationMeta(
-    'waterSource',
-  );
-  @override
-  late final GeneratedColumn<String> waterSource = GeneratedColumn<String>(
-    'water_source',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _stockingDateMeta = const VerificationMeta(
-    'stockingDate',
-  );
-  @override
-  late final GeneratedColumn<DateTime> stockingDate = GeneratedColumn<DateTime>(
-    'stocking_date',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _speciesMeta = const VerificationMeta(
-    'species',
-  );
-  @override
-  late final GeneratedColumn<String> species = GeneratedColumn<String>(
-    'species',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _statusMeta = const VerificationMeta('status');
-  @override
-  late final GeneratedColumn<int> status = GeneratedColumn<int>(
-    'status',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(0),
-  );
-  static const VerificationMeta _lastUpdatedMeta = const VerificationMeta(
-    'lastUpdated',
-  );
-  @override
-  late final GeneratedColumn<DateTime> lastUpdated = GeneratedColumn<DateTime>(
-    'last_updated',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    name,
-    farmerId,
-    location,
-    areaSqM,
-    depthM,
-    linerType,
-    waterSource,
-    stockingDate,
-    species,
-    status,
-    lastUpdated,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'ponds_table';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<PondsTableData> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    } else if (isInserting) {
-      context.missing(_idMeta);
-    }
-    if (data.containsKey('name')) {
-      context.handle(
-        _nameMeta,
-        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_nameMeta);
-    }
-    if (data.containsKey('farmer_id')) {
-      context.handle(
-        _farmerIdMeta,
-        farmerId.isAcceptableOrUnknown(data['farmer_id']!, _farmerIdMeta),
-      );
-    }
-    if (data.containsKey('location')) {
-      context.handle(
-        _locationMeta,
-        location.isAcceptableOrUnknown(data['location']!, _locationMeta),
-      );
-    }
-    if (data.containsKey('area_sq_m')) {
-      context.handle(
-        _areaSqMMeta,
-        areaSqM.isAcceptableOrUnknown(data['area_sq_m']!, _areaSqMMeta),
-      );
-    }
-    if (data.containsKey('depth_m')) {
-      context.handle(
-        _depthMMeta,
-        depthM.isAcceptableOrUnknown(data['depth_m']!, _depthMMeta),
-      );
-    }
-    if (data.containsKey('liner_type')) {
-      context.handle(
-        _linerTypeMeta,
-        linerType.isAcceptableOrUnknown(data['liner_type']!, _linerTypeMeta),
-      );
-    }
-    if (data.containsKey('water_source')) {
-      context.handle(
-        _waterSourceMeta,
-        waterSource.isAcceptableOrUnknown(
-          data['water_source']!,
-          _waterSourceMeta,
-        ),
-      );
-    }
-    if (data.containsKey('stocking_date')) {
-      context.handle(
-        _stockingDateMeta,
-        stockingDate.isAcceptableOrUnknown(
-          data['stocking_date']!,
-          _stockingDateMeta,
-        ),
-      );
-    }
-    if (data.containsKey('species')) {
-      context.handle(
-        _speciesMeta,
-        species.isAcceptableOrUnknown(data['species']!, _speciesMeta),
-      );
-    }
-    if (data.containsKey('status')) {
-      context.handle(
-        _statusMeta,
-        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
-      );
-    }
-    if (data.containsKey('last_updated')) {
-      context.handle(
-        _lastUpdatedMeta,
-        lastUpdated.isAcceptableOrUnknown(
-          data['last_updated']!,
-          _lastUpdatedMeta,
-        ),
-      );
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  PondsTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return PondsTableData(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      name: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}name'],
-      )!,
-      farmerId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}farmer_id'],
-      ),
-      location: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}location'],
-      ),
-      areaSqM: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}area_sq_m'],
-      ),
-      depthM: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}depth_m'],
-      ),
-      linerType: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}liner_type'],
-      ),
-      waterSource: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}water_source'],
-      ),
-      stockingDate: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}stocking_date'],
-      ),
-      species: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}species'],
-      ),
-      status: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}status'],
-      )!,
-      lastUpdated: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}last_updated'],
-      ),
-    );
-  }
-
-  @override
-  $PondsTableTable createAlias(String alias) {
-    return $PondsTableTable(attachedDatabase, alias);
-  }
-}
-
-class PondsTableData extends DataClass implements Insertable<PondsTableData> {
-  final String id;
-  final String name;
-  final String? farmerId;
-  final String? location;
-  final double? areaSqM;
-  final double? depthM;
-  final String? linerType;
-  final String? waterSource;
-  final DateTime? stockingDate;
-  final String? species;
-  final int status;
-  final DateTime? lastUpdated;
-  const PondsTableData({
-    required this.id,
-    required this.name,
-    this.farmerId,
-    this.location,
-    this.areaSqM,
-    this.depthM,
-    this.linerType,
-    this.waterSource,
-    this.stockingDate,
-    this.species,
-    required this.status,
-    this.lastUpdated,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<String>(id);
-    map['name'] = Variable<String>(name);
-    if (!nullToAbsent || farmerId != null) {
-      map['farmer_id'] = Variable<String>(farmerId);
-    }
-    if (!nullToAbsent || location != null) {
-      map['location'] = Variable<String>(location);
-    }
-    if (!nullToAbsent || areaSqM != null) {
-      map['area_sq_m'] = Variable<double>(areaSqM);
-    }
-    if (!nullToAbsent || depthM != null) {
-      map['depth_m'] = Variable<double>(depthM);
-    }
-    if (!nullToAbsent || linerType != null) {
-      map['liner_type'] = Variable<String>(linerType);
-    }
-    if (!nullToAbsent || waterSource != null) {
-      map['water_source'] = Variable<String>(waterSource);
-    }
-    if (!nullToAbsent || stockingDate != null) {
-      map['stocking_date'] = Variable<DateTime>(stockingDate);
-    }
-    if (!nullToAbsent || species != null) {
-      map['species'] = Variable<String>(species);
-    }
-    map['status'] = Variable<int>(status);
-    if (!nullToAbsent || lastUpdated != null) {
-      map['last_updated'] = Variable<DateTime>(lastUpdated);
-    }
-    return map;
-  }
-
-  PondsTableCompanion toCompanion(bool nullToAbsent) {
-    return PondsTableCompanion(
-      id: Value(id),
-      name: Value(name),
-      farmerId: farmerId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(farmerId),
-      location: location == null && nullToAbsent
-          ? const Value.absent()
-          : Value(location),
-      areaSqM: areaSqM == null && nullToAbsent
-          ? const Value.absent()
-          : Value(areaSqM),
-      depthM: depthM == null && nullToAbsent
-          ? const Value.absent()
-          : Value(depthM),
-      linerType: linerType == null && nullToAbsent
-          ? const Value.absent()
-          : Value(linerType),
-      waterSource: waterSource == null && nullToAbsent
-          ? const Value.absent()
-          : Value(waterSource),
-      stockingDate: stockingDate == null && nullToAbsent
-          ? const Value.absent()
-          : Value(stockingDate),
-      species: species == null && nullToAbsent
-          ? const Value.absent()
-          : Value(species),
-      status: Value(status),
-      lastUpdated: lastUpdated == null && nullToAbsent
-          ? const Value.absent()
-          : Value(lastUpdated),
-    );
-  }
-
-  factory PondsTableData.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return PondsTableData(
-      id: serializer.fromJson<String>(json['id']),
-      name: serializer.fromJson<String>(json['name']),
-      farmerId: serializer.fromJson<String?>(json['farmerId']),
-      location: serializer.fromJson<String?>(json['location']),
-      areaSqM: serializer.fromJson<double?>(json['areaSqM']),
-      depthM: serializer.fromJson<double?>(json['depthM']),
-      linerType: serializer.fromJson<String?>(json['linerType']),
-      waterSource: serializer.fromJson<String?>(json['waterSource']),
-      stockingDate: serializer.fromJson<DateTime?>(json['stockingDate']),
-      species: serializer.fromJson<String?>(json['species']),
-      status: serializer.fromJson<int>(json['status']),
-      lastUpdated: serializer.fromJson<DateTime?>(json['lastUpdated']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<String>(id),
-      'name': serializer.toJson<String>(name),
-      'farmerId': serializer.toJson<String?>(farmerId),
-      'location': serializer.toJson<String?>(location),
-      'areaSqM': serializer.toJson<double?>(areaSqM),
-      'depthM': serializer.toJson<double?>(depthM),
-      'linerType': serializer.toJson<String?>(linerType),
-      'waterSource': serializer.toJson<String?>(waterSource),
-      'stockingDate': serializer.toJson<DateTime?>(stockingDate),
-      'species': serializer.toJson<String?>(species),
-      'status': serializer.toJson<int>(status),
-      'lastUpdated': serializer.toJson<DateTime?>(lastUpdated),
-    };
-  }
-
-  PondsTableData copyWith({
-    String? id,
-    String? name,
-    Value<String?> farmerId = const Value.absent(),
-    Value<String?> location = const Value.absent(),
-    Value<double?> areaSqM = const Value.absent(),
-    Value<double?> depthM = const Value.absent(),
-    Value<String?> linerType = const Value.absent(),
-    Value<String?> waterSource = const Value.absent(),
-    Value<DateTime?> stockingDate = const Value.absent(),
-    Value<String?> species = const Value.absent(),
-    int? status,
-    Value<DateTime?> lastUpdated = const Value.absent(),
-  }) => PondsTableData(
-    id: id ?? this.id,
-    name: name ?? this.name,
-    farmerId: farmerId.present ? farmerId.value : this.farmerId,
-    location: location.present ? location.value : this.location,
-    areaSqM: areaSqM.present ? areaSqM.value : this.areaSqM,
-    depthM: depthM.present ? depthM.value : this.depthM,
-    linerType: linerType.present ? linerType.value : this.linerType,
-    waterSource: waterSource.present ? waterSource.value : this.waterSource,
-    stockingDate: stockingDate.present ? stockingDate.value : this.stockingDate,
-    species: species.present ? species.value : this.species,
-    status: status ?? this.status,
-    lastUpdated: lastUpdated.present ? lastUpdated.value : this.lastUpdated,
-  );
-  PondsTableData copyWithCompanion(PondsTableCompanion data) {
-    return PondsTableData(
-      id: data.id.present ? data.id.value : this.id,
-      name: data.name.present ? data.name.value : this.name,
-      farmerId: data.farmerId.present ? data.farmerId.value : this.farmerId,
-      location: data.location.present ? data.location.value : this.location,
-      areaSqM: data.areaSqM.present ? data.areaSqM.value : this.areaSqM,
-      depthM: data.depthM.present ? data.depthM.value : this.depthM,
-      linerType: data.linerType.present ? data.linerType.value : this.linerType,
-      waterSource: data.waterSource.present
-          ? data.waterSource.value
-          : this.waterSource,
-      stockingDate: data.stockingDate.present
-          ? data.stockingDate.value
-          : this.stockingDate,
-      species: data.species.present ? data.species.value : this.species,
-      status: data.status.present ? data.status.value : this.status,
-      lastUpdated: data.lastUpdated.present
-          ? data.lastUpdated.value
-          : this.lastUpdated,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('PondsTableData(')
-          ..write('id: $id, ')
-          ..write('name: $name, ')
-          ..write('farmerId: $farmerId, ')
-          ..write('location: $location, ')
-          ..write('areaSqM: $areaSqM, ')
-          ..write('depthM: $depthM, ')
-          ..write('linerType: $linerType, ')
-          ..write('waterSource: $waterSource, ')
-          ..write('stockingDate: $stockingDate, ')
-          ..write('species: $species, ')
-          ..write('status: $status, ')
-          ..write('lastUpdated: $lastUpdated')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    id,
-    name,
-    farmerId,
-    location,
-    areaSqM,
-    depthM,
-    linerType,
-    waterSource,
-    stockingDate,
-    species,
-    status,
-    lastUpdated,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is PondsTableData &&
-          other.id == this.id &&
-          other.name == this.name &&
-          other.farmerId == this.farmerId &&
-          other.location == this.location &&
-          other.areaSqM == this.areaSqM &&
-          other.depthM == this.depthM &&
-          other.linerType == this.linerType &&
-          other.waterSource == this.waterSource &&
-          other.stockingDate == this.stockingDate &&
-          other.species == this.species &&
-          other.status == this.status &&
-          other.lastUpdated == this.lastUpdated);
-}
-
-class PondsTableCompanion extends UpdateCompanion<PondsTableData> {
-  final Value<String> id;
-  final Value<String> name;
-  final Value<String?> farmerId;
-  final Value<String?> location;
-  final Value<double?> areaSqM;
-  final Value<double?> depthM;
-  final Value<String?> linerType;
-  final Value<String?> waterSource;
-  final Value<DateTime?> stockingDate;
-  final Value<String?> species;
-  final Value<int> status;
-  final Value<DateTime?> lastUpdated;
-  final Value<int> rowid;
-  const PondsTableCompanion({
-    this.id = const Value.absent(),
-    this.name = const Value.absent(),
-    this.farmerId = const Value.absent(),
-    this.location = const Value.absent(),
-    this.areaSqM = const Value.absent(),
-    this.depthM = const Value.absent(),
-    this.linerType = const Value.absent(),
-    this.waterSource = const Value.absent(),
-    this.stockingDate = const Value.absent(),
-    this.species = const Value.absent(),
-    this.status = const Value.absent(),
-    this.lastUpdated = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  PondsTableCompanion.insert({
-    required String id,
-    required String name,
-    this.farmerId = const Value.absent(),
-    this.location = const Value.absent(),
-    this.areaSqM = const Value.absent(),
-    this.depthM = const Value.absent(),
-    this.linerType = const Value.absent(),
-    this.waterSource = const Value.absent(),
-    this.stockingDate = const Value.absent(),
-    this.species = const Value.absent(),
-    this.status = const Value.absent(),
-    this.lastUpdated = const Value.absent(),
-    this.rowid = const Value.absent(),
-  }) : id = Value(id),
-       name = Value(name);
-  static Insertable<PondsTableData> custom({
-    Expression<String>? id,
-    Expression<String>? name,
-    Expression<String>? farmerId,
-    Expression<String>? location,
-    Expression<double>? areaSqM,
-    Expression<double>? depthM,
-    Expression<String>? linerType,
-    Expression<String>? waterSource,
-    Expression<DateTime>? stockingDate,
-    Expression<String>? species,
-    Expression<int>? status,
-    Expression<DateTime>? lastUpdated,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (name != null) 'name': name,
-      if (farmerId != null) 'farmer_id': farmerId,
-      if (location != null) 'location': location,
-      if (areaSqM != null) 'area_sq_m': areaSqM,
-      if (depthM != null) 'depth_m': depthM,
-      if (linerType != null) 'liner_type': linerType,
-      if (waterSource != null) 'water_source': waterSource,
-      if (stockingDate != null) 'stocking_date': stockingDate,
-      if (species != null) 'species': species,
-      if (status != null) 'status': status,
-      if (lastUpdated != null) 'last_updated': lastUpdated,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  PondsTableCompanion copyWith({
-    Value<String>? id,
-    Value<String>? name,
-    Value<String?>? farmerId,
-    Value<String?>? location,
-    Value<double?>? areaSqM,
-    Value<double?>? depthM,
-    Value<String?>? linerType,
-    Value<String?>? waterSource,
-    Value<DateTime?>? stockingDate,
-    Value<String?>? species,
-    Value<int>? status,
-    Value<DateTime?>? lastUpdated,
-    Value<int>? rowid,
-  }) {
-    return PondsTableCompanion(
-      id: id ?? this.id,
-      name: name ?? this.name,
-      farmerId: farmerId ?? this.farmerId,
-      location: location ?? this.location,
-      areaSqM: areaSqM ?? this.areaSqM,
-      depthM: depthM ?? this.depthM,
-      linerType: linerType ?? this.linerType,
-      waterSource: waterSource ?? this.waterSource,
-      stockingDate: stockingDate ?? this.stockingDate,
-      species: species ?? this.species,
-      status: status ?? this.status,
-      lastUpdated: lastUpdated ?? this.lastUpdated,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<String>(id.value);
-    }
-    if (name.present) {
-      map['name'] = Variable<String>(name.value);
-    }
-    if (farmerId.present) {
-      map['farmer_id'] = Variable<String>(farmerId.value);
-    }
-    if (location.present) {
-      map['location'] = Variable<String>(location.value);
-    }
-    if (areaSqM.present) {
-      map['area_sq_m'] = Variable<double>(areaSqM.value);
-    }
-    if (depthM.present) {
-      map['depth_m'] = Variable<double>(depthM.value);
-    }
-    if (linerType.present) {
-      map['liner_type'] = Variable<String>(linerType.value);
-    }
-    if (waterSource.present) {
-      map['water_source'] = Variable<String>(waterSource.value);
-    }
-    if (stockingDate.present) {
-      map['stocking_date'] = Variable<DateTime>(stockingDate.value);
-    }
-    if (species.present) {
-      map['species'] = Variable<String>(species.value);
-    }
-    if (status.present) {
-      map['status'] = Variable<int>(status.value);
-    }
-    if (lastUpdated.present) {
-      map['last_updated'] = Variable<DateTime>(lastUpdated.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('PondsTableCompanion(')
-          ..write('id: $id, ')
-          ..write('name: $name, ')
-          ..write('farmerId: $farmerId, ')
-          ..write('location: $location, ')
-          ..write('areaSqM: $areaSqM, ')
-          ..write('depthM: $depthM, ')
-          ..write('linerType: $linerType, ')
-          ..write('waterSource: $waterSource, ')
-          ..write('stockingDate: $stockingDate, ')
-          ..write('species: $species, ')
-          ..write('status: $status, ')
-          ..write('lastUpdated: $lastUpdated, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
-class $LogsTableTable extends LogsTable
-    with TableInfo<$LogsTableTable, LogsTableData> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $LogsTableTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
-  late final GeneratedColumn<String> id = GeneratedColumn<String>(
-    'id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _pondIdMeta = const VerificationMeta('pondId');
-  @override
-  late final GeneratedColumn<String> pondId = GeneratedColumn<String>(
-    'pond_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _loggedAtMeta = const VerificationMeta(
-    'loggedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> loggedAt = GeneratedColumn<DateTime>(
-    'logged_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _feedGivenKgMeta = const VerificationMeta(
-    'feedGivenKg',
-  );
-  @override
-  late final GeneratedColumn<double> feedGivenKg = GeneratedColumn<double>(
-    'feed_given_kg',
-    aliasedName,
-    true,
-    type: DriftSqlType.double,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _mortalityCountMeta = const VerificationMeta(
-    'mortalityCount',
-  );
-  @override
-  late final GeneratedColumn<int> mortalityCount = GeneratedColumn<int>(
-    'mortality_count',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _feedTrayMeta = const VerificationMeta(
-    'feedTray',
-  );
-  @override
-  late final GeneratedColumn<int> feedTray = GeneratedColumn<int>(
-    'feed_tray',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _waterColorMeta = const VerificationMeta(
-    'waterColor',
-  );
-  @override
-  late final GeneratedColumn<int> waterColor = GeneratedColumn<int>(
-    'water_color',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _phMeta = const VerificationMeta('ph');
-  @override
-  late final GeneratedColumn<double> ph = GeneratedColumn<double>(
-    'ph',
-    aliasedName,
-    true,
-    type: DriftSqlType.double,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _dissolvedOxygenMeta = const VerificationMeta(
-    'dissolvedOxygen',
-  );
-  @override
-  late final GeneratedColumn<double> dissolvedOxygen = GeneratedColumn<double>(
-    'dissolved_oxygen',
-    aliasedName,
-    true,
-    type: DriftSqlType.double,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _temperatureMeta = const VerificationMeta(
-    'temperature',
-  );
-  @override
-  late final GeneratedColumn<double> temperature = GeneratedColumn<double>(
-    'temperature',
-    aliasedName,
-    true,
-    type: DriftSqlType.double,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _salinityMeta = const VerificationMeta(
-    'salinity',
-  );
-  @override
-  late final GeneratedColumn<double> salinity = GeneratedColumn<double>(
-    'salinity',
-    aliasedName,
-    true,
-    type: DriftSqlType.double,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _photoUrlsJsonMeta = const VerificationMeta(
-    'photoUrlsJson',
-  );
-  @override
-  late final GeneratedColumn<String> photoUrlsJson = GeneratedColumn<String>(
-    'photo_urls_json',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
-    'syncStatus',
-  );
-  @override
-  late final GeneratedColumn<int> syncStatus = GeneratedColumn<int>(
-    'sync_status',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
-  @override
-  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
-    'notes',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    pondId,
-    loggedAt,
-    feedGivenKg,
-    mortalityCount,
-    feedTray,
-    waterColor,
-    ph,
-    dissolvedOxygen,
-    temperature,
-    salinity,
-    photoUrlsJson,
-    syncStatus,
-    notes,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'logs_table';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<LogsTableData> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    } else if (isInserting) {
-      context.missing(_idMeta);
-    }
-    if (data.containsKey('pond_id')) {
-      context.handle(
-        _pondIdMeta,
-        pondId.isAcceptableOrUnknown(data['pond_id']!, _pondIdMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_pondIdMeta);
-    }
-    if (data.containsKey('logged_at')) {
-      context.handle(
-        _loggedAtMeta,
-        loggedAt.isAcceptableOrUnknown(data['logged_at']!, _loggedAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_loggedAtMeta);
-    }
-    if (data.containsKey('feed_given_kg')) {
-      context.handle(
-        _feedGivenKgMeta,
-        feedGivenKg.isAcceptableOrUnknown(
-          data['feed_given_kg']!,
-          _feedGivenKgMeta,
-        ),
-      );
-    }
-    if (data.containsKey('mortality_count')) {
-      context.handle(
-        _mortalityCountMeta,
-        mortalityCount.isAcceptableOrUnknown(
-          data['mortality_count']!,
-          _mortalityCountMeta,
-        ),
-      );
-    }
-    if (data.containsKey('feed_tray')) {
-      context.handle(
-        _feedTrayMeta,
-        feedTray.isAcceptableOrUnknown(data['feed_tray']!, _feedTrayMeta),
-      );
-    }
-    if (data.containsKey('water_color')) {
-      context.handle(
-        _waterColorMeta,
-        waterColor.isAcceptableOrUnknown(data['water_color']!, _waterColorMeta),
-      );
-    }
-    if (data.containsKey('ph')) {
-      context.handle(_phMeta, ph.isAcceptableOrUnknown(data['ph']!, _phMeta));
-    }
-    if (data.containsKey('dissolved_oxygen')) {
-      context.handle(
-        _dissolvedOxygenMeta,
-        dissolvedOxygen.isAcceptableOrUnknown(
-          data['dissolved_oxygen']!,
-          _dissolvedOxygenMeta,
-        ),
-      );
-    }
-    if (data.containsKey('temperature')) {
-      context.handle(
-        _temperatureMeta,
-        temperature.isAcceptableOrUnknown(
-          data['temperature']!,
-          _temperatureMeta,
-        ),
-      );
-    }
-    if (data.containsKey('salinity')) {
-      context.handle(
-        _salinityMeta,
-        salinity.isAcceptableOrUnknown(data['salinity']!, _salinityMeta),
-      );
-    }
-    if (data.containsKey('photo_urls_json')) {
-      context.handle(
-        _photoUrlsJsonMeta,
-        photoUrlsJson.isAcceptableOrUnknown(
-          data['photo_urls_json']!,
-          _photoUrlsJsonMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_photoUrlsJsonMeta);
-    }
-    if (data.containsKey('sync_status')) {
-      context.handle(
-        _syncStatusMeta,
-        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_syncStatusMeta);
-    }
-    if (data.containsKey('notes')) {
-      context.handle(
-        _notesMeta,
-        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
-      );
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  LogsTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return LogsTableData(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      pondId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}pond_id'],
-      )!,
-      loggedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}logged_at'],
-      )!,
-      feedGivenKg: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}feed_given_kg'],
-      ),
-      mortalityCount: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}mortality_count'],
-      ),
-      feedTray: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}feed_tray'],
-      ),
-      waterColor: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}water_color'],
-      ),
-      ph: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}ph'],
-      ),
-      dissolvedOxygen: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}dissolved_oxygen'],
-      ),
-      temperature: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}temperature'],
-      ),
-      salinity: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}salinity'],
-      ),
-      photoUrlsJson: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}photo_urls_json'],
-      )!,
-      syncStatus: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}sync_status'],
-      )!,
-      notes: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}notes'],
-      ),
-    );
-  }
-
-  @override
-  $LogsTableTable createAlias(String alias) {
-    return $LogsTableTable(attachedDatabase, alias);
-  }
-}
-
-class LogsTableData extends DataClass implements Insertable<LogsTableData> {
-  final String id;
-  final String pondId;
-  final DateTime loggedAt;
-  final double? feedGivenKg;
-  final int? mortalityCount;
-  final int? feedTray;
-  final int? waterColor;
-  final double? ph;
-  final double? dissolvedOxygen;
-  final double? temperature;
-  final double? salinity;
-  final String photoUrlsJson;
-  final int syncStatus;
-  final String? notes;
-  const LogsTableData({
-    required this.id,
-    required this.pondId,
-    required this.loggedAt,
-    this.feedGivenKg,
-    this.mortalityCount,
-    this.feedTray,
-    this.waterColor,
-    this.ph,
-    this.dissolvedOxygen,
-    this.temperature,
-    this.salinity,
-    required this.photoUrlsJson,
-    required this.syncStatus,
-    this.notes,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<String>(id);
-    map['pond_id'] = Variable<String>(pondId);
-    map['logged_at'] = Variable<DateTime>(loggedAt);
-    if (!nullToAbsent || feedGivenKg != null) {
-      map['feed_given_kg'] = Variable<double>(feedGivenKg);
-    }
-    if (!nullToAbsent || mortalityCount != null) {
-      map['mortality_count'] = Variable<int>(mortalityCount);
-    }
-    if (!nullToAbsent || feedTray != null) {
-      map['feed_tray'] = Variable<int>(feedTray);
-    }
-    if (!nullToAbsent || waterColor != null) {
-      map['water_color'] = Variable<int>(waterColor);
-    }
-    if (!nullToAbsent || ph != null) {
-      map['ph'] = Variable<double>(ph);
-    }
-    if (!nullToAbsent || dissolvedOxygen != null) {
-      map['dissolved_oxygen'] = Variable<double>(dissolvedOxygen);
-    }
-    if (!nullToAbsent || temperature != null) {
-      map['temperature'] = Variable<double>(temperature);
-    }
-    if (!nullToAbsent || salinity != null) {
-      map['salinity'] = Variable<double>(salinity);
-    }
-    map['photo_urls_json'] = Variable<String>(photoUrlsJson);
-    map['sync_status'] = Variable<int>(syncStatus);
-    if (!nullToAbsent || notes != null) {
-      map['notes'] = Variable<String>(notes);
-    }
-    return map;
-  }
-
-  LogsTableCompanion toCompanion(bool nullToAbsent) {
-    return LogsTableCompanion(
-      id: Value(id),
-      pondId: Value(pondId),
-      loggedAt: Value(loggedAt),
-      feedGivenKg: feedGivenKg == null && nullToAbsent
-          ? const Value.absent()
-          : Value(feedGivenKg),
-      mortalityCount: mortalityCount == null && nullToAbsent
-          ? const Value.absent()
-          : Value(mortalityCount),
-      feedTray: feedTray == null && nullToAbsent
-          ? const Value.absent()
-          : Value(feedTray),
-      waterColor: waterColor == null && nullToAbsent
-          ? const Value.absent()
-          : Value(waterColor),
-      ph: ph == null && nullToAbsent ? const Value.absent() : Value(ph),
-      dissolvedOxygen: dissolvedOxygen == null && nullToAbsent
-          ? const Value.absent()
-          : Value(dissolvedOxygen),
-      temperature: temperature == null && nullToAbsent
-          ? const Value.absent()
-          : Value(temperature),
-      salinity: salinity == null && nullToAbsent
-          ? const Value.absent()
-          : Value(salinity),
-      photoUrlsJson: Value(photoUrlsJson),
-      syncStatus: Value(syncStatus),
-      notes: notes == null && nullToAbsent
-          ? const Value.absent()
-          : Value(notes),
-    );
-  }
-
-  factory LogsTableData.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return LogsTableData(
-      id: serializer.fromJson<String>(json['id']),
-      pondId: serializer.fromJson<String>(json['pondId']),
-      loggedAt: serializer.fromJson<DateTime>(json['loggedAt']),
-      feedGivenKg: serializer.fromJson<double?>(json['feedGivenKg']),
-      mortalityCount: serializer.fromJson<int?>(json['mortalityCount']),
-      feedTray: serializer.fromJson<int?>(json['feedTray']),
-      waterColor: serializer.fromJson<int?>(json['waterColor']),
-      ph: serializer.fromJson<double?>(json['ph']),
-      dissolvedOxygen: serializer.fromJson<double?>(json['dissolvedOxygen']),
-      temperature: serializer.fromJson<double?>(json['temperature']),
-      salinity: serializer.fromJson<double?>(json['salinity']),
-      photoUrlsJson: serializer.fromJson<String>(json['photoUrlsJson']),
-      syncStatus: serializer.fromJson<int>(json['syncStatus']),
-      notes: serializer.fromJson<String?>(json['notes']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<String>(id),
-      'pondId': serializer.toJson<String>(pondId),
-      'loggedAt': serializer.toJson<DateTime>(loggedAt),
-      'feedGivenKg': serializer.toJson<double?>(feedGivenKg),
-      'mortalityCount': serializer.toJson<int?>(mortalityCount),
-      'feedTray': serializer.toJson<int?>(feedTray),
-      'waterColor': serializer.toJson<int?>(waterColor),
-      'ph': serializer.toJson<double?>(ph),
-      'dissolvedOxygen': serializer.toJson<double?>(dissolvedOxygen),
-      'temperature': serializer.toJson<double?>(temperature),
-      'salinity': serializer.toJson<double?>(salinity),
-      'photoUrlsJson': serializer.toJson<String>(photoUrlsJson),
-      'syncStatus': serializer.toJson<int>(syncStatus),
-      'notes': serializer.toJson<String?>(notes),
-    };
-  }
-
-  LogsTableData copyWith({
-    String? id,
-    String? pondId,
-    DateTime? loggedAt,
-    Value<double?> feedGivenKg = const Value.absent(),
-    Value<int?> mortalityCount = const Value.absent(),
-    Value<int?> feedTray = const Value.absent(),
-    Value<int?> waterColor = const Value.absent(),
-    Value<double?> ph = const Value.absent(),
-    Value<double?> dissolvedOxygen = const Value.absent(),
-    Value<double?> temperature = const Value.absent(),
-    Value<double?> salinity = const Value.absent(),
-    String? photoUrlsJson,
-    int? syncStatus,
-    Value<String?> notes = const Value.absent(),
-  }) => LogsTableData(
-    id: id ?? this.id,
-    pondId: pondId ?? this.pondId,
-    loggedAt: loggedAt ?? this.loggedAt,
-    feedGivenKg: feedGivenKg.present ? feedGivenKg.value : this.feedGivenKg,
-    mortalityCount: mortalityCount.present
-        ? mortalityCount.value
-        : this.mortalityCount,
-    feedTray: feedTray.present ? feedTray.value : this.feedTray,
-    waterColor: waterColor.present ? waterColor.value : this.waterColor,
-    ph: ph.present ? ph.value : this.ph,
-    dissolvedOxygen: dissolvedOxygen.present
-        ? dissolvedOxygen.value
-        : this.dissolvedOxygen,
-    temperature: temperature.present ? temperature.value : this.temperature,
-    salinity: salinity.present ? salinity.value : this.salinity,
-    photoUrlsJson: photoUrlsJson ?? this.photoUrlsJson,
-    syncStatus: syncStatus ?? this.syncStatus,
-    notes: notes.present ? notes.value : this.notes,
-  );
-  LogsTableData copyWithCompanion(LogsTableCompanion data) {
-    return LogsTableData(
-      id: data.id.present ? data.id.value : this.id,
-      pondId: data.pondId.present ? data.pondId.value : this.pondId,
-      loggedAt: data.loggedAt.present ? data.loggedAt.value : this.loggedAt,
-      feedGivenKg: data.feedGivenKg.present
-          ? data.feedGivenKg.value
-          : this.feedGivenKg,
-      mortalityCount: data.mortalityCount.present
-          ? data.mortalityCount.value
-          : this.mortalityCount,
-      feedTray: data.feedTray.present ? data.feedTray.value : this.feedTray,
-      waterColor: data.waterColor.present
-          ? data.waterColor.value
-          : this.waterColor,
-      ph: data.ph.present ? data.ph.value : this.ph,
-      dissolvedOxygen: data.dissolvedOxygen.present
-          ? data.dissolvedOxygen.value
-          : this.dissolvedOxygen,
-      temperature: data.temperature.present
-          ? data.temperature.value
-          : this.temperature,
-      salinity: data.salinity.present ? data.salinity.value : this.salinity,
-      photoUrlsJson: data.photoUrlsJson.present
-          ? data.photoUrlsJson.value
-          : this.photoUrlsJson,
-      syncStatus: data.syncStatus.present
-          ? data.syncStatus.value
-          : this.syncStatus,
-      notes: data.notes.present ? data.notes.value : this.notes,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('LogsTableData(')
-          ..write('id: $id, ')
-          ..write('pondId: $pondId, ')
-          ..write('loggedAt: $loggedAt, ')
-          ..write('feedGivenKg: $feedGivenKg, ')
-          ..write('mortalityCount: $mortalityCount, ')
-          ..write('feedTray: $feedTray, ')
-          ..write('waterColor: $waterColor, ')
-          ..write('ph: $ph, ')
-          ..write('dissolvedOxygen: $dissolvedOxygen, ')
-          ..write('temperature: $temperature, ')
-          ..write('salinity: $salinity, ')
-          ..write('photoUrlsJson: $photoUrlsJson, ')
-          ..write('syncStatus: $syncStatus, ')
-          ..write('notes: $notes')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    id,
-    pondId,
-    loggedAt,
-    feedGivenKg,
-    mortalityCount,
-    feedTray,
-    waterColor,
-    ph,
-    dissolvedOxygen,
-    temperature,
-    salinity,
-    photoUrlsJson,
-    syncStatus,
-    notes,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is LogsTableData &&
-          other.id == this.id &&
-          other.pondId == this.pondId &&
-          other.loggedAt == this.loggedAt &&
-          other.feedGivenKg == this.feedGivenKg &&
-          other.mortalityCount == this.mortalityCount &&
-          other.feedTray == this.feedTray &&
-          other.waterColor == this.waterColor &&
-          other.ph == this.ph &&
-          other.dissolvedOxygen == this.dissolvedOxygen &&
-          other.temperature == this.temperature &&
-          other.salinity == this.salinity &&
-          other.photoUrlsJson == this.photoUrlsJson &&
-          other.syncStatus == this.syncStatus &&
-          other.notes == this.notes);
-}
-
-class LogsTableCompanion extends UpdateCompanion<LogsTableData> {
-  final Value<String> id;
-  final Value<String> pondId;
-  final Value<DateTime> loggedAt;
-  final Value<double?> feedGivenKg;
-  final Value<int?> mortalityCount;
-  final Value<int?> feedTray;
-  final Value<int?> waterColor;
-  final Value<double?> ph;
-  final Value<double?> dissolvedOxygen;
-  final Value<double?> temperature;
-  final Value<double?> salinity;
-  final Value<String> photoUrlsJson;
-  final Value<int> syncStatus;
-  final Value<String?> notes;
-  final Value<int> rowid;
-  const LogsTableCompanion({
-    this.id = const Value.absent(),
-    this.pondId = const Value.absent(),
-    this.loggedAt = const Value.absent(),
-    this.feedGivenKg = const Value.absent(),
-    this.mortalityCount = const Value.absent(),
-    this.feedTray = const Value.absent(),
-    this.waterColor = const Value.absent(),
-    this.ph = const Value.absent(),
-    this.dissolvedOxygen = const Value.absent(),
-    this.temperature = const Value.absent(),
-    this.salinity = const Value.absent(),
-    this.photoUrlsJson = const Value.absent(),
-    this.syncStatus = const Value.absent(),
-    this.notes = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  LogsTableCompanion.insert({
-    required String id,
-    required String pondId,
-    required DateTime loggedAt,
-    this.feedGivenKg = const Value.absent(),
-    this.mortalityCount = const Value.absent(),
-    this.feedTray = const Value.absent(),
-    this.waterColor = const Value.absent(),
-    this.ph = const Value.absent(),
-    this.dissolvedOxygen = const Value.absent(),
-    this.temperature = const Value.absent(),
-    this.salinity = const Value.absent(),
-    required String photoUrlsJson,
-    required int syncStatus,
-    this.notes = const Value.absent(),
-    this.rowid = const Value.absent(),
-  }) : id = Value(id),
-       pondId = Value(pondId),
-       loggedAt = Value(loggedAt),
-       photoUrlsJson = Value(photoUrlsJson),
-       syncStatus = Value(syncStatus);
-  static Insertable<LogsTableData> custom({
-    Expression<String>? id,
-    Expression<String>? pondId,
-    Expression<DateTime>? loggedAt,
-    Expression<double>? feedGivenKg,
-    Expression<int>? mortalityCount,
-    Expression<int>? feedTray,
-    Expression<int>? waterColor,
-    Expression<double>? ph,
-    Expression<double>? dissolvedOxygen,
-    Expression<double>? temperature,
-    Expression<double>? salinity,
-    Expression<String>? photoUrlsJson,
-    Expression<int>? syncStatus,
-    Expression<String>? notes,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (pondId != null) 'pond_id': pondId,
-      if (loggedAt != null) 'logged_at': loggedAt,
-      if (feedGivenKg != null) 'feed_given_kg': feedGivenKg,
-      if (mortalityCount != null) 'mortality_count': mortalityCount,
-      if (feedTray != null) 'feed_tray': feedTray,
-      if (waterColor != null) 'water_color': waterColor,
-      if (ph != null) 'ph': ph,
-      if (dissolvedOxygen != null) 'dissolved_oxygen': dissolvedOxygen,
-      if (temperature != null) 'temperature': temperature,
-      if (salinity != null) 'salinity': salinity,
-      if (photoUrlsJson != null) 'photo_urls_json': photoUrlsJson,
-      if (syncStatus != null) 'sync_status': syncStatus,
-      if (notes != null) 'notes': notes,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  LogsTableCompanion copyWith({
-    Value<String>? id,
-    Value<String>? pondId,
-    Value<DateTime>? loggedAt,
-    Value<double?>? feedGivenKg,
-    Value<int?>? mortalityCount,
-    Value<int?>? feedTray,
-    Value<int?>? waterColor,
-    Value<double?>? ph,
-    Value<double?>? dissolvedOxygen,
-    Value<double?>? temperature,
-    Value<double?>? salinity,
-    Value<String>? photoUrlsJson,
-    Value<int>? syncStatus,
-    Value<String?>? notes,
-    Value<int>? rowid,
-  }) {
-    return LogsTableCompanion(
-      id: id ?? this.id,
-      pondId: pondId ?? this.pondId,
-      loggedAt: loggedAt ?? this.loggedAt,
-      feedGivenKg: feedGivenKg ?? this.feedGivenKg,
-      mortalityCount: mortalityCount ?? this.mortalityCount,
-      feedTray: feedTray ?? this.feedTray,
-      waterColor: waterColor ?? this.waterColor,
-      ph: ph ?? this.ph,
-      dissolvedOxygen: dissolvedOxygen ?? this.dissolvedOxygen,
-      temperature: temperature ?? this.temperature,
-      salinity: salinity ?? this.salinity,
-      photoUrlsJson: photoUrlsJson ?? this.photoUrlsJson,
-      syncStatus: syncStatus ?? this.syncStatus,
-      notes: notes ?? this.notes,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<String>(id.value);
-    }
-    if (pondId.present) {
-      map['pond_id'] = Variable<String>(pondId.value);
-    }
-    if (loggedAt.present) {
-      map['logged_at'] = Variable<DateTime>(loggedAt.value);
-    }
-    if (feedGivenKg.present) {
-      map['feed_given_kg'] = Variable<double>(feedGivenKg.value);
-    }
-    if (mortalityCount.present) {
-      map['mortality_count'] = Variable<int>(mortalityCount.value);
-    }
-    if (feedTray.present) {
-      map['feed_tray'] = Variable<int>(feedTray.value);
-    }
-    if (waterColor.present) {
-      map['water_color'] = Variable<int>(waterColor.value);
-    }
-    if (ph.present) {
-      map['ph'] = Variable<double>(ph.value);
-    }
-    if (dissolvedOxygen.present) {
-      map['dissolved_oxygen'] = Variable<double>(dissolvedOxygen.value);
-    }
-    if (temperature.present) {
-      map['temperature'] = Variable<double>(temperature.value);
-    }
-    if (salinity.present) {
-      map['salinity'] = Variable<double>(salinity.value);
-    }
-    if (photoUrlsJson.present) {
-      map['photo_urls_json'] = Variable<String>(photoUrlsJson.value);
-    }
-    if (syncStatus.present) {
-      map['sync_status'] = Variable<int>(syncStatus.value);
-    }
-    if (notes.present) {
-      map['notes'] = Variable<String>(notes.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('LogsTableCompanion(')
-          ..write('id: $id, ')
-          ..write('pondId: $pondId, ')
-          ..write('loggedAt: $loggedAt, ')
-          ..write('feedGivenKg: $feedGivenKg, ')
-          ..write('mortalityCount: $mortalityCount, ')
-          ..write('feedTray: $feedTray, ')
-          ..write('waterColor: $waterColor, ')
-          ..write('ph: $ph, ')
-          ..write('dissolvedOxygen: $dissolvedOxygen, ')
-          ..write('temperature: $temperature, ')
-          ..write('salinity: $salinity, ')
-          ..write('photoUrlsJson: $photoUrlsJson, ')
-          ..write('syncStatus: $syncStatus, ')
-          ..write('notes: $notes, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
-class $AlertsTableTable extends AlertsTable
-    with TableInfo<$AlertsTableTable, AlertsTableData> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $AlertsTableTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
-  late final GeneratedColumn<String> id = GeneratedColumn<String>(
-    'id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _pondIdMeta = const VerificationMeta('pondId');
-  @override
-  late final GeneratedColumn<String> pondId = GeneratedColumn<String>(
-    'pond_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _pondNameMeta = const VerificationMeta(
-    'pondName',
-  );
-  @override
-  late final GeneratedColumn<String> pondName = GeneratedColumn<String>(
-    'pond_name',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _alertTypeMeta = const VerificationMeta(
-    'alertType',
-  );
-  @override
-  late final GeneratedColumn<String> alertType = GeneratedColumn<String>(
-    'alert_type',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _severityMeta = const VerificationMeta(
-    'severity',
-  );
-  @override
-  late final GeneratedColumn<String> severity = GeneratedColumn<String>(
-    'severity',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _titleMeta = const VerificationMeta('title');
-  @override
-  late final GeneratedColumn<String> title = GeneratedColumn<String>(
-    'title',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _messageMeta = const VerificationMeta(
-    'message',
-  );
-  @override
-  late final GeneratedColumn<String> message = GeneratedColumn<String>(
-    'message',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _suppressedMeta = const VerificationMeta(
-    'suppressed',
-  );
-  @override
-  late final GeneratedColumn<bool> suppressed = GeneratedColumn<bool>(
-    'suppressed',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("suppressed" IN (0, 1))',
-    ),
-    defaultValue: const Constant(false),
-  );
-  static const VerificationMeta _suppressionReasonMeta = const VerificationMeta(
-    'suppressionReason',
-  );
-  @override
-  late final GeneratedColumn<String> suppressionReason =
+  late final GeneratedColumnWithTypeConverter<RecordKind, String> kind =
       GeneratedColumn<String>(
-        'suppression_reason',
+        'kind',
         aliasedName,
-        true,
+        false,
         type: DriftSqlType.string,
-        requiredDuringInsert: false,
-      );
-  static const VerificationMeta _ackedMeta = const VerificationMeta('acked');
+        requiredDuringInsert: true,
+      ).withConverter<RecordKind>($RecordsTable.$converterkind);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
-  late final GeneratedColumn<bool> acked = GeneratedColumn<bool>(
-    'acked',
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
     aliasedName,
     false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("acked" IN (0, 1))',
-    ),
-    defaultValue: const Constant(false),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
   );
-  static const VerificationMeta _ackedAtMeta = const VerificationMeta(
-    'ackedAt',
-  );
+  static const VerificationMeta _pondIdMeta = const VerificationMeta('pondId');
   @override
-  late final GeneratedColumn<DateTime> ackedAt = GeneratedColumn<DateTime>(
-    'acked_at',
+  late final GeneratedColumn<String> pondId = GeneratedColumn<String>(
+    'pond_id',
     aliasedName,
     true,
-    type: DriftSqlType.dateTime,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _riskScoreMeta = const VerificationMeta(
-    'riskScore',
+  static const VerificationMeta _occurredAtMeta = const VerificationMeta(
+    'occurredAt',
   );
   @override
-  late final GeneratedColumn<double> riskScore = GeneratedColumn<double>(
-    'risk_score',
-    aliasedName,
-    true,
-    type: DriftSqlType.double,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-    'created_at',
+  late final GeneratedColumn<DateTime> occurredAt = GeneratedColumn<DateTime>(
+    'occurred_at',
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _feedbackMeta = const VerificationMeta(
-    'feedback',
+  static const VerificationMeta _jsonMeta = const VerificationMeta('json');
+  @override
+  late final GeneratedColumn<String> json = GeneratedColumn<String>(
+    'json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
   );
   @override
-  late final GeneratedColumn<int> feedback = GeneratedColumn<int>(
-    'feedback',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
+  late final GeneratedColumnWithTypeConverter<SyncState, String> state =
+      GeneratedColumn<String>(
+        'state',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<SyncState>($RecordsTable.$converterstate);
   @override
   List<GeneratedColumn> get $columns => [
+    kind,
     id,
     pondId,
-    pondName,
-    alertType,
-    severity,
-    title,
-    message,
-    suppressed,
-    suppressionReason,
-    acked,
-    ackedAt,
-    riskScore,
-    createdAt,
-    feedback,
+    occurredAt,
+    json,
+    state,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'alerts_table';
+  static const String $name = 'records';
   @override
   VerificationContext validateIntegrity(
-    Insertable<AlertsTableData> instance, {
+    Insertable<Record> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -1755,100 +96,37 @@ class $AlertsTableTable extends AlertsTable
         pondId.isAcceptableOrUnknown(data['pond_id']!, _pondIdMeta),
       );
     }
-    if (data.containsKey('pond_name')) {
+    if (data.containsKey('occurred_at')) {
       context.handle(
-        _pondNameMeta,
-        pondName.isAcceptableOrUnknown(data['pond_name']!, _pondNameMeta),
-      );
-    }
-    if (data.containsKey('alert_type')) {
-      context.handle(
-        _alertTypeMeta,
-        alertType.isAcceptableOrUnknown(data['alert_type']!, _alertTypeMeta),
+        _occurredAtMeta,
+        occurredAt.isAcceptableOrUnknown(data['occurred_at']!, _occurredAtMeta),
       );
     } else if (isInserting) {
-      context.missing(_alertTypeMeta);
+      context.missing(_occurredAtMeta);
     }
-    if (data.containsKey('severity')) {
+    if (data.containsKey('json')) {
       context.handle(
-        _severityMeta,
-        severity.isAcceptableOrUnknown(data['severity']!, _severityMeta),
+        _jsonMeta,
+        json.isAcceptableOrUnknown(data['json']!, _jsonMeta),
       );
     } else if (isInserting) {
-      context.missing(_severityMeta);
-    }
-    if (data.containsKey('title')) {
-      context.handle(
-        _titleMeta,
-        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_titleMeta);
-    }
-    if (data.containsKey('message')) {
-      context.handle(
-        _messageMeta,
-        message.isAcceptableOrUnknown(data['message']!, _messageMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_messageMeta);
-    }
-    if (data.containsKey('suppressed')) {
-      context.handle(
-        _suppressedMeta,
-        suppressed.isAcceptableOrUnknown(data['suppressed']!, _suppressedMeta),
-      );
-    }
-    if (data.containsKey('suppression_reason')) {
-      context.handle(
-        _suppressionReasonMeta,
-        suppressionReason.isAcceptableOrUnknown(
-          data['suppression_reason']!,
-          _suppressionReasonMeta,
-        ),
-      );
-    }
-    if (data.containsKey('acked')) {
-      context.handle(
-        _ackedMeta,
-        acked.isAcceptableOrUnknown(data['acked']!, _ackedMeta),
-      );
-    }
-    if (data.containsKey('acked_at')) {
-      context.handle(
-        _ackedAtMeta,
-        ackedAt.isAcceptableOrUnknown(data['acked_at']!, _ackedAtMeta),
-      );
-    }
-    if (data.containsKey('risk_score')) {
-      context.handle(
-        _riskScoreMeta,
-        riskScore.isAcceptableOrUnknown(data['risk_score']!, _riskScoreMeta),
-      );
-    }
-    if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_createdAtMeta);
-    }
-    if (data.containsKey('feedback')) {
-      context.handle(
-        _feedbackMeta,
-        feedback.isAcceptableOrUnknown(data['feedback']!, _feedbackMeta),
-      );
+      context.missing(_jsonMeta);
     }
     return context;
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => {id};
+  Set<GeneratedColumn> get $primaryKey => {kind, id};
   @override
-  AlertsTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
+  Record map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return AlertsTableData(
+    return Record(
+      kind: $RecordsTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}kind'],
+        )!,
+      ),
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -1857,439 +135,238 @@ class $AlertsTableTable extends AlertsTable
         DriftSqlType.string,
         data['${effectivePrefix}pond_id'],
       ),
-      pondName: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}pond_name'],
-      ),
-      alertType: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}alert_type'],
-      )!,
-      severity: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}severity'],
-      )!,
-      title: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}title'],
-      )!,
-      message: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}message'],
-      )!,
-      suppressed: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}suppressed'],
-      )!,
-      suppressionReason: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}suppression_reason'],
-      ),
-      acked: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}acked'],
-      )!,
-      ackedAt: attachedDatabase.typeMapping.read(
+      occurredAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
-        data['${effectivePrefix}acked_at'],
-      ),
-      riskScore: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}risk_score'],
-      ),
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
+        data['${effectivePrefix}occurred_at'],
       )!,
-      feedback: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}feedback'],
+      json: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}json'],
+      )!,
+      state: $RecordsTable.$converterstate.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}state'],
+        )!,
       ),
     );
   }
 
   @override
-  $AlertsTableTable createAlias(String alias) {
-    return $AlertsTableTable(attachedDatabase, alias);
+  $RecordsTable createAlias(String alias) {
+    return $RecordsTable(attachedDatabase, alias);
   }
+
+  static JsonTypeConverter2<RecordKind, String, String> $converterkind =
+      const EnumNameConverter<RecordKind>(RecordKind.values);
+  static JsonTypeConverter2<SyncState, String, String> $converterstate =
+      const EnumNameConverter<SyncState>(SyncState.values);
 }
 
-class AlertsTableData extends DataClass implements Insertable<AlertsTableData> {
+class Record extends DataClass implements Insertable<Record> {
+  final RecordKind kind;
   final String id;
   final String? pondId;
-  final String? pondName;
-  final String alertType;
-  final String severity;
-  final String title;
-  final String message;
-  final bool suppressed;
-  final String? suppressionReason;
-  final bool acked;
-  final DateTime? ackedAt;
-  final double? riskScore;
-  final DateTime createdAt;
-  final int? feedback;
-  const AlertsTableData({
+  final DateTime occurredAt;
+  final String json;
+  final SyncState state;
+  const Record({
+    required this.kind,
     required this.id,
     this.pondId,
-    this.pondName,
-    required this.alertType,
-    required this.severity,
-    required this.title,
-    required this.message,
-    required this.suppressed,
-    this.suppressionReason,
-    required this.acked,
-    this.ackedAt,
-    this.riskScore,
-    required this.createdAt,
-    this.feedback,
+    required this.occurredAt,
+    required this.json,
+    required this.state,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    {
+      map['kind'] = Variable<String>($RecordsTable.$converterkind.toSql(kind));
+    }
     map['id'] = Variable<String>(id);
     if (!nullToAbsent || pondId != null) {
       map['pond_id'] = Variable<String>(pondId);
     }
-    if (!nullToAbsent || pondName != null) {
-      map['pond_name'] = Variable<String>(pondName);
-    }
-    map['alert_type'] = Variable<String>(alertType);
-    map['severity'] = Variable<String>(severity);
-    map['title'] = Variable<String>(title);
-    map['message'] = Variable<String>(message);
-    map['suppressed'] = Variable<bool>(suppressed);
-    if (!nullToAbsent || suppressionReason != null) {
-      map['suppression_reason'] = Variable<String>(suppressionReason);
-    }
-    map['acked'] = Variable<bool>(acked);
-    if (!nullToAbsent || ackedAt != null) {
-      map['acked_at'] = Variable<DateTime>(ackedAt);
-    }
-    if (!nullToAbsent || riskScore != null) {
-      map['risk_score'] = Variable<double>(riskScore);
-    }
-    map['created_at'] = Variable<DateTime>(createdAt);
-    if (!nullToAbsent || feedback != null) {
-      map['feedback'] = Variable<int>(feedback);
+    map['occurred_at'] = Variable<DateTime>(occurredAt);
+    map['json'] = Variable<String>(json);
+    {
+      map['state'] = Variable<String>(
+        $RecordsTable.$converterstate.toSql(state),
+      );
     }
     return map;
   }
 
-  AlertsTableCompanion toCompanion(bool nullToAbsent) {
-    return AlertsTableCompanion(
+  RecordsCompanion toCompanion(bool nullToAbsent) {
+    return RecordsCompanion(
+      kind: Value(kind),
       id: Value(id),
       pondId: pondId == null && nullToAbsent
           ? const Value.absent()
           : Value(pondId),
-      pondName: pondName == null && nullToAbsent
-          ? const Value.absent()
-          : Value(pondName),
-      alertType: Value(alertType),
-      severity: Value(severity),
-      title: Value(title),
-      message: Value(message),
-      suppressed: Value(suppressed),
-      suppressionReason: suppressionReason == null && nullToAbsent
-          ? const Value.absent()
-          : Value(suppressionReason),
-      acked: Value(acked),
-      ackedAt: ackedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(ackedAt),
-      riskScore: riskScore == null && nullToAbsent
-          ? const Value.absent()
-          : Value(riskScore),
-      createdAt: Value(createdAt),
-      feedback: feedback == null && nullToAbsent
-          ? const Value.absent()
-          : Value(feedback),
+      occurredAt: Value(occurredAt),
+      json: Value(json),
+      state: Value(state),
     );
   }
 
-  factory AlertsTableData.fromJson(
+  factory Record.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return AlertsTableData(
+    return Record(
+      kind: $RecordsTable.$converterkind.fromJson(
+        serializer.fromJson<String>(json['kind']),
+      ),
       id: serializer.fromJson<String>(json['id']),
       pondId: serializer.fromJson<String?>(json['pondId']),
-      pondName: serializer.fromJson<String?>(json['pondName']),
-      alertType: serializer.fromJson<String>(json['alertType']),
-      severity: serializer.fromJson<String>(json['severity']),
-      title: serializer.fromJson<String>(json['title']),
-      message: serializer.fromJson<String>(json['message']),
-      suppressed: serializer.fromJson<bool>(json['suppressed']),
-      suppressionReason: serializer.fromJson<String?>(
-        json['suppressionReason'],
+      occurredAt: serializer.fromJson<DateTime>(json['occurredAt']),
+      json: serializer.fromJson<String>(json['json']),
+      state: $RecordsTable.$converterstate.fromJson(
+        serializer.fromJson<String>(json['state']),
       ),
-      acked: serializer.fromJson<bool>(json['acked']),
-      ackedAt: serializer.fromJson<DateTime?>(json['ackedAt']),
-      riskScore: serializer.fromJson<double?>(json['riskScore']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-      feedback: serializer.fromJson<int?>(json['feedback']),
     );
   }
   @override
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'kind': serializer.toJson<String>(
+        $RecordsTable.$converterkind.toJson(kind),
+      ),
       'id': serializer.toJson<String>(id),
       'pondId': serializer.toJson<String?>(pondId),
-      'pondName': serializer.toJson<String?>(pondName),
-      'alertType': serializer.toJson<String>(alertType),
-      'severity': serializer.toJson<String>(severity),
-      'title': serializer.toJson<String>(title),
-      'message': serializer.toJson<String>(message),
-      'suppressed': serializer.toJson<bool>(suppressed),
-      'suppressionReason': serializer.toJson<String?>(suppressionReason),
-      'acked': serializer.toJson<bool>(acked),
-      'ackedAt': serializer.toJson<DateTime?>(ackedAt),
-      'riskScore': serializer.toJson<double?>(riskScore),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
-      'feedback': serializer.toJson<int?>(feedback),
+      'occurredAt': serializer.toJson<DateTime>(occurredAt),
+      'json': serializer.toJson<String>(json),
+      'state': serializer.toJson<String>(
+        $RecordsTable.$converterstate.toJson(state),
+      ),
     };
   }
 
-  AlertsTableData copyWith({
+  Record copyWith({
+    RecordKind? kind,
     String? id,
     Value<String?> pondId = const Value.absent(),
-    Value<String?> pondName = const Value.absent(),
-    String? alertType,
-    String? severity,
-    String? title,
-    String? message,
-    bool? suppressed,
-    Value<String?> suppressionReason = const Value.absent(),
-    bool? acked,
-    Value<DateTime?> ackedAt = const Value.absent(),
-    Value<double?> riskScore = const Value.absent(),
-    DateTime? createdAt,
-    Value<int?> feedback = const Value.absent(),
-  }) => AlertsTableData(
+    DateTime? occurredAt,
+    String? json,
+    SyncState? state,
+  }) => Record(
+    kind: kind ?? this.kind,
     id: id ?? this.id,
     pondId: pondId.present ? pondId.value : this.pondId,
-    pondName: pondName.present ? pondName.value : this.pondName,
-    alertType: alertType ?? this.alertType,
-    severity: severity ?? this.severity,
-    title: title ?? this.title,
-    message: message ?? this.message,
-    suppressed: suppressed ?? this.suppressed,
-    suppressionReason: suppressionReason.present
-        ? suppressionReason.value
-        : this.suppressionReason,
-    acked: acked ?? this.acked,
-    ackedAt: ackedAt.present ? ackedAt.value : this.ackedAt,
-    riskScore: riskScore.present ? riskScore.value : this.riskScore,
-    createdAt: createdAt ?? this.createdAt,
-    feedback: feedback.present ? feedback.value : this.feedback,
+    occurredAt: occurredAt ?? this.occurredAt,
+    json: json ?? this.json,
+    state: state ?? this.state,
   );
-  AlertsTableData copyWithCompanion(AlertsTableCompanion data) {
-    return AlertsTableData(
+  Record copyWithCompanion(RecordsCompanion data) {
+    return Record(
+      kind: data.kind.present ? data.kind.value : this.kind,
       id: data.id.present ? data.id.value : this.id,
       pondId: data.pondId.present ? data.pondId.value : this.pondId,
-      pondName: data.pondName.present ? data.pondName.value : this.pondName,
-      alertType: data.alertType.present ? data.alertType.value : this.alertType,
-      severity: data.severity.present ? data.severity.value : this.severity,
-      title: data.title.present ? data.title.value : this.title,
-      message: data.message.present ? data.message.value : this.message,
-      suppressed: data.suppressed.present
-          ? data.suppressed.value
-          : this.suppressed,
-      suppressionReason: data.suppressionReason.present
-          ? data.suppressionReason.value
-          : this.suppressionReason,
-      acked: data.acked.present ? data.acked.value : this.acked,
-      ackedAt: data.ackedAt.present ? data.ackedAt.value : this.ackedAt,
-      riskScore: data.riskScore.present ? data.riskScore.value : this.riskScore,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      feedback: data.feedback.present ? data.feedback.value : this.feedback,
+      occurredAt: data.occurredAt.present
+          ? data.occurredAt.value
+          : this.occurredAt,
+      json: data.json.present ? data.json.value : this.json,
+      state: data.state.present ? data.state.value : this.state,
     );
   }
 
   @override
   String toString() {
-    return (StringBuffer('AlertsTableData(')
+    return (StringBuffer('Record(')
+          ..write('kind: $kind, ')
           ..write('id: $id, ')
           ..write('pondId: $pondId, ')
-          ..write('pondName: $pondName, ')
-          ..write('alertType: $alertType, ')
-          ..write('severity: $severity, ')
-          ..write('title: $title, ')
-          ..write('message: $message, ')
-          ..write('suppressed: $suppressed, ')
-          ..write('suppressionReason: $suppressionReason, ')
-          ..write('acked: $acked, ')
-          ..write('ackedAt: $ackedAt, ')
-          ..write('riskScore: $riskScore, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('feedback: $feedback')
+          ..write('occurredAt: $occurredAt, ')
+          ..write('json: $json, ')
+          ..write('state: $state')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    pondId,
-    pondName,
-    alertType,
-    severity,
-    title,
-    message,
-    suppressed,
-    suppressionReason,
-    acked,
-    ackedAt,
-    riskScore,
-    createdAt,
-    feedback,
-  );
+  int get hashCode => Object.hash(kind, id, pondId, occurredAt, json, state);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is AlertsTableData &&
+      (other is Record &&
+          other.kind == this.kind &&
           other.id == this.id &&
           other.pondId == this.pondId &&
-          other.pondName == this.pondName &&
-          other.alertType == this.alertType &&
-          other.severity == this.severity &&
-          other.title == this.title &&
-          other.message == this.message &&
-          other.suppressed == this.suppressed &&
-          other.suppressionReason == this.suppressionReason &&
-          other.acked == this.acked &&
-          other.ackedAt == this.ackedAt &&
-          other.riskScore == this.riskScore &&
-          other.createdAt == this.createdAt &&
-          other.feedback == this.feedback);
+          other.occurredAt == this.occurredAt &&
+          other.json == this.json &&
+          other.state == this.state);
 }
 
-class AlertsTableCompanion extends UpdateCompanion<AlertsTableData> {
+class RecordsCompanion extends UpdateCompanion<Record> {
+  final Value<RecordKind> kind;
   final Value<String> id;
   final Value<String?> pondId;
-  final Value<String?> pondName;
-  final Value<String> alertType;
-  final Value<String> severity;
-  final Value<String> title;
-  final Value<String> message;
-  final Value<bool> suppressed;
-  final Value<String?> suppressionReason;
-  final Value<bool> acked;
-  final Value<DateTime?> ackedAt;
-  final Value<double?> riskScore;
-  final Value<DateTime> createdAt;
-  final Value<int?> feedback;
+  final Value<DateTime> occurredAt;
+  final Value<String> json;
+  final Value<SyncState> state;
   final Value<int> rowid;
-  const AlertsTableCompanion({
+  const RecordsCompanion({
+    this.kind = const Value.absent(),
     this.id = const Value.absent(),
     this.pondId = const Value.absent(),
-    this.pondName = const Value.absent(),
-    this.alertType = const Value.absent(),
-    this.severity = const Value.absent(),
-    this.title = const Value.absent(),
-    this.message = const Value.absent(),
-    this.suppressed = const Value.absent(),
-    this.suppressionReason = const Value.absent(),
-    this.acked = const Value.absent(),
-    this.ackedAt = const Value.absent(),
-    this.riskScore = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.feedback = const Value.absent(),
+    this.occurredAt = const Value.absent(),
+    this.json = const Value.absent(),
+    this.state = const Value.absent(),
     this.rowid = const Value.absent(),
   });
-  AlertsTableCompanion.insert({
+  RecordsCompanion.insert({
+    required RecordKind kind,
     required String id,
     this.pondId = const Value.absent(),
-    this.pondName = const Value.absent(),
-    required String alertType,
-    required String severity,
-    required String title,
-    required String message,
-    this.suppressed = const Value.absent(),
-    this.suppressionReason = const Value.absent(),
-    this.acked = const Value.absent(),
-    this.ackedAt = const Value.absent(),
-    this.riskScore = const Value.absent(),
-    required DateTime createdAt,
-    this.feedback = const Value.absent(),
+    required DateTime occurredAt,
+    required String json,
+    required SyncState state,
     this.rowid = const Value.absent(),
-  }) : id = Value(id),
-       alertType = Value(alertType),
-       severity = Value(severity),
-       title = Value(title),
-       message = Value(message),
-       createdAt = Value(createdAt);
-  static Insertable<AlertsTableData> custom({
+  }) : kind = Value(kind),
+       id = Value(id),
+       occurredAt = Value(occurredAt),
+       json = Value(json),
+       state = Value(state);
+  static Insertable<Record> custom({
+    Expression<String>? kind,
     Expression<String>? id,
     Expression<String>? pondId,
-    Expression<String>? pondName,
-    Expression<String>? alertType,
-    Expression<String>? severity,
-    Expression<String>? title,
-    Expression<String>? message,
-    Expression<bool>? suppressed,
-    Expression<String>? suppressionReason,
-    Expression<bool>? acked,
-    Expression<DateTime>? ackedAt,
-    Expression<double>? riskScore,
-    Expression<DateTime>? createdAt,
-    Expression<int>? feedback,
+    Expression<DateTime>? occurredAt,
+    Expression<String>? json,
+    Expression<String>? state,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (kind != null) 'kind': kind,
       if (id != null) 'id': id,
       if (pondId != null) 'pond_id': pondId,
-      if (pondName != null) 'pond_name': pondName,
-      if (alertType != null) 'alert_type': alertType,
-      if (severity != null) 'severity': severity,
-      if (title != null) 'title': title,
-      if (message != null) 'message': message,
-      if (suppressed != null) 'suppressed': suppressed,
-      if (suppressionReason != null) 'suppression_reason': suppressionReason,
-      if (acked != null) 'acked': acked,
-      if (ackedAt != null) 'acked_at': ackedAt,
-      if (riskScore != null) 'risk_score': riskScore,
-      if (createdAt != null) 'created_at': createdAt,
-      if (feedback != null) 'feedback': feedback,
+      if (occurredAt != null) 'occurred_at': occurredAt,
+      if (json != null) 'json': json,
+      if (state != null) 'state': state,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
-  AlertsTableCompanion copyWith({
+  RecordsCompanion copyWith({
+    Value<RecordKind>? kind,
     Value<String>? id,
     Value<String?>? pondId,
-    Value<String?>? pondName,
-    Value<String>? alertType,
-    Value<String>? severity,
-    Value<String>? title,
-    Value<String>? message,
-    Value<bool>? suppressed,
-    Value<String?>? suppressionReason,
-    Value<bool>? acked,
-    Value<DateTime?>? ackedAt,
-    Value<double?>? riskScore,
-    Value<DateTime>? createdAt,
-    Value<int?>? feedback,
+    Value<DateTime>? occurredAt,
+    Value<String>? json,
+    Value<SyncState>? state,
     Value<int>? rowid,
   }) {
-    return AlertsTableCompanion(
+    return RecordsCompanion(
+      kind: kind ?? this.kind,
       id: id ?? this.id,
       pondId: pondId ?? this.pondId,
-      pondName: pondName ?? this.pondName,
-      alertType: alertType ?? this.alertType,
-      severity: severity ?? this.severity,
-      title: title ?? this.title,
-      message: message ?? this.message,
-      suppressed: suppressed ?? this.suppressed,
-      suppressionReason: suppressionReason ?? this.suppressionReason,
-      acked: acked ?? this.acked,
-      ackedAt: ackedAt ?? this.ackedAt,
-      riskScore: riskScore ?? this.riskScore,
-      createdAt: createdAt ?? this.createdAt,
-      feedback: feedback ?? this.feedback,
+      occurredAt: occurredAt ?? this.occurredAt,
+      json: json ?? this.json,
+      state: state ?? this.state,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2297,47 +374,27 @@ class AlertsTableCompanion extends UpdateCompanion<AlertsTableData> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (kind.present) {
+      map['kind'] = Variable<String>(
+        $RecordsTable.$converterkind.toSql(kind.value),
+      );
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
     if (pondId.present) {
       map['pond_id'] = Variable<String>(pondId.value);
     }
-    if (pondName.present) {
-      map['pond_name'] = Variable<String>(pondName.value);
+    if (occurredAt.present) {
+      map['occurred_at'] = Variable<DateTime>(occurredAt.value);
     }
-    if (alertType.present) {
-      map['alert_type'] = Variable<String>(alertType.value);
+    if (json.present) {
+      map['json'] = Variable<String>(json.value);
     }
-    if (severity.present) {
-      map['severity'] = Variable<String>(severity.value);
-    }
-    if (title.present) {
-      map['title'] = Variable<String>(title.value);
-    }
-    if (message.present) {
-      map['message'] = Variable<String>(message.value);
-    }
-    if (suppressed.present) {
-      map['suppressed'] = Variable<bool>(suppressed.value);
-    }
-    if (suppressionReason.present) {
-      map['suppression_reason'] = Variable<String>(suppressionReason.value);
-    }
-    if (acked.present) {
-      map['acked'] = Variable<bool>(acked.value);
-    }
-    if (ackedAt.present) {
-      map['acked_at'] = Variable<DateTime>(ackedAt.value);
-    }
-    if (riskScore.present) {
-      map['risk_score'] = Variable<double>(riskScore.value);
-    }
-    if (createdAt.present) {
-      map['created_at'] = Variable<DateTime>(createdAt.value);
-    }
-    if (feedback.present) {
-      map['feedback'] = Variable<int>(feedback.value);
+    if (state.present) {
+      map['state'] = Variable<String>(
+        $RecordsTable.$converterstate.toSql(state.value),
+      );
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -2347,397 +404,142 @@ class AlertsTableCompanion extends UpdateCompanion<AlertsTableData> {
 
   @override
   String toString() {
-    return (StringBuffer('AlertsTableCompanion(')
+    return (StringBuffer('RecordsCompanion(')
+          ..write('kind: $kind, ')
           ..write('id: $id, ')
           ..write('pondId: $pondId, ')
-          ..write('pondName: $pondName, ')
-          ..write('alertType: $alertType, ')
-          ..write('severity: $severity, ')
-          ..write('title: $title, ')
-          ..write('message: $message, ')
-          ..write('suppressed: $suppressed, ')
-          ..write('suppressionReason: $suppressionReason, ')
-          ..write('acked: $acked, ')
-          ..write('ackedAt: $ackedAt, ')
-          ..write('riskScore: $riskScore, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('feedback: $feedback, ')
+          ..write('occurredAt: $occurredAt, ')
+          ..write('json: $json, ')
+          ..write('state: $state, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
   }
 }
 
-class $DashboardCacheTableTable extends DashboardCacheTable
-    with TableInfo<$DashboardCacheTableTable, DashboardCacheTableData> {
+class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxItem> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $DashboardCacheTableTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _cacheKeyMeta = const VerificationMeta(
-    'cacheKey',
-  );
+  $OutboxTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _seqMeta = const VerificationMeta('seq');
   @override
-  late final GeneratedColumn<String> cacheKey = GeneratedColumn<String>(
-    'cache_key',
+  late final GeneratedColumn<int> seq = GeneratedColumn<int>(
+    'seq',
     aliasedName,
     false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _payloadBlobMeta = const VerificationMeta(
-    'payloadBlob',
-  );
-  @override
-  late final GeneratedColumn<String> payloadBlob = GeneratedColumn<String>(
-    'payload_blob',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _syncedAtMeta = const VerificationMeta(
-    'syncedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> syncedAt = GeneratedColumn<DateTime>(
-    'synced_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [cacheKey, payloadBlob, syncedAt];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'dashboard_cache_table';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<DashboardCacheTableData> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('cache_key')) {
-      context.handle(
-        _cacheKeyMeta,
-        cacheKey.isAcceptableOrUnknown(data['cache_key']!, _cacheKeyMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_cacheKeyMeta);
-    }
-    if (data.containsKey('payload_blob')) {
-      context.handle(
-        _payloadBlobMeta,
-        payloadBlob.isAcceptableOrUnknown(
-          data['payload_blob']!,
-          _payloadBlobMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_payloadBlobMeta);
-    }
-    if (data.containsKey('synced_at')) {
-      context.handle(
-        _syncedAtMeta,
-        syncedAt.isAcceptableOrUnknown(data['synced_at']!, _syncedAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_syncedAtMeta);
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {cacheKey};
-  @override
-  DashboardCacheTableData map(
-    Map<String, dynamic> data, {
-    String? tablePrefix,
-  }) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return DashboardCacheTableData(
-      cacheKey: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}cache_key'],
-      )!,
-      payloadBlob: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}payload_blob'],
-      )!,
-      syncedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}synced_at'],
-      )!,
-    );
-  }
-
-  @override
-  $DashboardCacheTableTable createAlias(String alias) {
-    return $DashboardCacheTableTable(attachedDatabase, alias);
-  }
-}
-
-class DashboardCacheTableData extends DataClass
-    implements Insertable<DashboardCacheTableData> {
-  final String cacheKey;
-  final String payloadBlob;
-  final DateTime syncedAt;
-  const DashboardCacheTableData({
-    required this.cacheKey,
-    required this.payloadBlob,
-    required this.syncedAt,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['cache_key'] = Variable<String>(cacheKey);
-    map['payload_blob'] = Variable<String>(payloadBlob);
-    map['synced_at'] = Variable<DateTime>(syncedAt);
-    return map;
-  }
-
-  DashboardCacheTableCompanion toCompanion(bool nullToAbsent) {
-    return DashboardCacheTableCompanion(
-      cacheKey: Value(cacheKey),
-      payloadBlob: Value(payloadBlob),
-      syncedAt: Value(syncedAt),
-    );
-  }
-
-  factory DashboardCacheTableData.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return DashboardCacheTableData(
-      cacheKey: serializer.fromJson<String>(json['cacheKey']),
-      payloadBlob: serializer.fromJson<String>(json['payloadBlob']),
-      syncedAt: serializer.fromJson<DateTime>(json['syncedAt']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'cacheKey': serializer.toJson<String>(cacheKey),
-      'payloadBlob': serializer.toJson<String>(payloadBlob),
-      'syncedAt': serializer.toJson<DateTime>(syncedAt),
-    };
-  }
-
-  DashboardCacheTableData copyWith({
-    String? cacheKey,
-    String? payloadBlob,
-    DateTime? syncedAt,
-  }) => DashboardCacheTableData(
-    cacheKey: cacheKey ?? this.cacheKey,
-    payloadBlob: payloadBlob ?? this.payloadBlob,
-    syncedAt: syncedAt ?? this.syncedAt,
-  );
-  DashboardCacheTableData copyWithCompanion(DashboardCacheTableCompanion data) {
-    return DashboardCacheTableData(
-      cacheKey: data.cacheKey.present ? data.cacheKey.value : this.cacheKey,
-      payloadBlob: data.payloadBlob.present
-          ? data.payloadBlob.value
-          : this.payloadBlob,
-      syncedAt: data.syncedAt.present ? data.syncedAt.value : this.syncedAt,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('DashboardCacheTableData(')
-          ..write('cacheKey: $cacheKey, ')
-          ..write('payloadBlob: $payloadBlob, ')
-          ..write('syncedAt: $syncedAt')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(cacheKey, payloadBlob, syncedAt);
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is DashboardCacheTableData &&
-          other.cacheKey == this.cacheKey &&
-          other.payloadBlob == this.payloadBlob &&
-          other.syncedAt == this.syncedAt);
-}
-
-class DashboardCacheTableCompanion
-    extends UpdateCompanion<DashboardCacheTableData> {
-  final Value<String> cacheKey;
-  final Value<String> payloadBlob;
-  final Value<DateTime> syncedAt;
-  final Value<int> rowid;
-  const DashboardCacheTableCompanion({
-    this.cacheKey = const Value.absent(),
-    this.payloadBlob = const Value.absent(),
-    this.syncedAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  DashboardCacheTableCompanion.insert({
-    required String cacheKey,
-    required String payloadBlob,
-    required DateTime syncedAt,
-    this.rowid = const Value.absent(),
-  }) : cacheKey = Value(cacheKey),
-       payloadBlob = Value(payloadBlob),
-       syncedAt = Value(syncedAt);
-  static Insertable<DashboardCacheTableData> custom({
-    Expression<String>? cacheKey,
-    Expression<String>? payloadBlob,
-    Expression<DateTime>? syncedAt,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (cacheKey != null) 'cache_key': cacheKey,
-      if (payloadBlob != null) 'payload_blob': payloadBlob,
-      if (syncedAt != null) 'synced_at': syncedAt,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  DashboardCacheTableCompanion copyWith({
-    Value<String>? cacheKey,
-    Value<String>? payloadBlob,
-    Value<DateTime>? syncedAt,
-    Value<int>? rowid,
-  }) {
-    return DashboardCacheTableCompanion(
-      cacheKey: cacheKey ?? this.cacheKey,
-      payloadBlob: payloadBlob ?? this.payloadBlob,
-      syncedAt: syncedAt ?? this.syncedAt,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (cacheKey.present) {
-      map['cache_key'] = Variable<String>(cacheKey.value);
-    }
-    if (payloadBlob.present) {
-      map['payload_blob'] = Variable<String>(payloadBlob.value);
-    }
-    if (syncedAt.present) {
-      map['synced_at'] = Variable<DateTime>(syncedAt.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('DashboardCacheTableCompanion(')
-          ..write('cacheKey: $cacheKey, ')
-          ..write('payloadBlob: $payloadBlob, ')
-          ..write('syncedAt: $syncedAt, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
-class $OutboxTableTable extends OutboxTable
-    with TableInfo<$OutboxTableTable, OutboxTableData> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $OutboxTableTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
-  late final GeneratedColumn<String> id = GeneratedColumn<String>(
-    'id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _clientLogIdMeta = const VerificationMeta(
-    'clientLogId',
-  );
-  @override
-  late final GeneratedColumn<String> clientLogId = GeneratedColumn<String>(
-    'client_log_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _entityTypeMeta = const VerificationMeta(
-    'entityType',
-  );
-  @override
-  late final GeneratedColumn<String> entityType = GeneratedColumn<String>(
-    'entity_type',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _payloadJsonMeta = const VerificationMeta(
-    'payloadJson',
-  );
-  @override
-  late final GeneratedColumn<String> payloadJson = GeneratedColumn<String>(
-    'payload_json',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _statusMeta = const VerificationMeta('status');
-  @override
-  late final GeneratedColumn<String> status = GeneratedColumn<String>(
-    'status',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultValue: const Constant('pending'),
-  );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
   );
   @override
-  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-    'created_at',
+  late final GeneratedColumnWithTypeConverter<RecordKind, String> kind =
+      GeneratedColumn<String>(
+        'kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<RecordKind>($OutboxTable.$converterkind);
+  static const VerificationMeta _recordIdMeta = const VerificationMeta(
+    'recordId',
+  );
+  @override
+  late final GeneratedColumn<String> recordId = GeneratedColumn<String>(
+    'record_id',
     aliasedName,
     false,
-    type: DriftSqlType.dateTime,
+    type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _syncedAtMeta = const VerificationMeta(
-    'syncedAt',
-  );
+  static const VerificationMeta _pondIdMeta = const VerificationMeta('pondId');
   @override
-  late final GeneratedColumn<DateTime> syncedAt = GeneratedColumn<DateTime>(
-    'synced_at',
+  late final GeneratedColumn<String> pondId = GeneratedColumn<String>(
+    'pond_id',
     aliasedName,
     true,
-    type: DriftSqlType.dateTime,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _retryCountMeta = const VerificationMeta(
-    'retryCount',
+  static const VerificationMeta _methodMeta = const VerificationMeta('method');
+  @override
+  late final GeneratedColumn<String> method = GeneratedColumn<String>(
+    'method',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pathMeta = const VerificationMeta('path');
+  @override
+  late final GeneratedColumn<String> path = GeneratedColumn<String>(
+    'path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  @override
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+    'body',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _previousJsonMeta = const VerificationMeta(
+    'previousJson',
   );
   @override
-  late final GeneratedColumn<int> retryCount = GeneratedColumn<int>(
-    'retry_count',
+  late final GeneratedColumn<String> previousJson = GeneratedColumn<String>(
+    'previous_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _attemptsMeta = const VerificationMeta(
+    'attempts',
+  );
+  @override
+  late final GeneratedColumn<int> attempts = GeneratedColumn<int>(
+    'attempts',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _nextAttemptAtMeta = const VerificationMeta(
+    'nextAttemptAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> nextAttemptAt =
+      GeneratedColumn<DateTime>(
+        'next_attempt_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _rejectedMeta = const VerificationMeta(
+    'rejected',
+  );
+  @override
+  late final GeneratedColumn<bool> rejected = GeneratedColumn<bool>(
+    'rejected',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("rejected" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
   );
   static const VerificationMeta _lastErrorMeta = const VerificationMeta(
     'lastError',
@@ -2750,69 +552,123 @@ class $OutboxTableTable extends OutboxTable
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
   @override
   List<GeneratedColumn> get $columns => [
-    id,
-    clientLogId,
-    entityType,
-    payloadJson,
-    status,
-    createdAt,
-    syncedAt,
-    retryCount,
+    seq,
+    kind,
+    recordId,
+    pondId,
+    method,
+    path,
+    body,
+    previousJson,
+    attempts,
+    nextAttemptAt,
+    rejected,
     lastError,
+    createdAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'outbox_table';
+  static const String $name = 'outbox';
   @override
   VerificationContext validateIntegrity(
-    Insertable<OutboxTableData> instance, {
+    Insertable<OutboxItem> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    } else if (isInserting) {
-      context.missing(_idMeta);
-    }
-    if (data.containsKey('client_log_id')) {
+    if (data.containsKey('seq')) {
       context.handle(
-        _clientLogIdMeta,
-        clientLogId.isAcceptableOrUnknown(
-          data['client_log_id']!,
-          _clientLogIdMeta,
+        _seqMeta,
+        seq.isAcceptableOrUnknown(data['seq']!, _seqMeta),
+      );
+    }
+    if (data.containsKey('record_id')) {
+      context.handle(
+        _recordIdMeta,
+        recordId.isAcceptableOrUnknown(data['record_id']!, _recordIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_recordIdMeta);
+    }
+    if (data.containsKey('pond_id')) {
+      context.handle(
+        _pondIdMeta,
+        pondId.isAcceptableOrUnknown(data['pond_id']!, _pondIdMeta),
+      );
+    }
+    if (data.containsKey('method')) {
+      context.handle(
+        _methodMeta,
+        method.isAcceptableOrUnknown(data['method']!, _methodMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_methodMeta);
+    }
+    if (data.containsKey('path')) {
+      context.handle(
+        _pathMeta,
+        path.isAcceptableOrUnknown(data['path']!, _pathMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pathMeta);
+    }
+    if (data.containsKey('body')) {
+      context.handle(
+        _bodyMeta,
+        body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bodyMeta);
+    }
+    if (data.containsKey('previous_json')) {
+      context.handle(
+        _previousJsonMeta,
+        previousJson.isAcceptableOrUnknown(
+          data['previous_json']!,
+          _previousJsonMeta,
         ),
       );
-    } else if (isInserting) {
-      context.missing(_clientLogIdMeta);
     }
-    if (data.containsKey('entity_type')) {
+    if (data.containsKey('attempts')) {
       context.handle(
-        _entityTypeMeta,
-        entityType.isAcceptableOrUnknown(data['entity_type']!, _entityTypeMeta),
+        _attemptsMeta,
+        attempts.isAcceptableOrUnknown(data['attempts']!, _attemptsMeta),
       );
-    } else if (isInserting) {
-      context.missing(_entityTypeMeta);
     }
-    if (data.containsKey('payload_json')) {
+    if (data.containsKey('next_attempt_at')) {
       context.handle(
-        _payloadJsonMeta,
-        payloadJson.isAcceptableOrUnknown(
-          data['payload_json']!,
-          _payloadJsonMeta,
+        _nextAttemptAtMeta,
+        nextAttemptAt.isAcceptableOrUnknown(
+          data['next_attempt_at']!,
+          _nextAttemptAtMeta,
         ),
       );
-    } else if (isInserting) {
-      context.missing(_payloadJsonMeta);
     }
-    if (data.containsKey('status')) {
+    if (data.containsKey('rejected')) {
       context.handle(
-        _statusMeta,
-        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+        _rejectedMeta,
+        rejected.isAcceptableOrUnknown(data['rejected']!, _rejectedMeta),
+      );
+    }
+    if (data.containsKey('last_error')) {
+      context.handle(
+        _lastErrorMeta,
+        lastError.isAcceptableOrUnknown(data['last_error']!, _lastErrorMeta),
       );
     }
     if (data.containsKey('created_at')) {
@@ -2823,412 +679,511 @@ class $OutboxTableTable extends OutboxTable
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
-    if (data.containsKey('synced_at')) {
-      context.handle(
-        _syncedAtMeta,
-        syncedAt.isAcceptableOrUnknown(data['synced_at']!, _syncedAtMeta),
-      );
-    }
-    if (data.containsKey('retry_count')) {
-      context.handle(
-        _retryCountMeta,
-        retryCount.isAcceptableOrUnknown(data['retry_count']!, _retryCountMeta),
-      );
-    }
-    if (data.containsKey('last_error')) {
-      context.handle(
-        _lastErrorMeta,
-        lastError.isAcceptableOrUnknown(data['last_error']!, _lastErrorMeta),
-      );
-    }
     return context;
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => {id};
+  Set<GeneratedColumn> get $primaryKey => {seq};
   @override
-  OutboxTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
+  OutboxItem map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return OutboxTableData(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      clientLogId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}client_log_id'],
-      )!,
-      entityType: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}entity_type'],
-      )!,
-      payloadJson: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}payload_json'],
-      )!,
-      status: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}status'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      syncedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}synced_at'],
-      ),
-      retryCount: attachedDatabase.typeMapping.read(
+    return OutboxItem(
+      seq: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
-        data['${effectivePrefix}retry_count'],
+        data['${effectivePrefix}seq'],
+      )!,
+      kind: $OutboxTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}kind'],
+        )!,
+      ),
+      recordId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}record_id'],
+      )!,
+      pondId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pond_id'],
+      ),
+      method: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}method'],
+      )!,
+      path: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}path'],
+      )!,
+      body: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body'],
+      )!,
+      previousJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}previous_json'],
+      ),
+      attempts: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}attempts'],
+      )!,
+      nextAttemptAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}next_attempt_at'],
+      ),
+      rejected: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}rejected'],
       )!,
       lastError: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}last_error'],
       ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
     );
   }
 
   @override
-  $OutboxTableTable createAlias(String alias) {
-    return $OutboxTableTable(attachedDatabase, alias);
+  $OutboxTable createAlias(String alias) {
+    return $OutboxTable(attachedDatabase, alias);
   }
+
+  static JsonTypeConverter2<RecordKind, String, String> $converterkind =
+      const EnumNameConverter<RecordKind>(RecordKind.values);
 }
 
-class OutboxTableData extends DataClass implements Insertable<OutboxTableData> {
-  final String id;
-  final String clientLogId;
-  final String entityType;
-  final String payloadJson;
-  final String status;
-  final DateTime createdAt;
-  final DateTime? syncedAt;
-  final int retryCount;
+class OutboxItem extends DataClass implements Insertable<OutboxItem> {
+  final int seq;
+  final RecordKind kind;
+  final String recordId;
+  final String? pondId;
+  final String method;
+  final String path;
+  final String body;
+
+  /// The record before this change, to restore if it is discarded.
+  final String? previousJson;
+  final int attempts;
+  final DateTime? nextAttemptAt;
+  final bool rejected;
   final String? lastError;
-  const OutboxTableData({
-    required this.id,
-    required this.clientLogId,
-    required this.entityType,
-    required this.payloadJson,
-    required this.status,
-    required this.createdAt,
-    this.syncedAt,
-    required this.retryCount,
+  final DateTime createdAt;
+  const OutboxItem({
+    required this.seq,
+    required this.kind,
+    required this.recordId,
+    this.pondId,
+    required this.method,
+    required this.path,
+    required this.body,
+    this.previousJson,
+    required this.attempts,
+    this.nextAttemptAt,
+    required this.rejected,
     this.lastError,
+    required this.createdAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    map['id'] = Variable<String>(id);
-    map['client_log_id'] = Variable<String>(clientLogId);
-    map['entity_type'] = Variable<String>(entityType);
-    map['payload_json'] = Variable<String>(payloadJson);
-    map['status'] = Variable<String>(status);
-    map['created_at'] = Variable<DateTime>(createdAt);
-    if (!nullToAbsent || syncedAt != null) {
-      map['synced_at'] = Variable<DateTime>(syncedAt);
+    map['seq'] = Variable<int>(seq);
+    {
+      map['kind'] = Variable<String>($OutboxTable.$converterkind.toSql(kind));
     }
-    map['retry_count'] = Variable<int>(retryCount);
+    map['record_id'] = Variable<String>(recordId);
+    if (!nullToAbsent || pondId != null) {
+      map['pond_id'] = Variable<String>(pondId);
+    }
+    map['method'] = Variable<String>(method);
+    map['path'] = Variable<String>(path);
+    map['body'] = Variable<String>(body);
+    if (!nullToAbsent || previousJson != null) {
+      map['previous_json'] = Variable<String>(previousJson);
+    }
+    map['attempts'] = Variable<int>(attempts);
+    if (!nullToAbsent || nextAttemptAt != null) {
+      map['next_attempt_at'] = Variable<DateTime>(nextAttemptAt);
+    }
+    map['rejected'] = Variable<bool>(rejected);
     if (!nullToAbsent || lastError != null) {
       map['last_error'] = Variable<String>(lastError);
     }
+    map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
 
-  OutboxTableCompanion toCompanion(bool nullToAbsent) {
-    return OutboxTableCompanion(
-      id: Value(id),
-      clientLogId: Value(clientLogId),
-      entityType: Value(entityType),
-      payloadJson: Value(payloadJson),
-      status: Value(status),
-      createdAt: Value(createdAt),
-      syncedAt: syncedAt == null && nullToAbsent
+  OutboxCompanion toCompanion(bool nullToAbsent) {
+    return OutboxCompanion(
+      seq: Value(seq),
+      kind: Value(kind),
+      recordId: Value(recordId),
+      pondId: pondId == null && nullToAbsent
           ? const Value.absent()
-          : Value(syncedAt),
-      retryCount: Value(retryCount),
+          : Value(pondId),
+      method: Value(method),
+      path: Value(path),
+      body: Value(body),
+      previousJson: previousJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(previousJson),
+      attempts: Value(attempts),
+      nextAttemptAt: nextAttemptAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nextAttemptAt),
+      rejected: Value(rejected),
       lastError: lastError == null && nullToAbsent
           ? const Value.absent()
           : Value(lastError),
+      createdAt: Value(createdAt),
     );
   }
 
-  factory OutboxTableData.fromJson(
+  factory OutboxItem.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return OutboxTableData(
-      id: serializer.fromJson<String>(json['id']),
-      clientLogId: serializer.fromJson<String>(json['clientLogId']),
-      entityType: serializer.fromJson<String>(json['entityType']),
-      payloadJson: serializer.fromJson<String>(json['payloadJson']),
-      status: serializer.fromJson<String>(json['status']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-      syncedAt: serializer.fromJson<DateTime?>(json['syncedAt']),
-      retryCount: serializer.fromJson<int>(json['retryCount']),
+    return OutboxItem(
+      seq: serializer.fromJson<int>(json['seq']),
+      kind: $OutboxTable.$converterkind.fromJson(
+        serializer.fromJson<String>(json['kind']),
+      ),
+      recordId: serializer.fromJson<String>(json['recordId']),
+      pondId: serializer.fromJson<String?>(json['pondId']),
+      method: serializer.fromJson<String>(json['method']),
+      path: serializer.fromJson<String>(json['path']),
+      body: serializer.fromJson<String>(json['body']),
+      previousJson: serializer.fromJson<String?>(json['previousJson']),
+      attempts: serializer.fromJson<int>(json['attempts']),
+      nextAttemptAt: serializer.fromJson<DateTime?>(json['nextAttemptAt']),
+      rejected: serializer.fromJson<bool>(json['rejected']),
       lastError: serializer.fromJson<String?>(json['lastError']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
   @override
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
-      'id': serializer.toJson<String>(id),
-      'clientLogId': serializer.toJson<String>(clientLogId),
-      'entityType': serializer.toJson<String>(entityType),
-      'payloadJson': serializer.toJson<String>(payloadJson),
-      'status': serializer.toJson<String>(status),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
-      'syncedAt': serializer.toJson<DateTime?>(syncedAt),
-      'retryCount': serializer.toJson<int>(retryCount),
+      'seq': serializer.toJson<int>(seq),
+      'kind': serializer.toJson<String>(
+        $OutboxTable.$converterkind.toJson(kind),
+      ),
+      'recordId': serializer.toJson<String>(recordId),
+      'pondId': serializer.toJson<String?>(pondId),
+      'method': serializer.toJson<String>(method),
+      'path': serializer.toJson<String>(path),
+      'body': serializer.toJson<String>(body),
+      'previousJson': serializer.toJson<String?>(previousJson),
+      'attempts': serializer.toJson<int>(attempts),
+      'nextAttemptAt': serializer.toJson<DateTime?>(nextAttemptAt),
+      'rejected': serializer.toJson<bool>(rejected),
       'lastError': serializer.toJson<String?>(lastError),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
 
-  OutboxTableData copyWith({
-    String? id,
-    String? clientLogId,
-    String? entityType,
-    String? payloadJson,
-    String? status,
-    DateTime? createdAt,
-    Value<DateTime?> syncedAt = const Value.absent(),
-    int? retryCount,
+  OutboxItem copyWith({
+    int? seq,
+    RecordKind? kind,
+    String? recordId,
+    Value<String?> pondId = const Value.absent(),
+    String? method,
+    String? path,
+    String? body,
+    Value<String?> previousJson = const Value.absent(),
+    int? attempts,
+    Value<DateTime?> nextAttemptAt = const Value.absent(),
+    bool? rejected,
     Value<String?> lastError = const Value.absent(),
-  }) => OutboxTableData(
-    id: id ?? this.id,
-    clientLogId: clientLogId ?? this.clientLogId,
-    entityType: entityType ?? this.entityType,
-    payloadJson: payloadJson ?? this.payloadJson,
-    status: status ?? this.status,
-    createdAt: createdAt ?? this.createdAt,
-    syncedAt: syncedAt.present ? syncedAt.value : this.syncedAt,
-    retryCount: retryCount ?? this.retryCount,
+    DateTime? createdAt,
+  }) => OutboxItem(
+    seq: seq ?? this.seq,
+    kind: kind ?? this.kind,
+    recordId: recordId ?? this.recordId,
+    pondId: pondId.present ? pondId.value : this.pondId,
+    method: method ?? this.method,
+    path: path ?? this.path,
+    body: body ?? this.body,
+    previousJson: previousJson.present ? previousJson.value : this.previousJson,
+    attempts: attempts ?? this.attempts,
+    nextAttemptAt: nextAttemptAt.present
+        ? nextAttemptAt.value
+        : this.nextAttemptAt,
+    rejected: rejected ?? this.rejected,
     lastError: lastError.present ? lastError.value : this.lastError,
+    createdAt: createdAt ?? this.createdAt,
   );
-  OutboxTableData copyWithCompanion(OutboxTableCompanion data) {
-    return OutboxTableData(
-      id: data.id.present ? data.id.value : this.id,
-      clientLogId: data.clientLogId.present
-          ? data.clientLogId.value
-          : this.clientLogId,
-      entityType: data.entityType.present
-          ? data.entityType.value
-          : this.entityType,
-      payloadJson: data.payloadJson.present
-          ? data.payloadJson.value
-          : this.payloadJson,
-      status: data.status.present ? data.status.value : this.status,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      syncedAt: data.syncedAt.present ? data.syncedAt.value : this.syncedAt,
-      retryCount: data.retryCount.present
-          ? data.retryCount.value
-          : this.retryCount,
+  OutboxItem copyWithCompanion(OutboxCompanion data) {
+    return OutboxItem(
+      seq: data.seq.present ? data.seq.value : this.seq,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      recordId: data.recordId.present ? data.recordId.value : this.recordId,
+      pondId: data.pondId.present ? data.pondId.value : this.pondId,
+      method: data.method.present ? data.method.value : this.method,
+      path: data.path.present ? data.path.value : this.path,
+      body: data.body.present ? data.body.value : this.body,
+      previousJson: data.previousJson.present
+          ? data.previousJson.value
+          : this.previousJson,
+      attempts: data.attempts.present ? data.attempts.value : this.attempts,
+      nextAttemptAt: data.nextAttemptAt.present
+          ? data.nextAttemptAt.value
+          : this.nextAttemptAt,
+      rejected: data.rejected.present ? data.rejected.value : this.rejected,
       lastError: data.lastError.present ? data.lastError.value : this.lastError,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
 
   @override
   String toString() {
-    return (StringBuffer('OutboxTableData(')
-          ..write('id: $id, ')
-          ..write('clientLogId: $clientLogId, ')
-          ..write('entityType: $entityType, ')
-          ..write('payloadJson: $payloadJson, ')
-          ..write('status: $status, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('syncedAt: $syncedAt, ')
-          ..write('retryCount: $retryCount, ')
-          ..write('lastError: $lastError')
+    return (StringBuffer('OutboxItem(')
+          ..write('seq: $seq, ')
+          ..write('kind: $kind, ')
+          ..write('recordId: $recordId, ')
+          ..write('pondId: $pondId, ')
+          ..write('method: $method, ')
+          ..write('path: $path, ')
+          ..write('body: $body, ')
+          ..write('previousJson: $previousJson, ')
+          ..write('attempts: $attempts, ')
+          ..write('nextAttemptAt: $nextAttemptAt, ')
+          ..write('rejected: $rejected, ')
+          ..write('lastError: $lastError, ')
+          ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode => Object.hash(
-    id,
-    clientLogId,
-    entityType,
-    payloadJson,
-    status,
-    createdAt,
-    syncedAt,
-    retryCount,
+    seq,
+    kind,
+    recordId,
+    pondId,
+    method,
+    path,
+    body,
+    previousJson,
+    attempts,
+    nextAttemptAt,
+    rejected,
     lastError,
+    createdAt,
   );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is OutboxTableData &&
-          other.id == this.id &&
-          other.clientLogId == this.clientLogId &&
-          other.entityType == this.entityType &&
-          other.payloadJson == this.payloadJson &&
-          other.status == this.status &&
-          other.createdAt == this.createdAt &&
-          other.syncedAt == this.syncedAt &&
-          other.retryCount == this.retryCount &&
-          other.lastError == this.lastError);
+      (other is OutboxItem &&
+          other.seq == this.seq &&
+          other.kind == this.kind &&
+          other.recordId == this.recordId &&
+          other.pondId == this.pondId &&
+          other.method == this.method &&
+          other.path == this.path &&
+          other.body == this.body &&
+          other.previousJson == this.previousJson &&
+          other.attempts == this.attempts &&
+          other.nextAttemptAt == this.nextAttemptAt &&
+          other.rejected == this.rejected &&
+          other.lastError == this.lastError &&
+          other.createdAt == this.createdAt);
 }
 
-class OutboxTableCompanion extends UpdateCompanion<OutboxTableData> {
-  final Value<String> id;
-  final Value<String> clientLogId;
-  final Value<String> entityType;
-  final Value<String> payloadJson;
-  final Value<String> status;
-  final Value<DateTime> createdAt;
-  final Value<DateTime?> syncedAt;
-  final Value<int> retryCount;
+class OutboxCompanion extends UpdateCompanion<OutboxItem> {
+  final Value<int> seq;
+  final Value<RecordKind> kind;
+  final Value<String> recordId;
+  final Value<String?> pondId;
+  final Value<String> method;
+  final Value<String> path;
+  final Value<String> body;
+  final Value<String?> previousJson;
+  final Value<int> attempts;
+  final Value<DateTime?> nextAttemptAt;
+  final Value<bool> rejected;
   final Value<String?> lastError;
-  final Value<int> rowid;
-  const OutboxTableCompanion({
-    this.id = const Value.absent(),
-    this.clientLogId = const Value.absent(),
-    this.entityType = const Value.absent(),
-    this.payloadJson = const Value.absent(),
-    this.status = const Value.absent(),
+  final Value<DateTime> createdAt;
+  const OutboxCompanion({
+    this.seq = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.recordId = const Value.absent(),
+    this.pondId = const Value.absent(),
+    this.method = const Value.absent(),
+    this.path = const Value.absent(),
+    this.body = const Value.absent(),
+    this.previousJson = const Value.absent(),
+    this.attempts = const Value.absent(),
+    this.nextAttemptAt = const Value.absent(),
+    this.rejected = const Value.absent(),
+    this.lastError = const Value.absent(),
     this.createdAt = const Value.absent(),
-    this.syncedAt = const Value.absent(),
-    this.retryCount = const Value.absent(),
-    this.lastError = const Value.absent(),
-    this.rowid = const Value.absent(),
   });
-  OutboxTableCompanion.insert({
-    required String id,
-    required String clientLogId,
-    required String entityType,
-    required String payloadJson,
-    this.status = const Value.absent(),
-    required DateTime createdAt,
-    this.syncedAt = const Value.absent(),
-    this.retryCount = const Value.absent(),
+  OutboxCompanion.insert({
+    this.seq = const Value.absent(),
+    required RecordKind kind,
+    required String recordId,
+    this.pondId = const Value.absent(),
+    required String method,
+    required String path,
+    required String body,
+    this.previousJson = const Value.absent(),
+    this.attempts = const Value.absent(),
+    this.nextAttemptAt = const Value.absent(),
+    this.rejected = const Value.absent(),
     this.lastError = const Value.absent(),
-    this.rowid = const Value.absent(),
-  }) : id = Value(id),
-       clientLogId = Value(clientLogId),
-       entityType = Value(entityType),
-       payloadJson = Value(payloadJson),
+    required DateTime createdAt,
+  }) : kind = Value(kind),
+       recordId = Value(recordId),
+       method = Value(method),
+       path = Value(path),
+       body = Value(body),
        createdAt = Value(createdAt);
-  static Insertable<OutboxTableData> custom({
-    Expression<String>? id,
-    Expression<String>? clientLogId,
-    Expression<String>? entityType,
-    Expression<String>? payloadJson,
-    Expression<String>? status,
-    Expression<DateTime>? createdAt,
-    Expression<DateTime>? syncedAt,
-    Expression<int>? retryCount,
+  static Insertable<OutboxItem> custom({
+    Expression<int>? seq,
+    Expression<String>? kind,
+    Expression<String>? recordId,
+    Expression<String>? pondId,
+    Expression<String>? method,
+    Expression<String>? path,
+    Expression<String>? body,
+    Expression<String>? previousJson,
+    Expression<int>? attempts,
+    Expression<DateTime>? nextAttemptAt,
+    Expression<bool>? rejected,
     Expression<String>? lastError,
-    Expression<int>? rowid,
+    Expression<DateTime>? createdAt,
   }) {
     return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (clientLogId != null) 'client_log_id': clientLogId,
-      if (entityType != null) 'entity_type': entityType,
-      if (payloadJson != null) 'payload_json': payloadJson,
-      if (status != null) 'status': status,
-      if (createdAt != null) 'created_at': createdAt,
-      if (syncedAt != null) 'synced_at': syncedAt,
-      if (retryCount != null) 'retry_count': retryCount,
+      if (seq != null) 'seq': seq,
+      if (kind != null) 'kind': kind,
+      if (recordId != null) 'record_id': recordId,
+      if (pondId != null) 'pond_id': pondId,
+      if (method != null) 'method': method,
+      if (path != null) 'path': path,
+      if (body != null) 'body': body,
+      if (previousJson != null) 'previous_json': previousJson,
+      if (attempts != null) 'attempts': attempts,
+      if (nextAttemptAt != null) 'next_attempt_at': nextAttemptAt,
+      if (rejected != null) 'rejected': rejected,
       if (lastError != null) 'last_error': lastError,
-      if (rowid != null) 'rowid': rowid,
+      if (createdAt != null) 'created_at': createdAt,
     });
   }
 
-  OutboxTableCompanion copyWith({
-    Value<String>? id,
-    Value<String>? clientLogId,
-    Value<String>? entityType,
-    Value<String>? payloadJson,
-    Value<String>? status,
-    Value<DateTime>? createdAt,
-    Value<DateTime?>? syncedAt,
-    Value<int>? retryCount,
+  OutboxCompanion copyWith({
+    Value<int>? seq,
+    Value<RecordKind>? kind,
+    Value<String>? recordId,
+    Value<String?>? pondId,
+    Value<String>? method,
+    Value<String>? path,
+    Value<String>? body,
+    Value<String?>? previousJson,
+    Value<int>? attempts,
+    Value<DateTime?>? nextAttemptAt,
+    Value<bool>? rejected,
     Value<String?>? lastError,
-    Value<int>? rowid,
+    Value<DateTime>? createdAt,
   }) {
-    return OutboxTableCompanion(
-      id: id ?? this.id,
-      clientLogId: clientLogId ?? this.clientLogId,
-      entityType: entityType ?? this.entityType,
-      payloadJson: payloadJson ?? this.payloadJson,
-      status: status ?? this.status,
-      createdAt: createdAt ?? this.createdAt,
-      syncedAt: syncedAt ?? this.syncedAt,
-      retryCount: retryCount ?? this.retryCount,
+    return OutboxCompanion(
+      seq: seq ?? this.seq,
+      kind: kind ?? this.kind,
+      recordId: recordId ?? this.recordId,
+      pondId: pondId ?? this.pondId,
+      method: method ?? this.method,
+      path: path ?? this.path,
+      body: body ?? this.body,
+      previousJson: previousJson ?? this.previousJson,
+      attempts: attempts ?? this.attempts,
+      nextAttemptAt: nextAttemptAt ?? this.nextAttemptAt,
+      rejected: rejected ?? this.rejected,
       lastError: lastError ?? this.lastError,
-      rowid: rowid ?? this.rowid,
+      createdAt: createdAt ?? this.createdAt,
     );
   }
 
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<String>(id.value);
+    if (seq.present) {
+      map['seq'] = Variable<int>(seq.value);
     }
-    if (clientLogId.present) {
-      map['client_log_id'] = Variable<String>(clientLogId.value);
+    if (kind.present) {
+      map['kind'] = Variable<String>(
+        $OutboxTable.$converterkind.toSql(kind.value),
+      );
     }
-    if (entityType.present) {
-      map['entity_type'] = Variable<String>(entityType.value);
+    if (recordId.present) {
+      map['record_id'] = Variable<String>(recordId.value);
     }
-    if (payloadJson.present) {
-      map['payload_json'] = Variable<String>(payloadJson.value);
+    if (pondId.present) {
+      map['pond_id'] = Variable<String>(pondId.value);
     }
-    if (status.present) {
-      map['status'] = Variable<String>(status.value);
+    if (method.present) {
+      map['method'] = Variable<String>(method.value);
     }
-    if (createdAt.present) {
-      map['created_at'] = Variable<DateTime>(createdAt.value);
+    if (path.present) {
+      map['path'] = Variable<String>(path.value);
     }
-    if (syncedAt.present) {
-      map['synced_at'] = Variable<DateTime>(syncedAt.value);
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
     }
-    if (retryCount.present) {
-      map['retry_count'] = Variable<int>(retryCount.value);
+    if (previousJson.present) {
+      map['previous_json'] = Variable<String>(previousJson.value);
+    }
+    if (attempts.present) {
+      map['attempts'] = Variable<int>(attempts.value);
+    }
+    if (nextAttemptAt.present) {
+      map['next_attempt_at'] = Variable<DateTime>(nextAttemptAt.value);
+    }
+    if (rejected.present) {
+      map['rejected'] = Variable<bool>(rejected.value);
     }
     if (lastError.present) {
       map['last_error'] = Variable<String>(lastError.value);
     }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
     }
     return map;
   }
 
   @override
   String toString() {
-    return (StringBuffer('OutboxTableCompanion(')
-          ..write('id: $id, ')
-          ..write('clientLogId: $clientLogId, ')
-          ..write('entityType: $entityType, ')
-          ..write('payloadJson: $payloadJson, ')
-          ..write('status: $status, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('syncedAt: $syncedAt, ')
-          ..write('retryCount: $retryCount, ')
+    return (StringBuffer('OutboxCompanion(')
+          ..write('seq: $seq, ')
+          ..write('kind: $kind, ')
+          ..write('recordId: $recordId, ')
+          ..write('pondId: $pondId, ')
+          ..write('method: $method, ')
+          ..write('path: $path, ')
+          ..write('body: $body, ')
+          ..write('previousJson: $previousJson, ')
+          ..write('attempts: $attempts, ')
+          ..write('nextAttemptAt: $nextAttemptAt, ')
+          ..write('rejected: $rejected, ')
           ..write('lastError: $lastError, ')
-          ..write('rowid: $rowid')
+          ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
   }
 }
 
-class $LocalLogsTableTable extends LocalLogsTable
-    with TableInfo<$LocalLogsTableTable, LocalLogsTableData> {
+class $PhotoUploadsTable extends PhotoUploads
+    with TableInfo<$PhotoUploadsTable, PhotoUpload> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $LocalLogsTableTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _clientLogIdMeta = const VerificationMeta(
-    'clientLogId',
-  );
+  $PhotoUploadsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
-  late final GeneratedColumn<String> clientLogId = GeneratedColumn<String>(
-    'client_log_id',
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
     aliasedName,
     false,
     type: DriftSqlType.string,
@@ -3243,1430 +1198,84 @@ class $LocalLogsTableTable extends LocalLogsTable
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _loggedAtMeta = const VerificationMeta(
-    'loggedAt',
+  static const VerificationMeta _logClientIdMeta = const VerificationMeta(
+    'logClientId',
   );
   @override
-  late final GeneratedColumn<DateTime> loggedAt = GeneratedColumn<DateTime>(
-    'logged_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _feedGivenKgMeta = const VerificationMeta(
-    'feedGivenKg',
-  );
-  @override
-  late final GeneratedColumn<double> feedGivenKg = GeneratedColumn<double>(
-    'feed_given_kg',
+  late final GeneratedColumn<String> logClientId = GeneratedColumn<String>(
+    'log_client_id',
     aliasedName,
     true,
-    type: DriftSqlType.double,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _mortalityCountMeta = const VerificationMeta(
-    'mortalityCount',
+  static const VerificationMeta _filePathMeta = const VerificationMeta(
+    'filePath',
   );
   @override
-  late final GeneratedColumn<int> mortalityCount = GeneratedColumn<int>(
-    'mortality_count',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _feedTrayMeta = const VerificationMeta(
-    'feedTray',
-  );
-  @override
-  late final GeneratedColumn<int> feedTray = GeneratedColumn<int>(
-    'feed_tray',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _waterColorMeta = const VerificationMeta(
-    'waterColor',
-  );
-  @override
-  late final GeneratedColumn<int> waterColor = GeneratedColumn<int>(
-    'water_color',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _phMeta = const VerificationMeta('ph');
-  @override
-  late final GeneratedColumn<double> ph = GeneratedColumn<double>(
-    'ph',
-    aliasedName,
-    true,
-    type: DriftSqlType.double,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _dissolvedOxygenMeta = const VerificationMeta(
-    'dissolvedOxygen',
-  );
-  @override
-  late final GeneratedColumn<double> dissolvedOxygen = GeneratedColumn<double>(
-    'dissolved_oxygen',
-    aliasedName,
-    true,
-    type: DriftSqlType.double,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _temperatureMeta = const VerificationMeta(
-    'temperature',
-  );
-  @override
-  late final GeneratedColumn<double> temperature = GeneratedColumn<double>(
-    'temperature',
-    aliasedName,
-    true,
-    type: DriftSqlType.double,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _salinityMeta = const VerificationMeta(
-    'salinity',
-  );
-  @override
-  late final GeneratedColumn<double> salinity = GeneratedColumn<double>(
-    'salinity',
-    aliasedName,
-    true,
-    type: DriftSqlType.double,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _photoUrlsJsonMeta = const VerificationMeta(
-    'photoUrlsJson',
-  );
-  @override
-  late final GeneratedColumn<String> photoUrlsJson = GeneratedColumn<String>(
-    'photo_urls_json',
+  late final GeneratedColumn<String> filePath = GeneratedColumn<String>(
+    'file_path',
     aliasedName,
     false,
     type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant('[]'),
+    requiredDuringInsert: true,
   );
-  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
-    'syncStatus',
+  static const VerificationMeta _attemptsMeta = const VerificationMeta(
+    'attempts',
   );
   @override
-  late final GeneratedColumn<int> syncStatus = GeneratedColumn<int>(
-    'sync_status',
+  late final GeneratedColumn<int> attempts = GeneratedColumn<int>(
+    'attempts',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultValue: const Constant(1),
+    defaultValue: const Constant(0),
   );
-  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
-  @override
-  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
-    'notes',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
+  static const VerificationMeta _nextAttemptAtMeta = const VerificationMeta(
+    'nextAttemptAt',
   );
   @override
-  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-    'created_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    clientLogId,
-    pondId,
-    loggedAt,
-    feedGivenKg,
-    mortalityCount,
-    feedTray,
-    waterColor,
-    ph,
-    dissolvedOxygen,
-    temperature,
-    salinity,
-    photoUrlsJson,
-    syncStatus,
-    notes,
-    createdAt,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'local_logs_table';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<LocalLogsTableData> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('client_log_id')) {
-      context.handle(
-        _clientLogIdMeta,
-        clientLogId.isAcceptableOrUnknown(
-          data['client_log_id']!,
-          _clientLogIdMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_clientLogIdMeta);
-    }
-    if (data.containsKey('pond_id')) {
-      context.handle(
-        _pondIdMeta,
-        pondId.isAcceptableOrUnknown(data['pond_id']!, _pondIdMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_pondIdMeta);
-    }
-    if (data.containsKey('logged_at')) {
-      context.handle(
-        _loggedAtMeta,
-        loggedAt.isAcceptableOrUnknown(data['logged_at']!, _loggedAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_loggedAtMeta);
-    }
-    if (data.containsKey('feed_given_kg')) {
-      context.handle(
-        _feedGivenKgMeta,
-        feedGivenKg.isAcceptableOrUnknown(
-          data['feed_given_kg']!,
-          _feedGivenKgMeta,
-        ),
-      );
-    }
-    if (data.containsKey('mortality_count')) {
-      context.handle(
-        _mortalityCountMeta,
-        mortalityCount.isAcceptableOrUnknown(
-          data['mortality_count']!,
-          _mortalityCountMeta,
-        ),
-      );
-    }
-    if (data.containsKey('feed_tray')) {
-      context.handle(
-        _feedTrayMeta,
-        feedTray.isAcceptableOrUnknown(data['feed_tray']!, _feedTrayMeta),
-      );
-    }
-    if (data.containsKey('water_color')) {
-      context.handle(
-        _waterColorMeta,
-        waterColor.isAcceptableOrUnknown(data['water_color']!, _waterColorMeta),
-      );
-    }
-    if (data.containsKey('ph')) {
-      context.handle(_phMeta, ph.isAcceptableOrUnknown(data['ph']!, _phMeta));
-    }
-    if (data.containsKey('dissolved_oxygen')) {
-      context.handle(
-        _dissolvedOxygenMeta,
-        dissolvedOxygen.isAcceptableOrUnknown(
-          data['dissolved_oxygen']!,
-          _dissolvedOxygenMeta,
-        ),
-      );
-    }
-    if (data.containsKey('temperature')) {
-      context.handle(
-        _temperatureMeta,
-        temperature.isAcceptableOrUnknown(
-          data['temperature']!,
-          _temperatureMeta,
-        ),
-      );
-    }
-    if (data.containsKey('salinity')) {
-      context.handle(
-        _salinityMeta,
-        salinity.isAcceptableOrUnknown(data['salinity']!, _salinityMeta),
-      );
-    }
-    if (data.containsKey('photo_urls_json')) {
-      context.handle(
-        _photoUrlsJsonMeta,
-        photoUrlsJson.isAcceptableOrUnknown(
-          data['photo_urls_json']!,
-          _photoUrlsJsonMeta,
-        ),
-      );
-    }
-    if (data.containsKey('sync_status')) {
-      context.handle(
-        _syncStatusMeta,
-        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
-      );
-    }
-    if (data.containsKey('notes')) {
-      context.handle(
-        _notesMeta,
-        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
-      );
-    }
-    if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_createdAtMeta);
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {clientLogId};
-  @override
-  LocalLogsTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return LocalLogsTableData(
-      clientLogId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}client_log_id'],
-      )!,
-      pondId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}pond_id'],
-      )!,
-      loggedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}logged_at'],
-      )!,
-      feedGivenKg: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}feed_given_kg'],
-      ),
-      mortalityCount: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}mortality_count'],
-      ),
-      feedTray: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}feed_tray'],
-      ),
-      waterColor: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}water_color'],
-      ),
-      ph: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}ph'],
-      ),
-      dissolvedOxygen: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}dissolved_oxygen'],
-      ),
-      temperature: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}temperature'],
-      ),
-      salinity: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}salinity'],
-      ),
-      photoUrlsJson: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}photo_urls_json'],
-      )!,
-      syncStatus: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}sync_status'],
-      )!,
-      notes: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}notes'],
-      ),
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-    );
-  }
-
-  @override
-  $LocalLogsTableTable createAlias(String alias) {
-    return $LocalLogsTableTable(attachedDatabase, alias);
-  }
-}
-
-class LocalLogsTableData extends DataClass
-    implements Insertable<LocalLogsTableData> {
-  final String clientLogId;
-  final String pondId;
-  final DateTime loggedAt;
-  final double? feedGivenKg;
-  final int? mortalityCount;
-  final int? feedTray;
-  final int? waterColor;
-  final double? ph;
-  final double? dissolvedOxygen;
-  final double? temperature;
-  final double? salinity;
-  final String photoUrlsJson;
-  final int syncStatus;
-  final String? notes;
-  final DateTime createdAt;
-  const LocalLogsTableData({
-    required this.clientLogId,
-    required this.pondId,
-    required this.loggedAt,
-    this.feedGivenKg,
-    this.mortalityCount,
-    this.feedTray,
-    this.waterColor,
-    this.ph,
-    this.dissolvedOxygen,
-    this.temperature,
-    this.salinity,
-    required this.photoUrlsJson,
-    required this.syncStatus,
-    this.notes,
-    required this.createdAt,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['client_log_id'] = Variable<String>(clientLogId);
-    map['pond_id'] = Variable<String>(pondId);
-    map['logged_at'] = Variable<DateTime>(loggedAt);
-    if (!nullToAbsent || feedGivenKg != null) {
-      map['feed_given_kg'] = Variable<double>(feedGivenKg);
-    }
-    if (!nullToAbsent || mortalityCount != null) {
-      map['mortality_count'] = Variable<int>(mortalityCount);
-    }
-    if (!nullToAbsent || feedTray != null) {
-      map['feed_tray'] = Variable<int>(feedTray);
-    }
-    if (!nullToAbsent || waterColor != null) {
-      map['water_color'] = Variable<int>(waterColor);
-    }
-    if (!nullToAbsent || ph != null) {
-      map['ph'] = Variable<double>(ph);
-    }
-    if (!nullToAbsent || dissolvedOxygen != null) {
-      map['dissolved_oxygen'] = Variable<double>(dissolvedOxygen);
-    }
-    if (!nullToAbsent || temperature != null) {
-      map['temperature'] = Variable<double>(temperature);
-    }
-    if (!nullToAbsent || salinity != null) {
-      map['salinity'] = Variable<double>(salinity);
-    }
-    map['photo_urls_json'] = Variable<String>(photoUrlsJson);
-    map['sync_status'] = Variable<int>(syncStatus);
-    if (!nullToAbsent || notes != null) {
-      map['notes'] = Variable<String>(notes);
-    }
-    map['created_at'] = Variable<DateTime>(createdAt);
-    return map;
-  }
-
-  LocalLogsTableCompanion toCompanion(bool nullToAbsent) {
-    return LocalLogsTableCompanion(
-      clientLogId: Value(clientLogId),
-      pondId: Value(pondId),
-      loggedAt: Value(loggedAt),
-      feedGivenKg: feedGivenKg == null && nullToAbsent
-          ? const Value.absent()
-          : Value(feedGivenKg),
-      mortalityCount: mortalityCount == null && nullToAbsent
-          ? const Value.absent()
-          : Value(mortalityCount),
-      feedTray: feedTray == null && nullToAbsent
-          ? const Value.absent()
-          : Value(feedTray),
-      waterColor: waterColor == null && nullToAbsent
-          ? const Value.absent()
-          : Value(waterColor),
-      ph: ph == null && nullToAbsent ? const Value.absent() : Value(ph),
-      dissolvedOxygen: dissolvedOxygen == null && nullToAbsent
-          ? const Value.absent()
-          : Value(dissolvedOxygen),
-      temperature: temperature == null && nullToAbsent
-          ? const Value.absent()
-          : Value(temperature),
-      salinity: salinity == null && nullToAbsent
-          ? const Value.absent()
-          : Value(salinity),
-      photoUrlsJson: Value(photoUrlsJson),
-      syncStatus: Value(syncStatus),
-      notes: notes == null && nullToAbsent
-          ? const Value.absent()
-          : Value(notes),
-      createdAt: Value(createdAt),
-    );
-  }
-
-  factory LocalLogsTableData.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return LocalLogsTableData(
-      clientLogId: serializer.fromJson<String>(json['clientLogId']),
-      pondId: serializer.fromJson<String>(json['pondId']),
-      loggedAt: serializer.fromJson<DateTime>(json['loggedAt']),
-      feedGivenKg: serializer.fromJson<double?>(json['feedGivenKg']),
-      mortalityCount: serializer.fromJson<int?>(json['mortalityCount']),
-      feedTray: serializer.fromJson<int?>(json['feedTray']),
-      waterColor: serializer.fromJson<int?>(json['waterColor']),
-      ph: serializer.fromJson<double?>(json['ph']),
-      dissolvedOxygen: serializer.fromJson<double?>(json['dissolvedOxygen']),
-      temperature: serializer.fromJson<double?>(json['temperature']),
-      salinity: serializer.fromJson<double?>(json['salinity']),
-      photoUrlsJson: serializer.fromJson<String>(json['photoUrlsJson']),
-      syncStatus: serializer.fromJson<int>(json['syncStatus']),
-      notes: serializer.fromJson<String?>(json['notes']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'clientLogId': serializer.toJson<String>(clientLogId),
-      'pondId': serializer.toJson<String>(pondId),
-      'loggedAt': serializer.toJson<DateTime>(loggedAt),
-      'feedGivenKg': serializer.toJson<double?>(feedGivenKg),
-      'mortalityCount': serializer.toJson<int?>(mortalityCount),
-      'feedTray': serializer.toJson<int?>(feedTray),
-      'waterColor': serializer.toJson<int?>(waterColor),
-      'ph': serializer.toJson<double?>(ph),
-      'dissolvedOxygen': serializer.toJson<double?>(dissolvedOxygen),
-      'temperature': serializer.toJson<double?>(temperature),
-      'salinity': serializer.toJson<double?>(salinity),
-      'photoUrlsJson': serializer.toJson<String>(photoUrlsJson),
-      'syncStatus': serializer.toJson<int>(syncStatus),
-      'notes': serializer.toJson<String?>(notes),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
-    };
-  }
-
-  LocalLogsTableData copyWith({
-    String? clientLogId,
-    String? pondId,
-    DateTime? loggedAt,
-    Value<double?> feedGivenKg = const Value.absent(),
-    Value<int?> mortalityCount = const Value.absent(),
-    Value<int?> feedTray = const Value.absent(),
-    Value<int?> waterColor = const Value.absent(),
-    Value<double?> ph = const Value.absent(),
-    Value<double?> dissolvedOxygen = const Value.absent(),
-    Value<double?> temperature = const Value.absent(),
-    Value<double?> salinity = const Value.absent(),
-    String? photoUrlsJson,
-    int? syncStatus,
-    Value<String?> notes = const Value.absent(),
-    DateTime? createdAt,
-  }) => LocalLogsTableData(
-    clientLogId: clientLogId ?? this.clientLogId,
-    pondId: pondId ?? this.pondId,
-    loggedAt: loggedAt ?? this.loggedAt,
-    feedGivenKg: feedGivenKg.present ? feedGivenKg.value : this.feedGivenKg,
-    mortalityCount: mortalityCount.present
-        ? mortalityCount.value
-        : this.mortalityCount,
-    feedTray: feedTray.present ? feedTray.value : this.feedTray,
-    waterColor: waterColor.present ? waterColor.value : this.waterColor,
-    ph: ph.present ? ph.value : this.ph,
-    dissolvedOxygen: dissolvedOxygen.present
-        ? dissolvedOxygen.value
-        : this.dissolvedOxygen,
-    temperature: temperature.present ? temperature.value : this.temperature,
-    salinity: salinity.present ? salinity.value : this.salinity,
-    photoUrlsJson: photoUrlsJson ?? this.photoUrlsJson,
-    syncStatus: syncStatus ?? this.syncStatus,
-    notes: notes.present ? notes.value : this.notes,
-    createdAt: createdAt ?? this.createdAt,
-  );
-  LocalLogsTableData copyWithCompanion(LocalLogsTableCompanion data) {
-    return LocalLogsTableData(
-      clientLogId: data.clientLogId.present
-          ? data.clientLogId.value
-          : this.clientLogId,
-      pondId: data.pondId.present ? data.pondId.value : this.pondId,
-      loggedAt: data.loggedAt.present ? data.loggedAt.value : this.loggedAt,
-      feedGivenKg: data.feedGivenKg.present
-          ? data.feedGivenKg.value
-          : this.feedGivenKg,
-      mortalityCount: data.mortalityCount.present
-          ? data.mortalityCount.value
-          : this.mortalityCount,
-      feedTray: data.feedTray.present ? data.feedTray.value : this.feedTray,
-      waterColor: data.waterColor.present
-          ? data.waterColor.value
-          : this.waterColor,
-      ph: data.ph.present ? data.ph.value : this.ph,
-      dissolvedOxygen: data.dissolvedOxygen.present
-          ? data.dissolvedOxygen.value
-          : this.dissolvedOxygen,
-      temperature: data.temperature.present
-          ? data.temperature.value
-          : this.temperature,
-      salinity: data.salinity.present ? data.salinity.value : this.salinity,
-      photoUrlsJson: data.photoUrlsJson.present
-          ? data.photoUrlsJson.value
-          : this.photoUrlsJson,
-      syncStatus: data.syncStatus.present
-          ? data.syncStatus.value
-          : this.syncStatus,
-      notes: data.notes.present ? data.notes.value : this.notes,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('LocalLogsTableData(')
-          ..write('clientLogId: $clientLogId, ')
-          ..write('pondId: $pondId, ')
-          ..write('loggedAt: $loggedAt, ')
-          ..write('feedGivenKg: $feedGivenKg, ')
-          ..write('mortalityCount: $mortalityCount, ')
-          ..write('feedTray: $feedTray, ')
-          ..write('waterColor: $waterColor, ')
-          ..write('ph: $ph, ')
-          ..write('dissolvedOxygen: $dissolvedOxygen, ')
-          ..write('temperature: $temperature, ')
-          ..write('salinity: $salinity, ')
-          ..write('photoUrlsJson: $photoUrlsJson, ')
-          ..write('syncStatus: $syncStatus, ')
-          ..write('notes: $notes, ')
-          ..write('createdAt: $createdAt')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    clientLogId,
-    pondId,
-    loggedAt,
-    feedGivenKg,
-    mortalityCount,
-    feedTray,
-    waterColor,
-    ph,
-    dissolvedOxygen,
-    temperature,
-    salinity,
-    photoUrlsJson,
-    syncStatus,
-    notes,
-    createdAt,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is LocalLogsTableData &&
-          other.clientLogId == this.clientLogId &&
-          other.pondId == this.pondId &&
-          other.loggedAt == this.loggedAt &&
-          other.feedGivenKg == this.feedGivenKg &&
-          other.mortalityCount == this.mortalityCount &&
-          other.feedTray == this.feedTray &&
-          other.waterColor == this.waterColor &&
-          other.ph == this.ph &&
-          other.dissolvedOxygen == this.dissolvedOxygen &&
-          other.temperature == this.temperature &&
-          other.salinity == this.salinity &&
-          other.photoUrlsJson == this.photoUrlsJson &&
-          other.syncStatus == this.syncStatus &&
-          other.notes == this.notes &&
-          other.createdAt == this.createdAt);
-}
-
-class LocalLogsTableCompanion extends UpdateCompanion<LocalLogsTableData> {
-  final Value<String> clientLogId;
-  final Value<String> pondId;
-  final Value<DateTime> loggedAt;
-  final Value<double?> feedGivenKg;
-  final Value<int?> mortalityCount;
-  final Value<int?> feedTray;
-  final Value<int?> waterColor;
-  final Value<double?> ph;
-  final Value<double?> dissolvedOxygen;
-  final Value<double?> temperature;
-  final Value<double?> salinity;
-  final Value<String> photoUrlsJson;
-  final Value<int> syncStatus;
-  final Value<String?> notes;
-  final Value<DateTime> createdAt;
-  final Value<int> rowid;
-  const LocalLogsTableCompanion({
-    this.clientLogId = const Value.absent(),
-    this.pondId = const Value.absent(),
-    this.loggedAt = const Value.absent(),
-    this.feedGivenKg = const Value.absent(),
-    this.mortalityCount = const Value.absent(),
-    this.feedTray = const Value.absent(),
-    this.waterColor = const Value.absent(),
-    this.ph = const Value.absent(),
-    this.dissolvedOxygen = const Value.absent(),
-    this.temperature = const Value.absent(),
-    this.salinity = const Value.absent(),
-    this.photoUrlsJson = const Value.absent(),
-    this.syncStatus = const Value.absent(),
-    this.notes = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  LocalLogsTableCompanion.insert({
-    required String clientLogId,
-    required String pondId,
-    required DateTime loggedAt,
-    this.feedGivenKg = const Value.absent(),
-    this.mortalityCount = const Value.absent(),
-    this.feedTray = const Value.absent(),
-    this.waterColor = const Value.absent(),
-    this.ph = const Value.absent(),
-    this.dissolvedOxygen = const Value.absent(),
-    this.temperature = const Value.absent(),
-    this.salinity = const Value.absent(),
-    this.photoUrlsJson = const Value.absent(),
-    this.syncStatus = const Value.absent(),
-    this.notes = const Value.absent(),
-    required DateTime createdAt,
-    this.rowid = const Value.absent(),
-  }) : clientLogId = Value(clientLogId),
-       pondId = Value(pondId),
-       loggedAt = Value(loggedAt),
-       createdAt = Value(createdAt);
-  static Insertable<LocalLogsTableData> custom({
-    Expression<String>? clientLogId,
-    Expression<String>? pondId,
-    Expression<DateTime>? loggedAt,
-    Expression<double>? feedGivenKg,
-    Expression<int>? mortalityCount,
-    Expression<int>? feedTray,
-    Expression<int>? waterColor,
-    Expression<double>? ph,
-    Expression<double>? dissolvedOxygen,
-    Expression<double>? temperature,
-    Expression<double>? salinity,
-    Expression<String>? photoUrlsJson,
-    Expression<int>? syncStatus,
-    Expression<String>? notes,
-    Expression<DateTime>? createdAt,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (clientLogId != null) 'client_log_id': clientLogId,
-      if (pondId != null) 'pond_id': pondId,
-      if (loggedAt != null) 'logged_at': loggedAt,
-      if (feedGivenKg != null) 'feed_given_kg': feedGivenKg,
-      if (mortalityCount != null) 'mortality_count': mortalityCount,
-      if (feedTray != null) 'feed_tray': feedTray,
-      if (waterColor != null) 'water_color': waterColor,
-      if (ph != null) 'ph': ph,
-      if (dissolvedOxygen != null) 'dissolved_oxygen': dissolvedOxygen,
-      if (temperature != null) 'temperature': temperature,
-      if (salinity != null) 'salinity': salinity,
-      if (photoUrlsJson != null) 'photo_urls_json': photoUrlsJson,
-      if (syncStatus != null) 'sync_status': syncStatus,
-      if (notes != null) 'notes': notes,
-      if (createdAt != null) 'created_at': createdAt,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  LocalLogsTableCompanion copyWith({
-    Value<String>? clientLogId,
-    Value<String>? pondId,
-    Value<DateTime>? loggedAt,
-    Value<double?>? feedGivenKg,
-    Value<int?>? mortalityCount,
-    Value<int?>? feedTray,
-    Value<int?>? waterColor,
-    Value<double?>? ph,
-    Value<double?>? dissolvedOxygen,
-    Value<double?>? temperature,
-    Value<double?>? salinity,
-    Value<String>? photoUrlsJson,
-    Value<int>? syncStatus,
-    Value<String?>? notes,
-    Value<DateTime>? createdAt,
-    Value<int>? rowid,
-  }) {
-    return LocalLogsTableCompanion(
-      clientLogId: clientLogId ?? this.clientLogId,
-      pondId: pondId ?? this.pondId,
-      loggedAt: loggedAt ?? this.loggedAt,
-      feedGivenKg: feedGivenKg ?? this.feedGivenKg,
-      mortalityCount: mortalityCount ?? this.mortalityCount,
-      feedTray: feedTray ?? this.feedTray,
-      waterColor: waterColor ?? this.waterColor,
-      ph: ph ?? this.ph,
-      dissolvedOxygen: dissolvedOxygen ?? this.dissolvedOxygen,
-      temperature: temperature ?? this.temperature,
-      salinity: salinity ?? this.salinity,
-      photoUrlsJson: photoUrlsJson ?? this.photoUrlsJson,
-      syncStatus: syncStatus ?? this.syncStatus,
-      notes: notes ?? this.notes,
-      createdAt: createdAt ?? this.createdAt,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (clientLogId.present) {
-      map['client_log_id'] = Variable<String>(clientLogId.value);
-    }
-    if (pondId.present) {
-      map['pond_id'] = Variable<String>(pondId.value);
-    }
-    if (loggedAt.present) {
-      map['logged_at'] = Variable<DateTime>(loggedAt.value);
-    }
-    if (feedGivenKg.present) {
-      map['feed_given_kg'] = Variable<double>(feedGivenKg.value);
-    }
-    if (mortalityCount.present) {
-      map['mortality_count'] = Variable<int>(mortalityCount.value);
-    }
-    if (feedTray.present) {
-      map['feed_tray'] = Variable<int>(feedTray.value);
-    }
-    if (waterColor.present) {
-      map['water_color'] = Variable<int>(waterColor.value);
-    }
-    if (ph.present) {
-      map['ph'] = Variable<double>(ph.value);
-    }
-    if (dissolvedOxygen.present) {
-      map['dissolved_oxygen'] = Variable<double>(dissolvedOxygen.value);
-    }
-    if (temperature.present) {
-      map['temperature'] = Variable<double>(temperature.value);
-    }
-    if (salinity.present) {
-      map['salinity'] = Variable<double>(salinity.value);
-    }
-    if (photoUrlsJson.present) {
-      map['photo_urls_json'] = Variable<String>(photoUrlsJson.value);
-    }
-    if (syncStatus.present) {
-      map['sync_status'] = Variable<int>(syncStatus.value);
-    }
-    if (notes.present) {
-      map['notes'] = Variable<String>(notes.value);
-    }
-    if (createdAt.present) {
-      map['created_at'] = Variable<DateTime>(createdAt.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('LocalLogsTableCompanion(')
-          ..write('clientLogId: $clientLogId, ')
-          ..write('pondId: $pondId, ')
-          ..write('loggedAt: $loggedAt, ')
-          ..write('feedGivenKg: $feedGivenKg, ')
-          ..write('mortalityCount: $mortalityCount, ')
-          ..write('feedTray: $feedTray, ')
-          ..write('waterColor: $waterColor, ')
-          ..write('ph: $ph, ')
-          ..write('dissolvedOxygen: $dissolvedOxygen, ')
-          ..write('temperature: $temperature, ')
-          ..write('salinity: $salinity, ')
-          ..write('photoUrlsJson: $photoUrlsJson, ')
-          ..write('syncStatus: $syncStatus, ')
-          ..write('notes: $notes, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
-class $PendingMediaTableTable extends PendingMediaTable
-    with TableInfo<$PendingMediaTableTable, PendingMediaTableData> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $PendingMediaTableTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _clientMediaIdMeta = const VerificationMeta(
-    'clientMediaId',
-  );
-  @override
-  late final GeneratedColumn<String> clientMediaId = GeneratedColumn<String>(
-    'client_media_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _serverMediaIdMeta = const VerificationMeta(
-    'serverMediaId',
-  );
-  @override
-  late final GeneratedColumn<String> serverMediaId = GeneratedColumn<String>(
-    'server_media_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _localFilePathMeta = const VerificationMeta(
-    'localFilePath',
-  );
-  @override
-  late final GeneratedColumn<String> localFilePath = GeneratedColumn<String>(
-    'local_file_path',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _uploadUrlMeta = const VerificationMeta(
-    'uploadUrl',
-  );
-  @override
-  late final GeneratedColumn<String> uploadUrl = GeneratedColumn<String>(
-    'upload_url',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _statusMeta = const VerificationMeta('status');
-  @override
-  late final GeneratedColumn<String> status = GeneratedColumn<String>(
-    'status',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant('pending'),
-  );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-    'created_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _committedAtMeta = const VerificationMeta(
-    'committedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> committedAt = GeneratedColumn<DateTime>(
-    'committed_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    clientMediaId,
-    serverMediaId,
-    localFilePath,
-    uploadUrl,
-    status,
-    createdAt,
-    committedAt,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'pending_media_table';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<PendingMediaTableData> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('client_media_id')) {
-      context.handle(
-        _clientMediaIdMeta,
-        clientMediaId.isAcceptableOrUnknown(
-          data['client_media_id']!,
-          _clientMediaIdMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_clientMediaIdMeta);
-    }
-    if (data.containsKey('server_media_id')) {
-      context.handle(
-        _serverMediaIdMeta,
-        serverMediaId.isAcceptableOrUnknown(
-          data['server_media_id']!,
-          _serverMediaIdMeta,
-        ),
-      );
-    }
-    if (data.containsKey('local_file_path')) {
-      context.handle(
-        _localFilePathMeta,
-        localFilePath.isAcceptableOrUnknown(
-          data['local_file_path']!,
-          _localFilePathMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_localFilePathMeta);
-    }
-    if (data.containsKey('upload_url')) {
-      context.handle(
-        _uploadUrlMeta,
-        uploadUrl.isAcceptableOrUnknown(data['upload_url']!, _uploadUrlMeta),
-      );
-    }
-    if (data.containsKey('status')) {
-      context.handle(
-        _statusMeta,
-        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
-      );
-    }
-    if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_createdAtMeta);
-    }
-    if (data.containsKey('committed_at')) {
-      context.handle(
-        _committedAtMeta,
-        committedAt.isAcceptableOrUnknown(
-          data['committed_at']!,
-          _committedAtMeta,
-        ),
-      );
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {clientMediaId};
-  @override
-  PendingMediaTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return PendingMediaTableData(
-      clientMediaId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}client_media_id'],
-      )!,
-      serverMediaId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}server_media_id'],
-      ),
-      localFilePath: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}local_file_path'],
-      )!,
-      uploadUrl: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}upload_url'],
-      ),
-      status: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}status'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      committedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}committed_at'],
-      ),
-    );
-  }
-
-  @override
-  $PendingMediaTableTable createAlias(String alias) {
-    return $PendingMediaTableTable(attachedDatabase, alias);
-  }
-}
-
-class PendingMediaTableData extends DataClass
-    implements Insertable<PendingMediaTableData> {
-  final String clientMediaId;
-  final String? serverMediaId;
-  final String localFilePath;
-  final String? uploadUrl;
-  final String status;
-  final DateTime createdAt;
-  final DateTime? committedAt;
-  const PendingMediaTableData({
-    required this.clientMediaId,
-    this.serverMediaId,
-    required this.localFilePath,
-    this.uploadUrl,
-    required this.status,
-    required this.createdAt,
-    this.committedAt,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['client_media_id'] = Variable<String>(clientMediaId);
-    if (!nullToAbsent || serverMediaId != null) {
-      map['server_media_id'] = Variable<String>(serverMediaId);
-    }
-    map['local_file_path'] = Variable<String>(localFilePath);
-    if (!nullToAbsent || uploadUrl != null) {
-      map['upload_url'] = Variable<String>(uploadUrl);
-    }
-    map['status'] = Variable<String>(status);
-    map['created_at'] = Variable<DateTime>(createdAt);
-    if (!nullToAbsent || committedAt != null) {
-      map['committed_at'] = Variable<DateTime>(committedAt);
-    }
-    return map;
-  }
-
-  PendingMediaTableCompanion toCompanion(bool nullToAbsent) {
-    return PendingMediaTableCompanion(
-      clientMediaId: Value(clientMediaId),
-      serverMediaId: serverMediaId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(serverMediaId),
-      localFilePath: Value(localFilePath),
-      uploadUrl: uploadUrl == null && nullToAbsent
-          ? const Value.absent()
-          : Value(uploadUrl),
-      status: Value(status),
-      createdAt: Value(createdAt),
-      committedAt: committedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(committedAt),
-    );
-  }
-
-  factory PendingMediaTableData.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return PendingMediaTableData(
-      clientMediaId: serializer.fromJson<String>(json['clientMediaId']),
-      serverMediaId: serializer.fromJson<String?>(json['serverMediaId']),
-      localFilePath: serializer.fromJson<String>(json['localFilePath']),
-      uploadUrl: serializer.fromJson<String?>(json['uploadUrl']),
-      status: serializer.fromJson<String>(json['status']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-      committedAt: serializer.fromJson<DateTime?>(json['committedAt']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'clientMediaId': serializer.toJson<String>(clientMediaId),
-      'serverMediaId': serializer.toJson<String?>(serverMediaId),
-      'localFilePath': serializer.toJson<String>(localFilePath),
-      'uploadUrl': serializer.toJson<String?>(uploadUrl),
-      'status': serializer.toJson<String>(status),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
-      'committedAt': serializer.toJson<DateTime?>(committedAt),
-    };
-  }
-
-  PendingMediaTableData copyWith({
-    String? clientMediaId,
-    Value<String?> serverMediaId = const Value.absent(),
-    String? localFilePath,
-    Value<String?> uploadUrl = const Value.absent(),
-    String? status,
-    DateTime? createdAt,
-    Value<DateTime?> committedAt = const Value.absent(),
-  }) => PendingMediaTableData(
-    clientMediaId: clientMediaId ?? this.clientMediaId,
-    serverMediaId: serverMediaId.present
-        ? serverMediaId.value
-        : this.serverMediaId,
-    localFilePath: localFilePath ?? this.localFilePath,
-    uploadUrl: uploadUrl.present ? uploadUrl.value : this.uploadUrl,
-    status: status ?? this.status,
-    createdAt: createdAt ?? this.createdAt,
-    committedAt: committedAt.present ? committedAt.value : this.committedAt,
-  );
-  PendingMediaTableData copyWithCompanion(PendingMediaTableCompanion data) {
-    return PendingMediaTableData(
-      clientMediaId: data.clientMediaId.present
-          ? data.clientMediaId.value
-          : this.clientMediaId,
-      serverMediaId: data.serverMediaId.present
-          ? data.serverMediaId.value
-          : this.serverMediaId,
-      localFilePath: data.localFilePath.present
-          ? data.localFilePath.value
-          : this.localFilePath,
-      uploadUrl: data.uploadUrl.present ? data.uploadUrl.value : this.uploadUrl,
-      status: data.status.present ? data.status.value : this.status,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      committedAt: data.committedAt.present
-          ? data.committedAt.value
-          : this.committedAt,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('PendingMediaTableData(')
-          ..write('clientMediaId: $clientMediaId, ')
-          ..write('serverMediaId: $serverMediaId, ')
-          ..write('localFilePath: $localFilePath, ')
-          ..write('uploadUrl: $uploadUrl, ')
-          ..write('status: $status, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('committedAt: $committedAt')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    clientMediaId,
-    serverMediaId,
-    localFilePath,
-    uploadUrl,
-    status,
-    createdAt,
-    committedAt,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is PendingMediaTableData &&
-          other.clientMediaId == this.clientMediaId &&
-          other.serverMediaId == this.serverMediaId &&
-          other.localFilePath == this.localFilePath &&
-          other.uploadUrl == this.uploadUrl &&
-          other.status == this.status &&
-          other.createdAt == this.createdAt &&
-          other.committedAt == this.committedAt);
-}
-
-class PendingMediaTableCompanion
-    extends UpdateCompanion<PendingMediaTableData> {
-  final Value<String> clientMediaId;
-  final Value<String?> serverMediaId;
-  final Value<String> localFilePath;
-  final Value<String?> uploadUrl;
-  final Value<String> status;
-  final Value<DateTime> createdAt;
-  final Value<DateTime?> committedAt;
-  final Value<int> rowid;
-  const PendingMediaTableCompanion({
-    this.clientMediaId = const Value.absent(),
-    this.serverMediaId = const Value.absent(),
-    this.localFilePath = const Value.absent(),
-    this.uploadUrl = const Value.absent(),
-    this.status = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.committedAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  PendingMediaTableCompanion.insert({
-    required String clientMediaId,
-    this.serverMediaId = const Value.absent(),
-    required String localFilePath,
-    this.uploadUrl = const Value.absent(),
-    this.status = const Value.absent(),
-    required DateTime createdAt,
-    this.committedAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  }) : clientMediaId = Value(clientMediaId),
-       localFilePath = Value(localFilePath),
-       createdAt = Value(createdAt);
-  static Insertable<PendingMediaTableData> custom({
-    Expression<String>? clientMediaId,
-    Expression<String>? serverMediaId,
-    Expression<String>? localFilePath,
-    Expression<String>? uploadUrl,
-    Expression<String>? status,
-    Expression<DateTime>? createdAt,
-    Expression<DateTime>? committedAt,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (clientMediaId != null) 'client_media_id': clientMediaId,
-      if (serverMediaId != null) 'server_media_id': serverMediaId,
-      if (localFilePath != null) 'local_file_path': localFilePath,
-      if (uploadUrl != null) 'upload_url': uploadUrl,
-      if (status != null) 'status': status,
-      if (createdAt != null) 'created_at': createdAt,
-      if (committedAt != null) 'committed_at': committedAt,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  PendingMediaTableCompanion copyWith({
-    Value<String>? clientMediaId,
-    Value<String?>? serverMediaId,
-    Value<String>? localFilePath,
-    Value<String?>? uploadUrl,
-    Value<String>? status,
-    Value<DateTime>? createdAt,
-    Value<DateTime?>? committedAt,
-    Value<int>? rowid,
-  }) {
-    return PendingMediaTableCompanion(
-      clientMediaId: clientMediaId ?? this.clientMediaId,
-      serverMediaId: serverMediaId ?? this.serverMediaId,
-      localFilePath: localFilePath ?? this.localFilePath,
-      uploadUrl: uploadUrl ?? this.uploadUrl,
-      status: status ?? this.status,
-      createdAt: createdAt ?? this.createdAt,
-      committedAt: committedAt ?? this.committedAt,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (clientMediaId.present) {
-      map['client_media_id'] = Variable<String>(clientMediaId.value);
-    }
-    if (serverMediaId.present) {
-      map['server_media_id'] = Variable<String>(serverMediaId.value);
-    }
-    if (localFilePath.present) {
-      map['local_file_path'] = Variable<String>(localFilePath.value);
-    }
-    if (uploadUrl.present) {
-      map['upload_url'] = Variable<String>(uploadUrl.value);
-    }
-    if (status.present) {
-      map['status'] = Variable<String>(status.value);
-    }
-    if (createdAt.present) {
-      map['created_at'] = Variable<DateTime>(createdAt.value);
-    }
-    if (committedAt.present) {
-      map['committed_at'] = Variable<DateTime>(committedAt.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('PendingMediaTableCompanion(')
-          ..write('clientMediaId: $clientMediaId, ')
-          ..write('serverMediaId: $serverMediaId, ')
-          ..write('localFilePath: $localFilePath, ')
-          ..write('uploadUrl: $uploadUrl, ')
-          ..write('status: $status, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('committedAt: $committedAt, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
-class $CachedUsersTableTable extends CachedUsersTable
-    with TableInfo<$CachedUsersTableTable, CachedUsersTableData> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $CachedUsersTableTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
-  late final GeneratedColumn<String> id = GeneratedColumn<String>(
-    'id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _nameMeta = const VerificationMeta('name');
-  @override
-  late final GeneratedColumn<String> name = GeneratedColumn<String>(
-    'name',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _phoneMeta = const VerificationMeta('phone');
-  @override
-  late final GeneratedColumn<String> phone = GeneratedColumn<String>(
-    'phone',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _roleMeta = const VerificationMeta('role');
-  @override
-  late final GeneratedColumn<String> role = GeneratedColumn<String>(
-    'role',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _districtMeta = const VerificationMeta(
-    'district',
-  );
-  @override
-  late final GeneratedColumn<String> district = GeneratedColumn<String>(
-    'district',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _preferredLanguageMeta = const VerificationMeta(
-    'preferredLanguage',
-  );
-  @override
-  late final GeneratedColumn<String> preferredLanguage =
-      GeneratedColumn<String>(
-        'preferred_language',
+  late final GeneratedColumn<DateTime> nextAttemptAt =
+      GeneratedColumn<DateTime>(
+        'next_attempt_at',
         aliasedName,
-        false,
-        type: DriftSqlType.string,
+        true,
+        type: DriftSqlType.dateTime,
         requiredDuringInsert: false,
-        defaultValue: const Constant('ta'),
       );
-  static const VerificationMeta _syncedAtMeta = const VerificationMeta(
-    'syncedAt',
+  static const VerificationMeta _rejectedMeta = const VerificationMeta(
+    'rejected',
   );
   @override
-  late final GeneratedColumn<DateTime> syncedAt = GeneratedColumn<DateTime>(
-    'synced_at',
+  late final GeneratedColumn<bool> rejected = GeneratedColumn<bool>(
+    'rejected',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("rejected" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _lastErrorMeta = const VerificationMeta(
+    'lastError',
+  );
+  @override
+  late final GeneratedColumn<String> lastError = GeneratedColumn<String>(
+    'last_error',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
@@ -4675,21 +1284,23 @@ class $CachedUsersTableTable extends CachedUsersTable
   @override
   List<GeneratedColumn> get $columns => [
     id,
-    name,
-    phone,
-    role,
-    district,
-    preferredLanguage,
-    syncedAt,
+    pondId,
+    logClientId,
+    filePath,
+    attempts,
+    nextAttemptAt,
+    rejected,
+    lastError,
+    createdAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'cached_users_table';
+  static const String $name = 'photo_uploads';
   @override
   VerificationContext validateIntegrity(
-    Insertable<CachedUsersTableData> instance, {
+    Insertable<PhotoUpload> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -4699,48 +1310,65 @@ class $CachedUsersTableTable extends CachedUsersTable
     } else if (isInserting) {
       context.missing(_idMeta);
     }
-    if (data.containsKey('name')) {
+    if (data.containsKey('pond_id')) {
       context.handle(
-        _nameMeta,
-        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
-      );
-    }
-    if (data.containsKey('phone')) {
-      context.handle(
-        _phoneMeta,
-        phone.isAcceptableOrUnknown(data['phone']!, _phoneMeta),
-      );
-    }
-    if (data.containsKey('role')) {
-      context.handle(
-        _roleMeta,
-        role.isAcceptableOrUnknown(data['role']!, _roleMeta),
+        _pondIdMeta,
+        pondId.isAcceptableOrUnknown(data['pond_id']!, _pondIdMeta),
       );
     } else if (isInserting) {
-      context.missing(_roleMeta);
+      context.missing(_pondIdMeta);
     }
-    if (data.containsKey('district')) {
+    if (data.containsKey('log_client_id')) {
       context.handle(
-        _districtMeta,
-        district.isAcceptableOrUnknown(data['district']!, _districtMeta),
-      );
-    }
-    if (data.containsKey('preferred_language')) {
-      context.handle(
-        _preferredLanguageMeta,
-        preferredLanguage.isAcceptableOrUnknown(
-          data['preferred_language']!,
-          _preferredLanguageMeta,
+        _logClientIdMeta,
+        logClientId.isAcceptableOrUnknown(
+          data['log_client_id']!,
+          _logClientIdMeta,
         ),
       );
     }
-    if (data.containsKey('synced_at')) {
+    if (data.containsKey('file_path')) {
       context.handle(
-        _syncedAtMeta,
-        syncedAt.isAcceptableOrUnknown(data['synced_at']!, _syncedAtMeta),
+        _filePathMeta,
+        filePath.isAcceptableOrUnknown(data['file_path']!, _filePathMeta),
       );
     } else if (isInserting) {
-      context.missing(_syncedAtMeta);
+      context.missing(_filePathMeta);
+    }
+    if (data.containsKey('attempts')) {
+      context.handle(
+        _attemptsMeta,
+        attempts.isAcceptableOrUnknown(data['attempts']!, _attemptsMeta),
+      );
+    }
+    if (data.containsKey('next_attempt_at')) {
+      context.handle(
+        _nextAttemptAtMeta,
+        nextAttemptAt.isAcceptableOrUnknown(
+          data['next_attempt_at']!,
+          _nextAttemptAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('rejected')) {
+      context.handle(
+        _rejectedMeta,
+        rejected.isAcceptableOrUnknown(data['rejected']!, _rejectedMeta),
+      );
+    }
+    if (data.containsKey('last_error')) {
+      context.handle(
+        _lastErrorMeta,
+        lastError.isAcceptableOrUnknown(data['last_error']!, _lastErrorMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
     }
     return context;
   }
@@ -4748,112 +1376,131 @@ class $CachedUsersTableTable extends CachedUsersTable
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  CachedUsersTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
+  PhotoUpload map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return CachedUsersTableData(
+    return PhotoUpload(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
-      name: attachedDatabase.typeMapping.read(
+      pondId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}name'],
-      ),
-      phone: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}phone'],
-      ),
-      role: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}role'],
+        data['${effectivePrefix}pond_id'],
       )!,
-      district: attachedDatabase.typeMapping.read(
+      logClientId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}district'],
+        data['${effectivePrefix}log_client_id'],
       ),
-      preferredLanguage: attachedDatabase.typeMapping.read(
+      filePath: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}preferred_language'],
+        data['${effectivePrefix}file_path'],
       )!,
-      syncedAt: attachedDatabase.typeMapping.read(
+      attempts: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}attempts'],
+      )!,
+      nextAttemptAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
-        data['${effectivePrefix}synced_at'],
+        data['${effectivePrefix}next_attempt_at'],
+      ),
+      rejected: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}rejected'],
+      )!,
+      lastError: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_error'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
       )!,
     );
   }
 
   @override
-  $CachedUsersTableTable createAlias(String alias) {
-    return $CachedUsersTableTable(attachedDatabase, alias);
+  $PhotoUploadsTable createAlias(String alias) {
+    return $PhotoUploadsTable(attachedDatabase, alias);
   }
 }
 
-class CachedUsersTableData extends DataClass
-    implements Insertable<CachedUsersTableData> {
+class PhotoUpload extends DataClass implements Insertable<PhotoUpload> {
   final String id;
-  final String? name;
-  final String? phone;
-  final String role;
-  final String? district;
-  final String preferredLanguage;
-  final DateTime syncedAt;
-  const CachedUsersTableData({
+  final String pondId;
+  final String? logClientId;
+  final String filePath;
+  final int attempts;
+  final DateTime? nextAttemptAt;
+  final bool rejected;
+  final String? lastError;
+  final DateTime createdAt;
+  const PhotoUpload({
     required this.id,
-    this.name,
-    this.phone,
-    required this.role,
-    this.district,
-    required this.preferredLanguage,
-    required this.syncedAt,
+    required this.pondId,
+    this.logClientId,
+    required this.filePath,
+    required this.attempts,
+    this.nextAttemptAt,
+    required this.rejected,
+    this.lastError,
+    required this.createdAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
-    if (!nullToAbsent || name != null) {
-      map['name'] = Variable<String>(name);
+    map['pond_id'] = Variable<String>(pondId);
+    if (!nullToAbsent || logClientId != null) {
+      map['log_client_id'] = Variable<String>(logClientId);
     }
-    if (!nullToAbsent || phone != null) {
-      map['phone'] = Variable<String>(phone);
+    map['file_path'] = Variable<String>(filePath);
+    map['attempts'] = Variable<int>(attempts);
+    if (!nullToAbsent || nextAttemptAt != null) {
+      map['next_attempt_at'] = Variable<DateTime>(nextAttemptAt);
     }
-    map['role'] = Variable<String>(role);
-    if (!nullToAbsent || district != null) {
-      map['district'] = Variable<String>(district);
+    map['rejected'] = Variable<bool>(rejected);
+    if (!nullToAbsent || lastError != null) {
+      map['last_error'] = Variable<String>(lastError);
     }
-    map['preferred_language'] = Variable<String>(preferredLanguage);
-    map['synced_at'] = Variable<DateTime>(syncedAt);
+    map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
 
-  CachedUsersTableCompanion toCompanion(bool nullToAbsent) {
-    return CachedUsersTableCompanion(
+  PhotoUploadsCompanion toCompanion(bool nullToAbsent) {
+    return PhotoUploadsCompanion(
       id: Value(id),
-      name: name == null && nullToAbsent ? const Value.absent() : Value(name),
-      phone: phone == null && nullToAbsent
+      pondId: Value(pondId),
+      logClientId: logClientId == null && nullToAbsent
           ? const Value.absent()
-          : Value(phone),
-      role: Value(role),
-      district: district == null && nullToAbsent
+          : Value(logClientId),
+      filePath: Value(filePath),
+      attempts: Value(attempts),
+      nextAttemptAt: nextAttemptAt == null && nullToAbsent
           ? const Value.absent()
-          : Value(district),
-      preferredLanguage: Value(preferredLanguage),
-      syncedAt: Value(syncedAt),
+          : Value(nextAttemptAt),
+      rejected: Value(rejected),
+      lastError: lastError == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastError),
+      createdAt: Value(createdAt),
     );
   }
 
-  factory CachedUsersTableData.fromJson(
+  factory PhotoUpload.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return CachedUsersTableData(
+    return PhotoUpload(
       id: serializer.fromJson<String>(json['id']),
-      name: serializer.fromJson<String?>(json['name']),
-      phone: serializer.fromJson<String?>(json['phone']),
-      role: serializer.fromJson<String>(json['role']),
-      district: serializer.fromJson<String?>(json['district']),
-      preferredLanguage: serializer.fromJson<String>(json['preferredLanguage']),
-      syncedAt: serializer.fromJson<DateTime>(json['syncedAt']),
+      pondId: serializer.fromJson<String>(json['pondId']),
+      logClientId: serializer.fromJson<String?>(json['logClientId']),
+      filePath: serializer.fromJson<String>(json['filePath']),
+      attempts: serializer.fromJson<int>(json['attempts']),
+      nextAttemptAt: serializer.fromJson<DateTime?>(json['nextAttemptAt']),
+      rejected: serializer.fromJson<bool>(json['rejected']),
+      lastError: serializer.fromJson<String?>(json['lastError']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
   @override
@@ -4861,147 +1508,187 @@ class CachedUsersTableData extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
-      'name': serializer.toJson<String?>(name),
-      'phone': serializer.toJson<String?>(phone),
-      'role': serializer.toJson<String>(role),
-      'district': serializer.toJson<String?>(district),
-      'preferredLanguage': serializer.toJson<String>(preferredLanguage),
-      'syncedAt': serializer.toJson<DateTime>(syncedAt),
+      'pondId': serializer.toJson<String>(pondId),
+      'logClientId': serializer.toJson<String?>(logClientId),
+      'filePath': serializer.toJson<String>(filePath),
+      'attempts': serializer.toJson<int>(attempts),
+      'nextAttemptAt': serializer.toJson<DateTime?>(nextAttemptAt),
+      'rejected': serializer.toJson<bool>(rejected),
+      'lastError': serializer.toJson<String?>(lastError),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
 
-  CachedUsersTableData copyWith({
+  PhotoUpload copyWith({
     String? id,
-    Value<String?> name = const Value.absent(),
-    Value<String?> phone = const Value.absent(),
-    String? role,
-    Value<String?> district = const Value.absent(),
-    String? preferredLanguage,
-    DateTime? syncedAt,
-  }) => CachedUsersTableData(
+    String? pondId,
+    Value<String?> logClientId = const Value.absent(),
+    String? filePath,
+    int? attempts,
+    Value<DateTime?> nextAttemptAt = const Value.absent(),
+    bool? rejected,
+    Value<String?> lastError = const Value.absent(),
+    DateTime? createdAt,
+  }) => PhotoUpload(
     id: id ?? this.id,
-    name: name.present ? name.value : this.name,
-    phone: phone.present ? phone.value : this.phone,
-    role: role ?? this.role,
-    district: district.present ? district.value : this.district,
-    preferredLanguage: preferredLanguage ?? this.preferredLanguage,
-    syncedAt: syncedAt ?? this.syncedAt,
+    pondId: pondId ?? this.pondId,
+    logClientId: logClientId.present ? logClientId.value : this.logClientId,
+    filePath: filePath ?? this.filePath,
+    attempts: attempts ?? this.attempts,
+    nextAttemptAt: nextAttemptAt.present
+        ? nextAttemptAt.value
+        : this.nextAttemptAt,
+    rejected: rejected ?? this.rejected,
+    lastError: lastError.present ? lastError.value : this.lastError,
+    createdAt: createdAt ?? this.createdAt,
   );
-  CachedUsersTableData copyWithCompanion(CachedUsersTableCompanion data) {
-    return CachedUsersTableData(
+  PhotoUpload copyWithCompanion(PhotoUploadsCompanion data) {
+    return PhotoUpload(
       id: data.id.present ? data.id.value : this.id,
-      name: data.name.present ? data.name.value : this.name,
-      phone: data.phone.present ? data.phone.value : this.phone,
-      role: data.role.present ? data.role.value : this.role,
-      district: data.district.present ? data.district.value : this.district,
-      preferredLanguage: data.preferredLanguage.present
-          ? data.preferredLanguage.value
-          : this.preferredLanguage,
-      syncedAt: data.syncedAt.present ? data.syncedAt.value : this.syncedAt,
+      pondId: data.pondId.present ? data.pondId.value : this.pondId,
+      logClientId: data.logClientId.present
+          ? data.logClientId.value
+          : this.logClientId,
+      filePath: data.filePath.present ? data.filePath.value : this.filePath,
+      attempts: data.attempts.present ? data.attempts.value : this.attempts,
+      nextAttemptAt: data.nextAttemptAt.present
+          ? data.nextAttemptAt.value
+          : this.nextAttemptAt,
+      rejected: data.rejected.present ? data.rejected.value : this.rejected,
+      lastError: data.lastError.present ? data.lastError.value : this.lastError,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
 
   @override
   String toString() {
-    return (StringBuffer('CachedUsersTableData(')
+    return (StringBuffer('PhotoUpload(')
           ..write('id: $id, ')
-          ..write('name: $name, ')
-          ..write('phone: $phone, ')
-          ..write('role: $role, ')
-          ..write('district: $district, ')
-          ..write('preferredLanguage: $preferredLanguage, ')
-          ..write('syncedAt: $syncedAt')
+          ..write('pondId: $pondId, ')
+          ..write('logClientId: $logClientId, ')
+          ..write('filePath: $filePath, ')
+          ..write('attempts: $attempts, ')
+          ..write('nextAttemptAt: $nextAttemptAt, ')
+          ..write('rejected: $rejected, ')
+          ..write('lastError: $lastError, ')
+          ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, name, phone, role, district, preferredLanguage, syncedAt);
+  int get hashCode => Object.hash(
+    id,
+    pondId,
+    logClientId,
+    filePath,
+    attempts,
+    nextAttemptAt,
+    rejected,
+    lastError,
+    createdAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is CachedUsersTableData &&
+      (other is PhotoUpload &&
           other.id == this.id &&
-          other.name == this.name &&
-          other.phone == this.phone &&
-          other.role == this.role &&
-          other.district == this.district &&
-          other.preferredLanguage == this.preferredLanguage &&
-          other.syncedAt == this.syncedAt);
+          other.pondId == this.pondId &&
+          other.logClientId == this.logClientId &&
+          other.filePath == this.filePath &&
+          other.attempts == this.attempts &&
+          other.nextAttemptAt == this.nextAttemptAt &&
+          other.rejected == this.rejected &&
+          other.lastError == this.lastError &&
+          other.createdAt == this.createdAt);
 }
 
-class CachedUsersTableCompanion extends UpdateCompanion<CachedUsersTableData> {
+class PhotoUploadsCompanion extends UpdateCompanion<PhotoUpload> {
   final Value<String> id;
-  final Value<String?> name;
-  final Value<String?> phone;
-  final Value<String> role;
-  final Value<String?> district;
-  final Value<String> preferredLanguage;
-  final Value<DateTime> syncedAt;
+  final Value<String> pondId;
+  final Value<String?> logClientId;
+  final Value<String> filePath;
+  final Value<int> attempts;
+  final Value<DateTime?> nextAttemptAt;
+  final Value<bool> rejected;
+  final Value<String?> lastError;
+  final Value<DateTime> createdAt;
   final Value<int> rowid;
-  const CachedUsersTableCompanion({
+  const PhotoUploadsCompanion({
     this.id = const Value.absent(),
-    this.name = const Value.absent(),
-    this.phone = const Value.absent(),
-    this.role = const Value.absent(),
-    this.district = const Value.absent(),
-    this.preferredLanguage = const Value.absent(),
-    this.syncedAt = const Value.absent(),
+    this.pondId = const Value.absent(),
+    this.logClientId = const Value.absent(),
+    this.filePath = const Value.absent(),
+    this.attempts = const Value.absent(),
+    this.nextAttemptAt = const Value.absent(),
+    this.rejected = const Value.absent(),
+    this.lastError = const Value.absent(),
+    this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
-  CachedUsersTableCompanion.insert({
+  PhotoUploadsCompanion.insert({
     required String id,
-    this.name = const Value.absent(),
-    this.phone = const Value.absent(),
-    required String role,
-    this.district = const Value.absent(),
-    this.preferredLanguage = const Value.absent(),
-    required DateTime syncedAt,
+    required String pondId,
+    this.logClientId = const Value.absent(),
+    required String filePath,
+    this.attempts = const Value.absent(),
+    this.nextAttemptAt = const Value.absent(),
+    this.rejected = const Value.absent(),
+    this.lastError = const Value.absent(),
+    required DateTime createdAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
-       role = Value(role),
-       syncedAt = Value(syncedAt);
-  static Insertable<CachedUsersTableData> custom({
+       pondId = Value(pondId),
+       filePath = Value(filePath),
+       createdAt = Value(createdAt);
+  static Insertable<PhotoUpload> custom({
     Expression<String>? id,
-    Expression<String>? name,
-    Expression<String>? phone,
-    Expression<String>? role,
-    Expression<String>? district,
-    Expression<String>? preferredLanguage,
-    Expression<DateTime>? syncedAt,
+    Expression<String>? pondId,
+    Expression<String>? logClientId,
+    Expression<String>? filePath,
+    Expression<int>? attempts,
+    Expression<DateTime>? nextAttemptAt,
+    Expression<bool>? rejected,
+    Expression<String>? lastError,
+    Expression<DateTime>? createdAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
-      if (name != null) 'name': name,
-      if (phone != null) 'phone': phone,
-      if (role != null) 'role': role,
-      if (district != null) 'district': district,
-      if (preferredLanguage != null) 'preferred_language': preferredLanguage,
-      if (syncedAt != null) 'synced_at': syncedAt,
+      if (pondId != null) 'pond_id': pondId,
+      if (logClientId != null) 'log_client_id': logClientId,
+      if (filePath != null) 'file_path': filePath,
+      if (attempts != null) 'attempts': attempts,
+      if (nextAttemptAt != null) 'next_attempt_at': nextAttemptAt,
+      if (rejected != null) 'rejected': rejected,
+      if (lastError != null) 'last_error': lastError,
+      if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
-  CachedUsersTableCompanion copyWith({
+  PhotoUploadsCompanion copyWith({
     Value<String>? id,
-    Value<String?>? name,
-    Value<String?>? phone,
-    Value<String>? role,
-    Value<String?>? district,
-    Value<String>? preferredLanguage,
-    Value<DateTime>? syncedAt,
+    Value<String>? pondId,
+    Value<String?>? logClientId,
+    Value<String>? filePath,
+    Value<int>? attempts,
+    Value<DateTime?>? nextAttemptAt,
+    Value<bool>? rejected,
+    Value<String?>? lastError,
+    Value<DateTime>? createdAt,
     Value<int>? rowid,
   }) {
-    return CachedUsersTableCompanion(
+    return PhotoUploadsCompanion(
       id: id ?? this.id,
-      name: name ?? this.name,
-      phone: phone ?? this.phone,
-      role: role ?? this.role,
-      district: district ?? this.district,
-      preferredLanguage: preferredLanguage ?? this.preferredLanguage,
-      syncedAt: syncedAt ?? this.syncedAt,
+      pondId: pondId ?? this.pondId,
+      logClientId: logClientId ?? this.logClientId,
+      filePath: filePath ?? this.filePath,
+      attempts: attempts ?? this.attempts,
+      nextAttemptAt: nextAttemptAt ?? this.nextAttemptAt,
+      rejected: rejected ?? this.rejected,
+      lastError: lastError ?? this.lastError,
+      createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -5012,23 +1699,29 @@ class CachedUsersTableCompanion extends UpdateCompanion<CachedUsersTableData> {
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
-    if (name.present) {
-      map['name'] = Variable<String>(name.value);
+    if (pondId.present) {
+      map['pond_id'] = Variable<String>(pondId.value);
     }
-    if (phone.present) {
-      map['phone'] = Variable<String>(phone.value);
+    if (logClientId.present) {
+      map['log_client_id'] = Variable<String>(logClientId.value);
     }
-    if (role.present) {
-      map['role'] = Variable<String>(role.value);
+    if (filePath.present) {
+      map['file_path'] = Variable<String>(filePath.value);
     }
-    if (district.present) {
-      map['district'] = Variable<String>(district.value);
+    if (attempts.present) {
+      map['attempts'] = Variable<int>(attempts.value);
     }
-    if (preferredLanguage.present) {
-      map['preferred_language'] = Variable<String>(preferredLanguage.value);
+    if (nextAttemptAt.present) {
+      map['next_attempt_at'] = Variable<DateTime>(nextAttemptAt.value);
     }
-    if (syncedAt.present) {
-      map['synced_at'] = Variable<DateTime>(syncedAt.value);
+    if (rejected.present) {
+      map['rejected'] = Variable<bool>(rejected.value);
+    }
+    if (lastError.present) {
+      map['last_error'] = Variable<String>(lastError.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -5038,14 +1731,221 @@ class CachedUsersTableCompanion extends UpdateCompanion<CachedUsersTableData> {
 
   @override
   String toString() {
-    return (StringBuffer('CachedUsersTableCompanion(')
+    return (StringBuffer('PhotoUploadsCompanion(')
           ..write('id: $id, ')
-          ..write('name: $name, ')
-          ..write('phone: $phone, ')
-          ..write('role: $role, ')
-          ..write('district: $district, ')
-          ..write('preferredLanguage: $preferredLanguage, ')
-          ..write('syncedAt: $syncedAt, ')
+          ..write('pondId: $pondId, ')
+          ..write('logClientId: $logClientId, ')
+          ..write('filePath: $filePath, ')
+          ..write('attempts: $attempts, ')
+          ..write('nextAttemptAt: $nextAttemptAt, ')
+          ..write('rejected: $rejected, ')
+          ..write('lastError: $lastError, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SettingsTable extends Settings with TableInfo<$SettingsTable, Setting> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SettingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+    'key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _valueMeta = const VerificationMeta('value');
+  @override
+  late final GeneratedColumn<String> value = GeneratedColumn<String>(
+    'value',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [key, value];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'settings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Setting> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('key')) {
+      context.handle(
+        _keyMeta,
+        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_keyMeta);
+    }
+    if (data.containsKey('value')) {
+      context.handle(
+        _valueMeta,
+        value.isAcceptableOrUnknown(data['value']!, _valueMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_valueMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {key};
+  @override
+  Setting map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Setting(
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      value: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}value'],
+      )!,
+    );
+  }
+
+  @override
+  $SettingsTable createAlias(String alias) {
+    return $SettingsTable(attachedDatabase, alias);
+  }
+}
+
+class Setting extends DataClass implements Insertable<Setting> {
+  final String key;
+  final String value;
+  const Setting({required this.key, required this.value});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['key'] = Variable<String>(key);
+    map['value'] = Variable<String>(value);
+    return map;
+  }
+
+  SettingsCompanion toCompanion(bool nullToAbsent) {
+    return SettingsCompanion(key: Value(key), value: Value(value));
+  }
+
+  factory Setting.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Setting(
+      key: serializer.fromJson<String>(json['key']),
+      value: serializer.fromJson<String>(json['value']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'key': serializer.toJson<String>(key),
+      'value': serializer.toJson<String>(value),
+    };
+  }
+
+  Setting copyWith({String? key, String? value}) =>
+      Setting(key: key ?? this.key, value: value ?? this.value);
+  Setting copyWithCompanion(SettingsCompanion data) {
+    return Setting(
+      key: data.key.present ? data.key.value : this.key,
+      value: data.value.present ? data.value.value : this.value,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Setting(')
+          ..write('key: $key, ')
+          ..write('value: $value')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(key, value);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Setting && other.key == this.key && other.value == this.value);
+}
+
+class SettingsCompanion extends UpdateCompanion<Setting> {
+  final Value<String> key;
+  final Value<String> value;
+  final Value<int> rowid;
+  const SettingsCompanion({
+    this.key = const Value.absent(),
+    this.value = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SettingsCompanion.insert({
+    required String key,
+    required String value,
+    this.rowid = const Value.absent(),
+  }) : key = Value(key),
+       value = Value(value);
+  static Insertable<Setting> custom({
+    Expression<String>? key,
+    Expression<String>? value,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (key != null) 'key': key,
+      if (value != null) 'value': value,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SettingsCompanion copyWith({
+    Value<String>? key,
+    Value<String>? value,
+    Value<int>? rowid,
+  }) {
+    return SettingsCompanion(
+      key: key ?? this.key,
+      value: value ?? this.value,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (value.present) {
+      map['value'] = Variable<String>(value.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SettingsCompanion(')
+          ..write('key: $key, ')
+          ..write('value: $value, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -5055,419 +1955,58 @@ class CachedUsersTableCompanion extends UpdateCompanion<CachedUsersTableData> {
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
-  late final $PondsTableTable pondsTable = $PondsTableTable(this);
-  late final $LogsTableTable logsTable = $LogsTableTable(this);
-  late final $AlertsTableTable alertsTable = $AlertsTableTable(this);
-  late final $DashboardCacheTableTable dashboardCacheTable =
-      $DashboardCacheTableTable(this);
-  late final $OutboxTableTable outboxTable = $OutboxTableTable(this);
-  late final $LocalLogsTableTable localLogsTable = $LocalLogsTableTable(this);
-  late final $PendingMediaTableTable pendingMediaTable =
-      $PendingMediaTableTable(this);
-  late final $CachedUsersTableTable cachedUsersTable = $CachedUsersTableTable(
-    this,
-  );
+  late final $RecordsTable records = $RecordsTable(this);
+  late final $OutboxTable outbox = $OutboxTable(this);
+  late final $PhotoUploadsTable photoUploads = $PhotoUploadsTable(this);
+  late final $SettingsTable settings = $SettingsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
-    pondsTable,
-    logsTable,
-    alertsTable,
-    dashboardCacheTable,
-    outboxTable,
-    localLogsTable,
-    pendingMediaTable,
-    cachedUsersTable,
+    records,
+    outbox,
+    photoUploads,
+    settings,
   ];
 }
 
-typedef $$PondsTableTableCreateCompanionBuilder =
-    PondsTableCompanion Function({
+typedef $$RecordsTableCreateCompanionBuilder =
+    RecordsCompanion Function({
+      required RecordKind kind,
       required String id,
-      required String name,
-      Value<String?> farmerId,
-      Value<String?> location,
-      Value<double?> areaSqM,
-      Value<double?> depthM,
-      Value<String?> linerType,
-      Value<String?> waterSource,
-      Value<DateTime?> stockingDate,
-      Value<String?> species,
-      Value<int> status,
-      Value<DateTime?> lastUpdated,
+      Value<String?> pondId,
+      required DateTime occurredAt,
+      required String json,
+      required SyncState state,
       Value<int> rowid,
     });
-typedef $$PondsTableTableUpdateCompanionBuilder =
-    PondsTableCompanion Function({
+typedef $$RecordsTableUpdateCompanionBuilder =
+    RecordsCompanion Function({
+      Value<RecordKind> kind,
       Value<String> id,
-      Value<String> name,
-      Value<String?> farmerId,
-      Value<String?> location,
-      Value<double?> areaSqM,
-      Value<double?> depthM,
-      Value<String?> linerType,
-      Value<String?> waterSource,
-      Value<DateTime?> stockingDate,
-      Value<String?> species,
-      Value<int> status,
-      Value<DateTime?> lastUpdated,
+      Value<String?> pondId,
+      Value<DateTime> occurredAt,
+      Value<String> json,
+      Value<SyncState> state,
       Value<int> rowid,
     });
 
-class $$PondsTableTableFilterComposer
-    extends Composer<_$AppDatabase, $PondsTableTable> {
-  $$PondsTableTableFilterComposer({
+class $$RecordsTableFilterComposer
+    extends Composer<_$AppDatabase, $RecordsTable> {
+  $$RecordsTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get farmerId => $composableBuilder(
-    column: $table.farmerId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get location => $composableBuilder(
-    column: $table.location,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<double> get areaSqM => $composableBuilder(
-    column: $table.areaSqM,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<double> get depthM => $composableBuilder(
-    column: $table.depthM,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get linerType => $composableBuilder(
-    column: $table.linerType,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get waterSource => $composableBuilder(
-    column: $table.waterSource,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get stockingDate => $composableBuilder(
-    column: $table.stockingDate,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get species => $composableBuilder(
-    column: $table.species,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get status => $composableBuilder(
-    column: $table.status,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get lastUpdated => $composableBuilder(
-    column: $table.lastUpdated,
-    builder: (column) => ColumnFilters(column),
-  );
-}
-
-class $$PondsTableTableOrderingComposer
-    extends Composer<_$AppDatabase, $PondsTableTable> {
-  $$PondsTableTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get farmerId => $composableBuilder(
-    column: $table.farmerId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get location => $composableBuilder(
-    column: $table.location,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<double> get areaSqM => $composableBuilder(
-    column: $table.areaSqM,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<double> get depthM => $composableBuilder(
-    column: $table.depthM,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get linerType => $composableBuilder(
-    column: $table.linerType,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get waterSource => $composableBuilder(
-    column: $table.waterSource,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get stockingDate => $composableBuilder(
-    column: $table.stockingDate,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get species => $composableBuilder(
-    column: $table.species,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get status => $composableBuilder(
-    column: $table.status,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get lastUpdated => $composableBuilder(
-    column: $table.lastUpdated,
-    builder: (column) => ColumnOrderings(column),
-  );
-}
-
-class $$PondsTableTableAnnotationComposer
-    extends Composer<_$AppDatabase, $PondsTableTable> {
-  $$PondsTableTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<String> get name =>
-      $composableBuilder(column: $table.name, builder: (column) => column);
-
-  GeneratedColumn<String> get farmerId =>
-      $composableBuilder(column: $table.farmerId, builder: (column) => column);
-
-  GeneratedColumn<String> get location =>
-      $composableBuilder(column: $table.location, builder: (column) => column);
-
-  GeneratedColumn<double> get areaSqM =>
-      $composableBuilder(column: $table.areaSqM, builder: (column) => column);
-
-  GeneratedColumn<double> get depthM =>
-      $composableBuilder(column: $table.depthM, builder: (column) => column);
-
-  GeneratedColumn<String> get linerType =>
-      $composableBuilder(column: $table.linerType, builder: (column) => column);
-
-  GeneratedColumn<String> get waterSource => $composableBuilder(
-    column: $table.waterSource,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<DateTime> get stockingDate => $composableBuilder(
-    column: $table.stockingDate,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get species =>
-      $composableBuilder(column: $table.species, builder: (column) => column);
-
-  GeneratedColumn<int> get status =>
-      $composableBuilder(column: $table.status, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get lastUpdated => $composableBuilder(
-    column: $table.lastUpdated,
-    builder: (column) => column,
-  );
-}
-
-class $$PondsTableTableTableManager
-    extends
-        RootTableManager<
-          _$AppDatabase,
-          $PondsTableTable,
-          PondsTableData,
-          $$PondsTableTableFilterComposer,
-          $$PondsTableTableOrderingComposer,
-          $$PondsTableTableAnnotationComposer,
-          $$PondsTableTableCreateCompanionBuilder,
-          $$PondsTableTableUpdateCompanionBuilder,
-          (
-            PondsTableData,
-            BaseReferences<_$AppDatabase, $PondsTableTable, PondsTableData>,
-          ),
-          PondsTableData,
-          PrefetchHooks Function()
-        > {
-  $$PondsTableTableTableManager(_$AppDatabase db, $PondsTableTable table)
-    : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$PondsTableTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$PondsTableTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$PondsTableTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<String> id = const Value.absent(),
-                Value<String> name = const Value.absent(),
-                Value<String?> farmerId = const Value.absent(),
-                Value<String?> location = const Value.absent(),
-                Value<double?> areaSqM = const Value.absent(),
-                Value<double?> depthM = const Value.absent(),
-                Value<String?> linerType = const Value.absent(),
-                Value<String?> waterSource = const Value.absent(),
-                Value<DateTime?> stockingDate = const Value.absent(),
-                Value<String?> species = const Value.absent(),
-                Value<int> status = const Value.absent(),
-                Value<DateTime?> lastUpdated = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => PondsTableCompanion(
-                id: id,
-                name: name,
-                farmerId: farmerId,
-                location: location,
-                areaSqM: areaSqM,
-                depthM: depthM,
-                linerType: linerType,
-                waterSource: waterSource,
-                stockingDate: stockingDate,
-                species: species,
-                status: status,
-                lastUpdated: lastUpdated,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required String id,
-                required String name,
-                Value<String?> farmerId = const Value.absent(),
-                Value<String?> location = const Value.absent(),
-                Value<double?> areaSqM = const Value.absent(),
-                Value<double?> depthM = const Value.absent(),
-                Value<String?> linerType = const Value.absent(),
-                Value<String?> waterSource = const Value.absent(),
-                Value<DateTime?> stockingDate = const Value.absent(),
-                Value<String?> species = const Value.absent(),
-                Value<int> status = const Value.absent(),
-                Value<DateTime?> lastUpdated = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => PondsTableCompanion.insert(
-                id: id,
-                name: name,
-                farmerId: farmerId,
-                location: location,
-                areaSqM: areaSqM,
-                depthM: depthM,
-                linerType: linerType,
-                waterSource: waterSource,
-                stockingDate: stockingDate,
-                species: species,
-                status: status,
-                lastUpdated: lastUpdated,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
-              .toList(),
-          prefetchHooksCallback: null,
-        ),
+  ColumnWithTypeConverterFilters<RecordKind, RecordKind, String> get kind =>
+      $composableBuilder(
+        column: $table.kind,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
       );
-}
 
-typedef $$PondsTableTableProcessedTableManager =
-    ProcessedTableManager<
-      _$AppDatabase,
-      $PondsTableTable,
-      PondsTableData,
-      $$PondsTableTableFilterComposer,
-      $$PondsTableTableOrderingComposer,
-      $$PondsTableTableAnnotationComposer,
-      $$PondsTableTableCreateCompanionBuilder,
-      $$PondsTableTableUpdateCompanionBuilder,
-      (
-        PondsTableData,
-        BaseReferences<_$AppDatabase, $PondsTableTable, PondsTableData>,
-      ),
-      PondsTableData,
-      PrefetchHooks Function()
-    >;
-typedef $$LogsTableTableCreateCompanionBuilder =
-    LogsTableCompanion Function({
-      required String id,
-      required String pondId,
-      required DateTime loggedAt,
-      Value<double?> feedGivenKg,
-      Value<int?> mortalityCount,
-      Value<int?> feedTray,
-      Value<int?> waterColor,
-      Value<double?> ph,
-      Value<double?> dissolvedOxygen,
-      Value<double?> temperature,
-      Value<double?> salinity,
-      required String photoUrlsJson,
-      required int syncStatus,
-      Value<String?> notes,
-      Value<int> rowid,
-    });
-typedef $$LogsTableTableUpdateCompanionBuilder =
-    LogsTableCompanion Function({
-      Value<String> id,
-      Value<String> pondId,
-      Value<DateTime> loggedAt,
-      Value<double?> feedGivenKg,
-      Value<int?> mortalityCount,
-      Value<int?> feedTray,
-      Value<int?> waterColor,
-      Value<double?> ph,
-      Value<double?> dissolvedOxygen,
-      Value<double?> temperature,
-      Value<double?> salinity,
-      Value<String> photoUrlsJson,
-      Value<int> syncStatus,
-      Value<String?> notes,
-      Value<int> rowid,
-    });
-
-class $$LogsTableTableFilterComposer
-    extends Composer<_$AppDatabase, $LogsTableTable> {
-  $$LogsTableTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnFilters(column),
@@ -5478,76 +2017,37 @@ class $$LogsTableTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get loggedAt => $composableBuilder(
-    column: $table.loggedAt,
+  ColumnFilters<DateTime> get occurredAt => $composableBuilder(
+    column: $table.occurredAt,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<double> get feedGivenKg => $composableBuilder(
-    column: $table.feedGivenKg,
+  ColumnFilters<String> get json => $composableBuilder(
+    column: $table.json,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get mortalityCount => $composableBuilder(
-    column: $table.mortalityCount,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get feedTray => $composableBuilder(
-    column: $table.feedTray,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get waterColor => $composableBuilder(
-    column: $table.waterColor,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<double> get ph => $composableBuilder(
-    column: $table.ph,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<double> get dissolvedOxygen => $composableBuilder(
-    column: $table.dissolvedOxygen,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<double> get temperature => $composableBuilder(
-    column: $table.temperature,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<double> get salinity => $composableBuilder(
-    column: $table.salinity,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get photoUrlsJson => $composableBuilder(
-    column: $table.photoUrlsJson,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get syncStatus => $composableBuilder(
-    column: $table.syncStatus,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get notes => $composableBuilder(
-    column: $table.notes,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnWithTypeConverterFilters<SyncState, SyncState, String> get state =>
+      $composableBuilder(
+        column: $table.state,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 }
 
-class $$LogsTableTableOrderingComposer
-    extends Composer<_$AppDatabase, $LogsTableTable> {
-  $$LogsTableTableOrderingComposer({
+class $$RecordsTableOrderingComposer
+    extends Composer<_$AppDatabase, $RecordsTable> {
+  $$RecordsTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -5558,228 +2058,112 @@ class $$LogsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get loggedAt => $composableBuilder(
-    column: $table.loggedAt,
+  ColumnOrderings<DateTime> get occurredAt => $composableBuilder(
+    column: $table.occurredAt,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<double> get feedGivenKg => $composableBuilder(
-    column: $table.feedGivenKg,
+  ColumnOrderings<String> get json => $composableBuilder(
+    column: $table.json,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get mortalityCount => $composableBuilder(
-    column: $table.mortalityCount,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get feedTray => $composableBuilder(
-    column: $table.feedTray,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get waterColor => $composableBuilder(
-    column: $table.waterColor,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<double> get ph => $composableBuilder(
-    column: $table.ph,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<double> get dissolvedOxygen => $composableBuilder(
-    column: $table.dissolvedOxygen,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<double> get temperature => $composableBuilder(
-    column: $table.temperature,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<double> get salinity => $composableBuilder(
-    column: $table.salinity,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get photoUrlsJson => $composableBuilder(
-    column: $table.photoUrlsJson,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get syncStatus => $composableBuilder(
-    column: $table.syncStatus,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get notes => $composableBuilder(
-    column: $table.notes,
+  ColumnOrderings<String> get state => $composableBuilder(
+    column: $table.state,
     builder: (column) => ColumnOrderings(column),
   );
 }
 
-class $$LogsTableTableAnnotationComposer
-    extends Composer<_$AppDatabase, $LogsTableTable> {
-  $$LogsTableTableAnnotationComposer({
+class $$RecordsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RecordsTable> {
+  $$RecordsTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumnWithTypeConverter<RecordKind, String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
   GeneratedColumn<String> get pondId =>
       $composableBuilder(column: $table.pondId, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get loggedAt =>
-      $composableBuilder(column: $table.loggedAt, builder: (column) => column);
-
-  GeneratedColumn<double> get feedGivenKg => $composableBuilder(
-    column: $table.feedGivenKg,
+  GeneratedColumn<DateTime> get occurredAt => $composableBuilder(
+    column: $table.occurredAt,
     builder: (column) => column,
   );
 
-  GeneratedColumn<int> get mortalityCount => $composableBuilder(
-    column: $table.mortalityCount,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get json =>
+      $composableBuilder(column: $table.json, builder: (column) => column);
 
-  GeneratedColumn<int> get feedTray =>
-      $composableBuilder(column: $table.feedTray, builder: (column) => column);
-
-  GeneratedColumn<int> get waterColor => $composableBuilder(
-    column: $table.waterColor,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<double> get ph =>
-      $composableBuilder(column: $table.ph, builder: (column) => column);
-
-  GeneratedColumn<double> get dissolvedOxygen => $composableBuilder(
-    column: $table.dissolvedOxygen,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<double> get temperature => $composableBuilder(
-    column: $table.temperature,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<double> get salinity =>
-      $composableBuilder(column: $table.salinity, builder: (column) => column);
-
-  GeneratedColumn<String> get photoUrlsJson => $composableBuilder(
-    column: $table.photoUrlsJson,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get syncStatus => $composableBuilder(
-    column: $table.syncStatus,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get notes =>
-      $composableBuilder(column: $table.notes, builder: (column) => column);
+  GeneratedColumnWithTypeConverter<SyncState, String> get state =>
+      $composableBuilder(column: $table.state, builder: (column) => column);
 }
 
-class $$LogsTableTableTableManager
+class $$RecordsTableTableManager
     extends
         RootTableManager<
           _$AppDatabase,
-          $LogsTableTable,
-          LogsTableData,
-          $$LogsTableTableFilterComposer,
-          $$LogsTableTableOrderingComposer,
-          $$LogsTableTableAnnotationComposer,
-          $$LogsTableTableCreateCompanionBuilder,
-          $$LogsTableTableUpdateCompanionBuilder,
-          (
-            LogsTableData,
-            BaseReferences<_$AppDatabase, $LogsTableTable, LogsTableData>,
-          ),
-          LogsTableData,
+          $RecordsTable,
+          Record,
+          $$RecordsTableFilterComposer,
+          $$RecordsTableOrderingComposer,
+          $$RecordsTableAnnotationComposer,
+          $$RecordsTableCreateCompanionBuilder,
+          $$RecordsTableUpdateCompanionBuilder,
+          (Record, BaseReferences<_$AppDatabase, $RecordsTable, Record>),
+          Record,
           PrefetchHooks Function()
         > {
-  $$LogsTableTableTableManager(_$AppDatabase db, $LogsTableTable table)
+  $$RecordsTableTableManager(_$AppDatabase db, $RecordsTable table)
     : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$LogsTableTableFilterComposer($db: db, $table: table),
+              $$RecordsTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$LogsTableTableOrderingComposer($db: db, $table: table),
+              $$RecordsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$LogsTableTableAnnotationComposer($db: db, $table: table),
+              $$RecordsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
+                Value<RecordKind> kind = const Value.absent(),
                 Value<String> id = const Value.absent(),
-                Value<String> pondId = const Value.absent(),
-                Value<DateTime> loggedAt = const Value.absent(),
-                Value<double?> feedGivenKg = const Value.absent(),
-                Value<int?> mortalityCount = const Value.absent(),
-                Value<int?> feedTray = const Value.absent(),
-                Value<int?> waterColor = const Value.absent(),
-                Value<double?> ph = const Value.absent(),
-                Value<double?> dissolvedOxygen = const Value.absent(),
-                Value<double?> temperature = const Value.absent(),
-                Value<double?> salinity = const Value.absent(),
-                Value<String> photoUrlsJson = const Value.absent(),
-                Value<int> syncStatus = const Value.absent(),
-                Value<String?> notes = const Value.absent(),
+                Value<String?> pondId = const Value.absent(),
+                Value<DateTime> occurredAt = const Value.absent(),
+                Value<String> json = const Value.absent(),
+                Value<SyncState> state = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
-              }) => LogsTableCompanion(
+              }) => RecordsCompanion(
+                kind: kind,
                 id: id,
                 pondId: pondId,
-                loggedAt: loggedAt,
-                feedGivenKg: feedGivenKg,
-                mortalityCount: mortalityCount,
-                feedTray: feedTray,
-                waterColor: waterColor,
-                ph: ph,
-                dissolvedOxygen: dissolvedOxygen,
-                temperature: temperature,
-                salinity: salinity,
-                photoUrlsJson: photoUrlsJson,
-                syncStatus: syncStatus,
-                notes: notes,
+                occurredAt: occurredAt,
+                json: json,
+                state: state,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
+                required RecordKind kind,
                 required String id,
-                required String pondId,
-                required DateTime loggedAt,
-                Value<double?> feedGivenKg = const Value.absent(),
-                Value<int?> mortalityCount = const Value.absent(),
-                Value<int?> feedTray = const Value.absent(),
-                Value<int?> waterColor = const Value.absent(),
-                Value<double?> ph = const Value.absent(),
-                Value<double?> dissolvedOxygen = const Value.absent(),
-                Value<double?> temperature = const Value.absent(),
-                Value<double?> salinity = const Value.absent(),
-                required String photoUrlsJson,
-                required int syncStatus,
-                Value<String?> notes = const Value.absent(),
+                Value<String?> pondId = const Value.absent(),
+                required DateTime occurredAt,
+                required String json,
+                required SyncState state,
                 Value<int> rowid = const Value.absent(),
-              }) => LogsTableCompanion.insert(
+              }) => RecordsCompanion.insert(
+                kind: kind,
                 id: id,
                 pondId: pondId,
-                loggedAt: loggedAt,
-                feedGivenKg: feedGivenKg,
-                mortalityCount: mortalityCount,
-                feedTray: feedTray,
-                waterColor: waterColor,
-                ph: ph,
-                dissolvedOxygen: dissolvedOxygen,
-                temperature: temperature,
-                salinity: salinity,
-                photoUrlsJson: photoUrlsJson,
-                syncStatus: syncStatus,
-                notes: notes,
+                occurredAt: occurredAt,
+                json: json,
+                state: state,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -5790,71 +2174,75 @@ class $$LogsTableTableTableManager
       );
 }
 
-typedef $$LogsTableTableProcessedTableManager =
+typedef $$RecordsTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
-      $LogsTableTable,
-      LogsTableData,
-      $$LogsTableTableFilterComposer,
-      $$LogsTableTableOrderingComposer,
-      $$LogsTableTableAnnotationComposer,
-      $$LogsTableTableCreateCompanionBuilder,
-      $$LogsTableTableUpdateCompanionBuilder,
-      (
-        LogsTableData,
-        BaseReferences<_$AppDatabase, $LogsTableTable, LogsTableData>,
-      ),
-      LogsTableData,
+      $RecordsTable,
+      Record,
+      $$RecordsTableFilterComposer,
+      $$RecordsTableOrderingComposer,
+      $$RecordsTableAnnotationComposer,
+      $$RecordsTableCreateCompanionBuilder,
+      $$RecordsTableUpdateCompanionBuilder,
+      (Record, BaseReferences<_$AppDatabase, $RecordsTable, Record>),
+      Record,
       PrefetchHooks Function()
     >;
-typedef $$AlertsTableTableCreateCompanionBuilder =
-    AlertsTableCompanion Function({
-      required String id,
+typedef $$OutboxTableCreateCompanionBuilder =
+    OutboxCompanion Function({
+      Value<int> seq,
+      required RecordKind kind,
+      required String recordId,
       Value<String?> pondId,
-      Value<String?> pondName,
-      required String alertType,
-      required String severity,
-      required String title,
-      required String message,
-      Value<bool> suppressed,
-      Value<String?> suppressionReason,
-      Value<bool> acked,
-      Value<DateTime?> ackedAt,
-      Value<double?> riskScore,
+      required String method,
+      required String path,
+      required String body,
+      Value<String?> previousJson,
+      Value<int> attempts,
+      Value<DateTime?> nextAttemptAt,
+      Value<bool> rejected,
+      Value<String?> lastError,
       required DateTime createdAt,
-      Value<int?> feedback,
-      Value<int> rowid,
     });
-typedef $$AlertsTableTableUpdateCompanionBuilder =
-    AlertsTableCompanion Function({
-      Value<String> id,
+typedef $$OutboxTableUpdateCompanionBuilder =
+    OutboxCompanion Function({
+      Value<int> seq,
+      Value<RecordKind> kind,
+      Value<String> recordId,
       Value<String?> pondId,
-      Value<String?> pondName,
-      Value<String> alertType,
-      Value<String> severity,
-      Value<String> title,
-      Value<String> message,
-      Value<bool> suppressed,
-      Value<String?> suppressionReason,
-      Value<bool> acked,
-      Value<DateTime?> ackedAt,
-      Value<double?> riskScore,
+      Value<String> method,
+      Value<String> path,
+      Value<String> body,
+      Value<String?> previousJson,
+      Value<int> attempts,
+      Value<DateTime?> nextAttemptAt,
+      Value<bool> rejected,
+      Value<String?> lastError,
       Value<DateTime> createdAt,
-      Value<int?> feedback,
-      Value<int> rowid,
     });
 
-class $$AlertsTableTableFilterComposer
-    extends Composer<_$AppDatabase, $AlertsTableTable> {
-  $$AlertsTableTableFilterComposer({
+class $$OutboxTableFilterComposer
+    extends Composer<_$AppDatabase, $OutboxTable> {
+  $$OutboxTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
+  ColumnFilters<int> get seq => $composableBuilder(
+    column: $table.seq,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<RecordKind, RecordKind, String> get kind =>
+      $composableBuilder(
+        column: $table.kind,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get recordId => $composableBuilder(
+    column: $table.recordId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5863,578 +2251,38 @@ class $$AlertsTableTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get pondName => $composableBuilder(
-    column: $table.pondName,
+  ColumnFilters<String> get method => $composableBuilder(
+    column: $table.method,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get alertType => $composableBuilder(
-    column: $table.alertType,
+  ColumnFilters<String> get path => $composableBuilder(
+    column: $table.path,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get severity => $composableBuilder(
-    column: $table.severity,
+  ColumnFilters<String> get body => $composableBuilder(
+    column: $table.body,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get title => $composableBuilder(
-    column: $table.title,
+  ColumnFilters<String> get previousJson => $composableBuilder(
+    column: $table.previousJson,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get message => $composableBuilder(
-    column: $table.message,
+  ColumnFilters<int> get attempts => $composableBuilder(
+    column: $table.attempts,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<bool> get suppressed => $composableBuilder(
-    column: $table.suppressed,
+  ColumnFilters<DateTime> get nextAttemptAt => $composableBuilder(
+    column: $table.nextAttemptAt,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get suppressionReason => $composableBuilder(
-    column: $table.suppressionReason,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<bool> get acked => $composableBuilder(
-    column: $table.acked,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get ackedAt => $composableBuilder(
-    column: $table.ackedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<double> get riskScore => $composableBuilder(
-    column: $table.riskScore,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get feedback => $composableBuilder(
-    column: $table.feedback,
-    builder: (column) => ColumnFilters(column),
-  );
-}
-
-class $$AlertsTableTableOrderingComposer
-    extends Composer<_$AppDatabase, $AlertsTableTable> {
-  $$AlertsTableTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get pondId => $composableBuilder(
-    column: $table.pondId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get pondName => $composableBuilder(
-    column: $table.pondName,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get alertType => $composableBuilder(
-    column: $table.alertType,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get severity => $composableBuilder(
-    column: $table.severity,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get title => $composableBuilder(
-    column: $table.title,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get message => $composableBuilder(
-    column: $table.message,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<bool> get suppressed => $composableBuilder(
-    column: $table.suppressed,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get suppressionReason => $composableBuilder(
-    column: $table.suppressionReason,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<bool> get acked => $composableBuilder(
-    column: $table.acked,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get ackedAt => $composableBuilder(
-    column: $table.ackedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<double> get riskScore => $composableBuilder(
-    column: $table.riskScore,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get feedback => $composableBuilder(
-    column: $table.feedback,
-    builder: (column) => ColumnOrderings(column),
-  );
-}
-
-class $$AlertsTableTableAnnotationComposer
-    extends Composer<_$AppDatabase, $AlertsTableTable> {
-  $$AlertsTableTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<String> get pondId =>
-      $composableBuilder(column: $table.pondId, builder: (column) => column);
-
-  GeneratedColumn<String> get pondName =>
-      $composableBuilder(column: $table.pondName, builder: (column) => column);
-
-  GeneratedColumn<String> get alertType =>
-      $composableBuilder(column: $table.alertType, builder: (column) => column);
-
-  GeneratedColumn<String> get severity =>
-      $composableBuilder(column: $table.severity, builder: (column) => column);
-
-  GeneratedColumn<String> get title =>
-      $composableBuilder(column: $table.title, builder: (column) => column);
-
-  GeneratedColumn<String> get message =>
-      $composableBuilder(column: $table.message, builder: (column) => column);
-
-  GeneratedColumn<bool> get suppressed => $composableBuilder(
-    column: $table.suppressed,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get suppressionReason => $composableBuilder(
-    column: $table.suppressionReason,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<bool> get acked =>
-      $composableBuilder(column: $table.acked, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get ackedAt =>
-      $composableBuilder(column: $table.ackedAt, builder: (column) => column);
-
-  GeneratedColumn<double> get riskScore =>
-      $composableBuilder(column: $table.riskScore, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  GeneratedColumn<int> get feedback =>
-      $composableBuilder(column: $table.feedback, builder: (column) => column);
-}
-
-class $$AlertsTableTableTableManager
-    extends
-        RootTableManager<
-          _$AppDatabase,
-          $AlertsTableTable,
-          AlertsTableData,
-          $$AlertsTableTableFilterComposer,
-          $$AlertsTableTableOrderingComposer,
-          $$AlertsTableTableAnnotationComposer,
-          $$AlertsTableTableCreateCompanionBuilder,
-          $$AlertsTableTableUpdateCompanionBuilder,
-          (
-            AlertsTableData,
-            BaseReferences<_$AppDatabase, $AlertsTableTable, AlertsTableData>,
-          ),
-          AlertsTableData,
-          PrefetchHooks Function()
-        > {
-  $$AlertsTableTableTableManager(_$AppDatabase db, $AlertsTableTable table)
-    : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$AlertsTableTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$AlertsTableTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$AlertsTableTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<String> id = const Value.absent(),
-                Value<String?> pondId = const Value.absent(),
-                Value<String?> pondName = const Value.absent(),
-                Value<String> alertType = const Value.absent(),
-                Value<String> severity = const Value.absent(),
-                Value<String> title = const Value.absent(),
-                Value<String> message = const Value.absent(),
-                Value<bool> suppressed = const Value.absent(),
-                Value<String?> suppressionReason = const Value.absent(),
-                Value<bool> acked = const Value.absent(),
-                Value<DateTime?> ackedAt = const Value.absent(),
-                Value<double?> riskScore = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<int?> feedback = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => AlertsTableCompanion(
-                id: id,
-                pondId: pondId,
-                pondName: pondName,
-                alertType: alertType,
-                severity: severity,
-                title: title,
-                message: message,
-                suppressed: suppressed,
-                suppressionReason: suppressionReason,
-                acked: acked,
-                ackedAt: ackedAt,
-                riskScore: riskScore,
-                createdAt: createdAt,
-                feedback: feedback,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required String id,
-                Value<String?> pondId = const Value.absent(),
-                Value<String?> pondName = const Value.absent(),
-                required String alertType,
-                required String severity,
-                required String title,
-                required String message,
-                Value<bool> suppressed = const Value.absent(),
-                Value<String?> suppressionReason = const Value.absent(),
-                Value<bool> acked = const Value.absent(),
-                Value<DateTime?> ackedAt = const Value.absent(),
-                Value<double?> riskScore = const Value.absent(),
-                required DateTime createdAt,
-                Value<int?> feedback = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => AlertsTableCompanion.insert(
-                id: id,
-                pondId: pondId,
-                pondName: pondName,
-                alertType: alertType,
-                severity: severity,
-                title: title,
-                message: message,
-                suppressed: suppressed,
-                suppressionReason: suppressionReason,
-                acked: acked,
-                ackedAt: ackedAt,
-                riskScore: riskScore,
-                createdAt: createdAt,
-                feedback: feedback,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
-              .toList(),
-          prefetchHooksCallback: null,
-        ),
-      );
-}
-
-typedef $$AlertsTableTableProcessedTableManager =
-    ProcessedTableManager<
-      _$AppDatabase,
-      $AlertsTableTable,
-      AlertsTableData,
-      $$AlertsTableTableFilterComposer,
-      $$AlertsTableTableOrderingComposer,
-      $$AlertsTableTableAnnotationComposer,
-      $$AlertsTableTableCreateCompanionBuilder,
-      $$AlertsTableTableUpdateCompanionBuilder,
-      (
-        AlertsTableData,
-        BaseReferences<_$AppDatabase, $AlertsTableTable, AlertsTableData>,
-      ),
-      AlertsTableData,
-      PrefetchHooks Function()
-    >;
-typedef $$DashboardCacheTableTableCreateCompanionBuilder =
-    DashboardCacheTableCompanion Function({
-      required String cacheKey,
-      required String payloadBlob,
-      required DateTime syncedAt,
-      Value<int> rowid,
-    });
-typedef $$DashboardCacheTableTableUpdateCompanionBuilder =
-    DashboardCacheTableCompanion Function({
-      Value<String> cacheKey,
-      Value<String> payloadBlob,
-      Value<DateTime> syncedAt,
-      Value<int> rowid,
-    });
-
-class $$DashboardCacheTableTableFilterComposer
-    extends Composer<_$AppDatabase, $DashboardCacheTableTable> {
-  $$DashboardCacheTableTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get cacheKey => $composableBuilder(
-    column: $table.cacheKey,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get payloadBlob => $composableBuilder(
-    column: $table.payloadBlob,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get syncedAt => $composableBuilder(
-    column: $table.syncedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-}
-
-class $$DashboardCacheTableTableOrderingComposer
-    extends Composer<_$AppDatabase, $DashboardCacheTableTable> {
-  $$DashboardCacheTableTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get cacheKey => $composableBuilder(
-    column: $table.cacheKey,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get payloadBlob => $composableBuilder(
-    column: $table.payloadBlob,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get syncedAt => $composableBuilder(
-    column: $table.syncedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-}
-
-class $$DashboardCacheTableTableAnnotationComposer
-    extends Composer<_$AppDatabase, $DashboardCacheTableTable> {
-  $$DashboardCacheTableTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get cacheKey =>
-      $composableBuilder(column: $table.cacheKey, builder: (column) => column);
-
-  GeneratedColumn<String> get payloadBlob => $composableBuilder(
-    column: $table.payloadBlob,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<DateTime> get syncedAt =>
-      $composableBuilder(column: $table.syncedAt, builder: (column) => column);
-}
-
-class $$DashboardCacheTableTableTableManager
-    extends
-        RootTableManager<
-          _$AppDatabase,
-          $DashboardCacheTableTable,
-          DashboardCacheTableData,
-          $$DashboardCacheTableTableFilterComposer,
-          $$DashboardCacheTableTableOrderingComposer,
-          $$DashboardCacheTableTableAnnotationComposer,
-          $$DashboardCacheTableTableCreateCompanionBuilder,
-          $$DashboardCacheTableTableUpdateCompanionBuilder,
-          (
-            DashboardCacheTableData,
-            BaseReferences<
-              _$AppDatabase,
-              $DashboardCacheTableTable,
-              DashboardCacheTableData
-            >,
-          ),
-          DashboardCacheTableData,
-          PrefetchHooks Function()
-        > {
-  $$DashboardCacheTableTableTableManager(
-    _$AppDatabase db,
-    $DashboardCacheTableTable table,
-  ) : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$DashboardCacheTableTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$DashboardCacheTableTableOrderingComposer(
-                $db: db,
-                $table: table,
-              ),
-          createComputedFieldComposer: () =>
-              $$DashboardCacheTableTableAnnotationComposer(
-                $db: db,
-                $table: table,
-              ),
-          updateCompanionCallback:
-              ({
-                Value<String> cacheKey = const Value.absent(),
-                Value<String> payloadBlob = const Value.absent(),
-                Value<DateTime> syncedAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => DashboardCacheTableCompanion(
-                cacheKey: cacheKey,
-                payloadBlob: payloadBlob,
-                syncedAt: syncedAt,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required String cacheKey,
-                required String payloadBlob,
-                required DateTime syncedAt,
-                Value<int> rowid = const Value.absent(),
-              }) => DashboardCacheTableCompanion.insert(
-                cacheKey: cacheKey,
-                payloadBlob: payloadBlob,
-                syncedAt: syncedAt,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
-              .toList(),
-          prefetchHooksCallback: null,
-        ),
-      );
-}
-
-typedef $$DashboardCacheTableTableProcessedTableManager =
-    ProcessedTableManager<
-      _$AppDatabase,
-      $DashboardCacheTableTable,
-      DashboardCacheTableData,
-      $$DashboardCacheTableTableFilterComposer,
-      $$DashboardCacheTableTableOrderingComposer,
-      $$DashboardCacheTableTableAnnotationComposer,
-      $$DashboardCacheTableTableCreateCompanionBuilder,
-      $$DashboardCacheTableTableUpdateCompanionBuilder,
-      (
-        DashboardCacheTableData,
-        BaseReferences<
-          _$AppDatabase,
-          $DashboardCacheTableTable,
-          DashboardCacheTableData
-        >,
-      ),
-      DashboardCacheTableData,
-      PrefetchHooks Function()
-    >;
-typedef $$OutboxTableTableCreateCompanionBuilder =
-    OutboxTableCompanion Function({
-      required String id,
-      required String clientLogId,
-      required String entityType,
-      required String payloadJson,
-      Value<String> status,
-      required DateTime createdAt,
-      Value<DateTime?> syncedAt,
-      Value<int> retryCount,
-      Value<String?> lastError,
-      Value<int> rowid,
-    });
-typedef $$OutboxTableTableUpdateCompanionBuilder =
-    OutboxTableCompanion Function({
-      Value<String> id,
-      Value<String> clientLogId,
-      Value<String> entityType,
-      Value<String> payloadJson,
-      Value<String> status,
-      Value<DateTime> createdAt,
-      Value<DateTime?> syncedAt,
-      Value<int> retryCount,
-      Value<String?> lastError,
-      Value<int> rowid,
-    });
-
-class $$OutboxTableTableFilterComposer
-    extends Composer<_$AppDatabase, $OutboxTableTable> {
-  $$OutboxTableTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get clientLogId => $composableBuilder(
-    column: $table.clientLogId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get entityType => $composableBuilder(
-    column: $table.entityType,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get payloadJson => $composableBuilder(
-    column: $table.payloadJson,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get status => $composableBuilder(
-    column: $table.status,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get syncedAt => $composableBuilder(
-    column: $table.syncedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get retryCount => $composableBuilder(
-    column: $table.retryCount,
+  ColumnFilters<bool> get rejected => $composableBuilder(
+    column: $table.rejected,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6442,327 +2290,6 @@ class $$OutboxTableTableFilterComposer
     column: $table.lastError,
     builder: (column) => ColumnFilters(column),
   );
-}
-
-class $$OutboxTableTableOrderingComposer
-    extends Composer<_$AppDatabase, $OutboxTableTable> {
-  $$OutboxTableTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get clientLogId => $composableBuilder(
-    column: $table.clientLogId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get entityType => $composableBuilder(
-    column: $table.entityType,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get payloadJson => $composableBuilder(
-    column: $table.payloadJson,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get status => $composableBuilder(
-    column: $table.status,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get syncedAt => $composableBuilder(
-    column: $table.syncedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get retryCount => $composableBuilder(
-    column: $table.retryCount,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get lastError => $composableBuilder(
-    column: $table.lastError,
-    builder: (column) => ColumnOrderings(column),
-  );
-}
-
-class $$OutboxTableTableAnnotationComposer
-    extends Composer<_$AppDatabase, $OutboxTableTable> {
-  $$OutboxTableTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<String> get clientLogId => $composableBuilder(
-    column: $table.clientLogId,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get entityType => $composableBuilder(
-    column: $table.entityType,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get payloadJson => $composableBuilder(
-    column: $table.payloadJson,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get status =>
-      $composableBuilder(column: $table.status, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get syncedAt =>
-      $composableBuilder(column: $table.syncedAt, builder: (column) => column);
-
-  GeneratedColumn<int> get retryCount => $composableBuilder(
-    column: $table.retryCount,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get lastError =>
-      $composableBuilder(column: $table.lastError, builder: (column) => column);
-}
-
-class $$OutboxTableTableTableManager
-    extends
-        RootTableManager<
-          _$AppDatabase,
-          $OutboxTableTable,
-          OutboxTableData,
-          $$OutboxTableTableFilterComposer,
-          $$OutboxTableTableOrderingComposer,
-          $$OutboxTableTableAnnotationComposer,
-          $$OutboxTableTableCreateCompanionBuilder,
-          $$OutboxTableTableUpdateCompanionBuilder,
-          (
-            OutboxTableData,
-            BaseReferences<_$AppDatabase, $OutboxTableTable, OutboxTableData>,
-          ),
-          OutboxTableData,
-          PrefetchHooks Function()
-        > {
-  $$OutboxTableTableTableManager(_$AppDatabase db, $OutboxTableTable table)
-    : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$OutboxTableTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$OutboxTableTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$OutboxTableTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<String> id = const Value.absent(),
-                Value<String> clientLogId = const Value.absent(),
-                Value<String> entityType = const Value.absent(),
-                Value<String> payloadJson = const Value.absent(),
-                Value<String> status = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime?> syncedAt = const Value.absent(),
-                Value<int> retryCount = const Value.absent(),
-                Value<String?> lastError = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => OutboxTableCompanion(
-                id: id,
-                clientLogId: clientLogId,
-                entityType: entityType,
-                payloadJson: payloadJson,
-                status: status,
-                createdAt: createdAt,
-                syncedAt: syncedAt,
-                retryCount: retryCount,
-                lastError: lastError,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required String id,
-                required String clientLogId,
-                required String entityType,
-                required String payloadJson,
-                Value<String> status = const Value.absent(),
-                required DateTime createdAt,
-                Value<DateTime?> syncedAt = const Value.absent(),
-                Value<int> retryCount = const Value.absent(),
-                Value<String?> lastError = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => OutboxTableCompanion.insert(
-                id: id,
-                clientLogId: clientLogId,
-                entityType: entityType,
-                payloadJson: payloadJson,
-                status: status,
-                createdAt: createdAt,
-                syncedAt: syncedAt,
-                retryCount: retryCount,
-                lastError: lastError,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
-              .toList(),
-          prefetchHooksCallback: null,
-        ),
-      );
-}
-
-typedef $$OutboxTableTableProcessedTableManager =
-    ProcessedTableManager<
-      _$AppDatabase,
-      $OutboxTableTable,
-      OutboxTableData,
-      $$OutboxTableTableFilterComposer,
-      $$OutboxTableTableOrderingComposer,
-      $$OutboxTableTableAnnotationComposer,
-      $$OutboxTableTableCreateCompanionBuilder,
-      $$OutboxTableTableUpdateCompanionBuilder,
-      (
-        OutboxTableData,
-        BaseReferences<_$AppDatabase, $OutboxTableTable, OutboxTableData>,
-      ),
-      OutboxTableData,
-      PrefetchHooks Function()
-    >;
-typedef $$LocalLogsTableTableCreateCompanionBuilder =
-    LocalLogsTableCompanion Function({
-      required String clientLogId,
-      required String pondId,
-      required DateTime loggedAt,
-      Value<double?> feedGivenKg,
-      Value<int?> mortalityCount,
-      Value<int?> feedTray,
-      Value<int?> waterColor,
-      Value<double?> ph,
-      Value<double?> dissolvedOxygen,
-      Value<double?> temperature,
-      Value<double?> salinity,
-      Value<String> photoUrlsJson,
-      Value<int> syncStatus,
-      Value<String?> notes,
-      required DateTime createdAt,
-      Value<int> rowid,
-    });
-typedef $$LocalLogsTableTableUpdateCompanionBuilder =
-    LocalLogsTableCompanion Function({
-      Value<String> clientLogId,
-      Value<String> pondId,
-      Value<DateTime> loggedAt,
-      Value<double?> feedGivenKg,
-      Value<int?> mortalityCount,
-      Value<int?> feedTray,
-      Value<int?> waterColor,
-      Value<double?> ph,
-      Value<double?> dissolvedOxygen,
-      Value<double?> temperature,
-      Value<double?> salinity,
-      Value<String> photoUrlsJson,
-      Value<int> syncStatus,
-      Value<String?> notes,
-      Value<DateTime> createdAt,
-      Value<int> rowid,
-    });
-
-class $$LocalLogsTableTableFilterComposer
-    extends Composer<_$AppDatabase, $LocalLogsTableTable> {
-  $$LocalLogsTableTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get clientLogId => $composableBuilder(
-    column: $table.clientLogId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get pondId => $composableBuilder(
-    column: $table.pondId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get loggedAt => $composableBuilder(
-    column: $table.loggedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<double> get feedGivenKg => $composableBuilder(
-    column: $table.feedGivenKg,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get mortalityCount => $composableBuilder(
-    column: $table.mortalityCount,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get feedTray => $composableBuilder(
-    column: $table.feedTray,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get waterColor => $composableBuilder(
-    column: $table.waterColor,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<double> get ph => $composableBuilder(
-    column: $table.ph,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<double> get dissolvedOxygen => $composableBuilder(
-    column: $table.dissolvedOxygen,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<double> get temperature => $composableBuilder(
-    column: $table.temperature,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<double> get salinity => $composableBuilder(
-    column: $table.salinity,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get photoUrlsJson => $composableBuilder(
-    column: $table.photoUrlsJson,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get syncStatus => $composableBuilder(
-    column: $table.syncStatus,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get notes => $composableBuilder(
-    column: $table.notes,
-    builder: (column) => ColumnFilters(column),
-  );
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
@@ -6770,17 +2297,27 @@ class $$LocalLogsTableTableFilterComposer
   );
 }
 
-class $$LocalLogsTableTableOrderingComposer
-    extends Composer<_$AppDatabase, $LocalLogsTableTable> {
-  $$LocalLogsTableTableOrderingComposer({
+class $$OutboxTableOrderingComposer
+    extends Composer<_$AppDatabase, $OutboxTable> {
+  $$OutboxTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get clientLogId => $composableBuilder(
-    column: $table.clientLogId,
+  ColumnOrderings<int> get seq => $composableBuilder(
+    column: $table.seq,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get recordId => $composableBuilder(
+    column: $table.recordId,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -6789,63 +2326,43 @@ class $$LocalLogsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get loggedAt => $composableBuilder(
-    column: $table.loggedAt,
+  ColumnOrderings<String> get method => $composableBuilder(
+    column: $table.method,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<double> get feedGivenKg => $composableBuilder(
-    column: $table.feedGivenKg,
+  ColumnOrderings<String> get path => $composableBuilder(
+    column: $table.path,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get mortalityCount => $composableBuilder(
-    column: $table.mortalityCount,
+  ColumnOrderings<String> get body => $composableBuilder(
+    column: $table.body,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get feedTray => $composableBuilder(
-    column: $table.feedTray,
+  ColumnOrderings<String> get previousJson => $composableBuilder(
+    column: $table.previousJson,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get waterColor => $composableBuilder(
-    column: $table.waterColor,
+  ColumnOrderings<int> get attempts => $composableBuilder(
+    column: $table.attempts,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<double> get ph => $composableBuilder(
-    column: $table.ph,
+  ColumnOrderings<DateTime> get nextAttemptAt => $composableBuilder(
+    column: $table.nextAttemptAt,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<double> get dissolvedOxygen => $composableBuilder(
-    column: $table.dissolvedOxygen,
+  ColumnOrderings<bool> get rejected => $composableBuilder(
+    column: $table.rejected,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<double> get temperature => $composableBuilder(
-    column: $table.temperature,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<double> get salinity => $composableBuilder(
-    column: $table.salinity,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get photoUrlsJson => $composableBuilder(
-    column: $table.photoUrlsJson,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get syncStatus => $composableBuilder(
-    column: $table.syncStatus,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get notes => $composableBuilder(
-    column: $table.notes,
+  ColumnOrderings<String> get lastError => $composableBuilder(
+    column: $table.lastError,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -6855,183 +2372,144 @@ class $$LocalLogsTableTableOrderingComposer
   );
 }
 
-class $$LocalLogsTableTableAnnotationComposer
-    extends Composer<_$AppDatabase, $LocalLogsTableTable> {
-  $$LocalLogsTableTableAnnotationComposer({
+class $$OutboxTableAnnotationComposer
+    extends Composer<_$AppDatabase, $OutboxTable> {
+  $$OutboxTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get clientLogId => $composableBuilder(
-    column: $table.clientLogId,
-    builder: (column) => column,
-  );
+  GeneratedColumn<int> get seq =>
+      $composableBuilder(column: $table.seq, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<RecordKind, String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get recordId =>
+      $composableBuilder(column: $table.recordId, builder: (column) => column);
 
   GeneratedColumn<String> get pondId =>
       $composableBuilder(column: $table.pondId, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get loggedAt =>
-      $composableBuilder(column: $table.loggedAt, builder: (column) => column);
+  GeneratedColumn<String> get method =>
+      $composableBuilder(column: $table.method, builder: (column) => column);
 
-  GeneratedColumn<double> get feedGivenKg => $composableBuilder(
-    column: $table.feedGivenKg,
+  GeneratedColumn<String> get path =>
+      $composableBuilder(column: $table.path, builder: (column) => column);
+
+  GeneratedColumn<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<String> get previousJson => $composableBuilder(
+    column: $table.previousJson,
     builder: (column) => column,
   );
 
-  GeneratedColumn<int> get mortalityCount => $composableBuilder(
-    column: $table.mortalityCount,
+  GeneratedColumn<int> get attempts =>
+      $composableBuilder(column: $table.attempts, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get nextAttemptAt => $composableBuilder(
+    column: $table.nextAttemptAt,
     builder: (column) => column,
   );
 
-  GeneratedColumn<int> get feedTray =>
-      $composableBuilder(column: $table.feedTray, builder: (column) => column);
+  GeneratedColumn<bool> get rejected =>
+      $composableBuilder(column: $table.rejected, builder: (column) => column);
 
-  GeneratedColumn<int> get waterColor => $composableBuilder(
-    column: $table.waterColor,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<double> get ph =>
-      $composableBuilder(column: $table.ph, builder: (column) => column);
-
-  GeneratedColumn<double> get dissolvedOxygen => $composableBuilder(
-    column: $table.dissolvedOxygen,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<double> get temperature => $composableBuilder(
-    column: $table.temperature,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<double> get salinity =>
-      $composableBuilder(column: $table.salinity, builder: (column) => column);
-
-  GeneratedColumn<String> get photoUrlsJson => $composableBuilder(
-    column: $table.photoUrlsJson,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get syncStatus => $composableBuilder(
-    column: $table.syncStatus,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get notes =>
-      $composableBuilder(column: $table.notes, builder: (column) => column);
+  GeneratedColumn<String> get lastError =>
+      $composableBuilder(column: $table.lastError, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 }
 
-class $$LocalLogsTableTableTableManager
+class $$OutboxTableTableManager
     extends
         RootTableManager<
           _$AppDatabase,
-          $LocalLogsTableTable,
-          LocalLogsTableData,
-          $$LocalLogsTableTableFilterComposer,
-          $$LocalLogsTableTableOrderingComposer,
-          $$LocalLogsTableTableAnnotationComposer,
-          $$LocalLogsTableTableCreateCompanionBuilder,
-          $$LocalLogsTableTableUpdateCompanionBuilder,
-          (
-            LocalLogsTableData,
-            BaseReferences<
-              _$AppDatabase,
-              $LocalLogsTableTable,
-              LocalLogsTableData
-            >,
-          ),
-          LocalLogsTableData,
+          $OutboxTable,
+          OutboxItem,
+          $$OutboxTableFilterComposer,
+          $$OutboxTableOrderingComposer,
+          $$OutboxTableAnnotationComposer,
+          $$OutboxTableCreateCompanionBuilder,
+          $$OutboxTableUpdateCompanionBuilder,
+          (OutboxItem, BaseReferences<_$AppDatabase, $OutboxTable, OutboxItem>),
+          OutboxItem,
           PrefetchHooks Function()
         > {
-  $$LocalLogsTableTableTableManager(
-    _$AppDatabase db,
-    $LocalLogsTableTable table,
-  ) : super(
+  $$OutboxTableTableManager(_$AppDatabase db, $OutboxTable table)
+    : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$LocalLogsTableTableFilterComposer($db: db, $table: table),
+              $$OutboxTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$LocalLogsTableTableOrderingComposer($db: db, $table: table),
+              $$OutboxTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$LocalLogsTableTableAnnotationComposer($db: db, $table: table),
+              $$OutboxTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
-                Value<String> clientLogId = const Value.absent(),
-                Value<String> pondId = const Value.absent(),
-                Value<DateTime> loggedAt = const Value.absent(),
-                Value<double?> feedGivenKg = const Value.absent(),
-                Value<int?> mortalityCount = const Value.absent(),
-                Value<int?> feedTray = const Value.absent(),
-                Value<int?> waterColor = const Value.absent(),
-                Value<double?> ph = const Value.absent(),
-                Value<double?> dissolvedOxygen = const Value.absent(),
-                Value<double?> temperature = const Value.absent(),
-                Value<double?> salinity = const Value.absent(),
-                Value<String> photoUrlsJson = const Value.absent(),
-                Value<int> syncStatus = const Value.absent(),
-                Value<String?> notes = const Value.absent(),
+                Value<int> seq = const Value.absent(),
+                Value<RecordKind> kind = const Value.absent(),
+                Value<String> recordId = const Value.absent(),
+                Value<String?> pondId = const Value.absent(),
+                Value<String> method = const Value.absent(),
+                Value<String> path = const Value.absent(),
+                Value<String> body = const Value.absent(),
+                Value<String?> previousJson = const Value.absent(),
+                Value<int> attempts = const Value.absent(),
+                Value<DateTime?> nextAttemptAt = const Value.absent(),
+                Value<bool> rejected = const Value.absent(),
+                Value<String?> lastError = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => LocalLogsTableCompanion(
-                clientLogId: clientLogId,
+              }) => OutboxCompanion(
+                seq: seq,
+                kind: kind,
+                recordId: recordId,
                 pondId: pondId,
-                loggedAt: loggedAt,
-                feedGivenKg: feedGivenKg,
-                mortalityCount: mortalityCount,
-                feedTray: feedTray,
-                waterColor: waterColor,
-                ph: ph,
-                dissolvedOxygen: dissolvedOxygen,
-                temperature: temperature,
-                salinity: salinity,
-                photoUrlsJson: photoUrlsJson,
-                syncStatus: syncStatus,
-                notes: notes,
+                method: method,
+                path: path,
+                body: body,
+                previousJson: previousJson,
+                attempts: attempts,
+                nextAttemptAt: nextAttemptAt,
+                rejected: rejected,
+                lastError: lastError,
                 createdAt: createdAt,
-                rowid: rowid,
               ),
           createCompanionCallback:
               ({
-                required String clientLogId,
-                required String pondId,
-                required DateTime loggedAt,
-                Value<double?> feedGivenKg = const Value.absent(),
-                Value<int?> mortalityCount = const Value.absent(),
-                Value<int?> feedTray = const Value.absent(),
-                Value<int?> waterColor = const Value.absent(),
-                Value<double?> ph = const Value.absent(),
-                Value<double?> dissolvedOxygen = const Value.absent(),
-                Value<double?> temperature = const Value.absent(),
-                Value<double?> salinity = const Value.absent(),
-                Value<String> photoUrlsJson = const Value.absent(),
-                Value<int> syncStatus = const Value.absent(),
-                Value<String?> notes = const Value.absent(),
+                Value<int> seq = const Value.absent(),
+                required RecordKind kind,
+                required String recordId,
+                Value<String?> pondId = const Value.absent(),
+                required String method,
+                required String path,
+                required String body,
+                Value<String?> previousJson = const Value.absent(),
+                Value<int> attempts = const Value.absent(),
+                Value<DateTime?> nextAttemptAt = const Value.absent(),
+                Value<bool> rejected = const Value.absent(),
+                Value<String?> lastError = const Value.absent(),
                 required DateTime createdAt,
-                Value<int> rowid = const Value.absent(),
-              }) => LocalLogsTableCompanion.insert(
-                clientLogId: clientLogId,
+              }) => OutboxCompanion.insert(
+                seq: seq,
+                kind: kind,
+                recordId: recordId,
                 pondId: pondId,
-                loggedAt: loggedAt,
-                feedGivenKg: feedGivenKg,
-                mortalityCount: mortalityCount,
-                feedTray: feedTray,
-                waterColor: waterColor,
-                ph: ph,
-                dissolvedOxygen: dissolvedOxygen,
-                temperature: temperature,
-                salinity: salinity,
-                photoUrlsJson: photoUrlsJson,
-                syncStatus: syncStatus,
-                notes: notes,
+                method: method,
+                path: path,
+                body: body,
+                previousJson: previousJson,
+                attempts: attempts,
+                nextAttemptAt: nextAttemptAt,
+                rejected: rejected,
+                lastError: lastError,
                 createdAt: createdAt,
-                rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
@@ -7041,308 +2519,50 @@ class $$LocalLogsTableTableTableManager
       );
 }
 
-typedef $$LocalLogsTableTableProcessedTableManager =
+typedef $$OutboxTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
-      $LocalLogsTableTable,
-      LocalLogsTableData,
-      $$LocalLogsTableTableFilterComposer,
-      $$LocalLogsTableTableOrderingComposer,
-      $$LocalLogsTableTableAnnotationComposer,
-      $$LocalLogsTableTableCreateCompanionBuilder,
-      $$LocalLogsTableTableUpdateCompanionBuilder,
-      (
-        LocalLogsTableData,
-        BaseReferences<_$AppDatabase, $LocalLogsTableTable, LocalLogsTableData>,
-      ),
-      LocalLogsTableData,
+      $OutboxTable,
+      OutboxItem,
+      $$OutboxTableFilterComposer,
+      $$OutboxTableOrderingComposer,
+      $$OutboxTableAnnotationComposer,
+      $$OutboxTableCreateCompanionBuilder,
+      $$OutboxTableUpdateCompanionBuilder,
+      (OutboxItem, BaseReferences<_$AppDatabase, $OutboxTable, OutboxItem>),
+      OutboxItem,
       PrefetchHooks Function()
     >;
-typedef $$PendingMediaTableTableCreateCompanionBuilder =
-    PendingMediaTableCompanion Function({
-      required String clientMediaId,
-      Value<String?> serverMediaId,
-      required String localFilePath,
-      Value<String?> uploadUrl,
-      Value<String> status,
-      required DateTime createdAt,
-      Value<DateTime?> committedAt,
-      Value<int> rowid,
-    });
-typedef $$PendingMediaTableTableUpdateCompanionBuilder =
-    PendingMediaTableCompanion Function({
-      Value<String> clientMediaId,
-      Value<String?> serverMediaId,
-      Value<String> localFilePath,
-      Value<String?> uploadUrl,
-      Value<String> status,
-      Value<DateTime> createdAt,
-      Value<DateTime?> committedAt,
-      Value<int> rowid,
-    });
-
-class $$PendingMediaTableTableFilterComposer
-    extends Composer<_$AppDatabase, $PendingMediaTableTable> {
-  $$PendingMediaTableTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get clientMediaId => $composableBuilder(
-    column: $table.clientMediaId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get serverMediaId => $composableBuilder(
-    column: $table.serverMediaId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get localFilePath => $composableBuilder(
-    column: $table.localFilePath,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get uploadUrl => $composableBuilder(
-    column: $table.uploadUrl,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get status => $composableBuilder(
-    column: $table.status,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get committedAt => $composableBuilder(
-    column: $table.committedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-}
-
-class $$PendingMediaTableTableOrderingComposer
-    extends Composer<_$AppDatabase, $PendingMediaTableTable> {
-  $$PendingMediaTableTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get clientMediaId => $composableBuilder(
-    column: $table.clientMediaId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get serverMediaId => $composableBuilder(
-    column: $table.serverMediaId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get localFilePath => $composableBuilder(
-    column: $table.localFilePath,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get uploadUrl => $composableBuilder(
-    column: $table.uploadUrl,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get status => $composableBuilder(
-    column: $table.status,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get committedAt => $composableBuilder(
-    column: $table.committedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-}
-
-class $$PendingMediaTableTableAnnotationComposer
-    extends Composer<_$AppDatabase, $PendingMediaTableTable> {
-  $$PendingMediaTableTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get clientMediaId => $composableBuilder(
-    column: $table.clientMediaId,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get serverMediaId => $composableBuilder(
-    column: $table.serverMediaId,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get localFilePath => $composableBuilder(
-    column: $table.localFilePath,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get uploadUrl =>
-      $composableBuilder(column: $table.uploadUrl, builder: (column) => column);
-
-  GeneratedColumn<String> get status =>
-      $composableBuilder(column: $table.status, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get committedAt => $composableBuilder(
-    column: $table.committedAt,
-    builder: (column) => column,
-  );
-}
-
-class $$PendingMediaTableTableTableManager
-    extends
-        RootTableManager<
-          _$AppDatabase,
-          $PendingMediaTableTable,
-          PendingMediaTableData,
-          $$PendingMediaTableTableFilterComposer,
-          $$PendingMediaTableTableOrderingComposer,
-          $$PendingMediaTableTableAnnotationComposer,
-          $$PendingMediaTableTableCreateCompanionBuilder,
-          $$PendingMediaTableTableUpdateCompanionBuilder,
-          (
-            PendingMediaTableData,
-            BaseReferences<
-              _$AppDatabase,
-              $PendingMediaTableTable,
-              PendingMediaTableData
-            >,
-          ),
-          PendingMediaTableData,
-          PrefetchHooks Function()
-        > {
-  $$PendingMediaTableTableTableManager(
-    _$AppDatabase db,
-    $PendingMediaTableTable table,
-  ) : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$PendingMediaTableTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$PendingMediaTableTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$PendingMediaTableTableAnnotationComposer(
-                $db: db,
-                $table: table,
-              ),
-          updateCompanionCallback:
-              ({
-                Value<String> clientMediaId = const Value.absent(),
-                Value<String?> serverMediaId = const Value.absent(),
-                Value<String> localFilePath = const Value.absent(),
-                Value<String?> uploadUrl = const Value.absent(),
-                Value<String> status = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime?> committedAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => PendingMediaTableCompanion(
-                clientMediaId: clientMediaId,
-                serverMediaId: serverMediaId,
-                localFilePath: localFilePath,
-                uploadUrl: uploadUrl,
-                status: status,
-                createdAt: createdAt,
-                committedAt: committedAt,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required String clientMediaId,
-                Value<String?> serverMediaId = const Value.absent(),
-                required String localFilePath,
-                Value<String?> uploadUrl = const Value.absent(),
-                Value<String> status = const Value.absent(),
-                required DateTime createdAt,
-                Value<DateTime?> committedAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => PendingMediaTableCompanion.insert(
-                clientMediaId: clientMediaId,
-                serverMediaId: serverMediaId,
-                localFilePath: localFilePath,
-                uploadUrl: uploadUrl,
-                status: status,
-                createdAt: createdAt,
-                committedAt: committedAt,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
-              .toList(),
-          prefetchHooksCallback: null,
-        ),
-      );
-}
-
-typedef $$PendingMediaTableTableProcessedTableManager =
-    ProcessedTableManager<
-      _$AppDatabase,
-      $PendingMediaTableTable,
-      PendingMediaTableData,
-      $$PendingMediaTableTableFilterComposer,
-      $$PendingMediaTableTableOrderingComposer,
-      $$PendingMediaTableTableAnnotationComposer,
-      $$PendingMediaTableTableCreateCompanionBuilder,
-      $$PendingMediaTableTableUpdateCompanionBuilder,
-      (
-        PendingMediaTableData,
-        BaseReferences<
-          _$AppDatabase,
-          $PendingMediaTableTable,
-          PendingMediaTableData
-        >,
-      ),
-      PendingMediaTableData,
-      PrefetchHooks Function()
-    >;
-typedef $$CachedUsersTableTableCreateCompanionBuilder =
-    CachedUsersTableCompanion Function({
+typedef $$PhotoUploadsTableCreateCompanionBuilder =
+    PhotoUploadsCompanion Function({
       required String id,
-      Value<String?> name,
-      Value<String?> phone,
-      required String role,
-      Value<String?> district,
-      Value<String> preferredLanguage,
-      required DateTime syncedAt,
+      required String pondId,
+      Value<String?> logClientId,
+      required String filePath,
+      Value<int> attempts,
+      Value<DateTime?> nextAttemptAt,
+      Value<bool> rejected,
+      Value<String?> lastError,
+      required DateTime createdAt,
       Value<int> rowid,
     });
-typedef $$CachedUsersTableTableUpdateCompanionBuilder =
-    CachedUsersTableCompanion Function({
+typedef $$PhotoUploadsTableUpdateCompanionBuilder =
+    PhotoUploadsCompanion Function({
       Value<String> id,
-      Value<String?> name,
-      Value<String?> phone,
-      Value<String> role,
-      Value<String?> district,
-      Value<String> preferredLanguage,
-      Value<DateTime> syncedAt,
+      Value<String> pondId,
+      Value<String?> logClientId,
+      Value<String> filePath,
+      Value<int> attempts,
+      Value<DateTime?> nextAttemptAt,
+      Value<bool> rejected,
+      Value<String?> lastError,
+      Value<DateTime> createdAt,
       Value<int> rowid,
     });
 
-class $$CachedUsersTableTableFilterComposer
-    extends Composer<_$AppDatabase, $CachedUsersTableTable> {
-  $$CachedUsersTableTableFilterComposer({
+class $$PhotoUploadsTableFilterComposer
+    extends Composer<_$AppDatabase, $PhotoUploadsTable> {
+  $$PhotoUploadsTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -7354,40 +2574,50 @@ class $$CachedUsersTableTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get name => $composableBuilder(
-    column: $table.name,
+  ColumnFilters<String> get pondId => $composableBuilder(
+    column: $table.pondId,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get phone => $composableBuilder(
-    column: $table.phone,
+  ColumnFilters<String> get logClientId => $composableBuilder(
+    column: $table.logClientId,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get role => $composableBuilder(
-    column: $table.role,
+  ColumnFilters<String> get filePath => $composableBuilder(
+    column: $table.filePath,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get district => $composableBuilder(
-    column: $table.district,
+  ColumnFilters<int> get attempts => $composableBuilder(
+    column: $table.attempts,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get preferredLanguage => $composableBuilder(
-    column: $table.preferredLanguage,
+  ColumnFilters<DateTime> get nextAttemptAt => $composableBuilder(
+    column: $table.nextAttemptAt,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get syncedAt => $composableBuilder(
-    column: $table.syncedAt,
+  ColumnFilters<bool> get rejected => $composableBuilder(
+    column: $table.rejected,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastError => $composableBuilder(
+    column: $table.lastError,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
     builder: (column) => ColumnFilters(column),
   );
 }
 
-class $$CachedUsersTableTableOrderingComposer
-    extends Composer<_$AppDatabase, $CachedUsersTableTable> {
-  $$CachedUsersTableTableOrderingComposer({
+class $$PhotoUploadsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PhotoUploadsTable> {
+  $$PhotoUploadsTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -7399,40 +2629,50 @@ class $$CachedUsersTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get name => $composableBuilder(
-    column: $table.name,
+  ColumnOrderings<String> get pondId => $composableBuilder(
+    column: $table.pondId,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get phone => $composableBuilder(
-    column: $table.phone,
+  ColumnOrderings<String> get logClientId => $composableBuilder(
+    column: $table.logClientId,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get role => $composableBuilder(
-    column: $table.role,
+  ColumnOrderings<String> get filePath => $composableBuilder(
+    column: $table.filePath,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get district => $composableBuilder(
-    column: $table.district,
+  ColumnOrderings<int> get attempts => $composableBuilder(
+    column: $table.attempts,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get preferredLanguage => $composableBuilder(
-    column: $table.preferredLanguage,
+  ColumnOrderings<DateTime> get nextAttemptAt => $composableBuilder(
+    column: $table.nextAttemptAt,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get syncedAt => $composableBuilder(
-    column: $table.syncedAt,
+  ColumnOrderings<bool> get rejected => $composableBuilder(
+    column: $table.rejected,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastError => $composableBuilder(
+    column: $table.lastError,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
 }
 
-class $$CachedUsersTableTableAnnotationComposer
-    extends Composer<_$AppDatabase, $CachedUsersTableTable> {
-  $$CachedUsersTableTableAnnotationComposer({
+class $$PhotoUploadsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PhotoUploadsTable> {
+  $$PhotoUploadsTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -7442,100 +2682,110 @@ class $$CachedUsersTableTableAnnotationComposer
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get name =>
-      $composableBuilder(column: $table.name, builder: (column) => column);
+  GeneratedColumn<String> get pondId =>
+      $composableBuilder(column: $table.pondId, builder: (column) => column);
 
-  GeneratedColumn<String> get phone =>
-      $composableBuilder(column: $table.phone, builder: (column) => column);
-
-  GeneratedColumn<String> get role =>
-      $composableBuilder(column: $table.role, builder: (column) => column);
-
-  GeneratedColumn<String> get district =>
-      $composableBuilder(column: $table.district, builder: (column) => column);
-
-  GeneratedColumn<String> get preferredLanguage => $composableBuilder(
-    column: $table.preferredLanguage,
+  GeneratedColumn<String> get logClientId => $composableBuilder(
+    column: $table.logClientId,
     builder: (column) => column,
   );
 
-  GeneratedColumn<DateTime> get syncedAt =>
-      $composableBuilder(column: $table.syncedAt, builder: (column) => column);
+  GeneratedColumn<String> get filePath =>
+      $composableBuilder(column: $table.filePath, builder: (column) => column);
+
+  GeneratedColumn<int> get attempts =>
+      $composableBuilder(column: $table.attempts, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get nextAttemptAt => $composableBuilder(
+    column: $table.nextAttemptAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get rejected =>
+      $composableBuilder(column: $table.rejected, builder: (column) => column);
+
+  GeneratedColumn<String> get lastError =>
+      $composableBuilder(column: $table.lastError, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
 }
 
-class $$CachedUsersTableTableTableManager
+class $$PhotoUploadsTableTableManager
     extends
         RootTableManager<
           _$AppDatabase,
-          $CachedUsersTableTable,
-          CachedUsersTableData,
-          $$CachedUsersTableTableFilterComposer,
-          $$CachedUsersTableTableOrderingComposer,
-          $$CachedUsersTableTableAnnotationComposer,
-          $$CachedUsersTableTableCreateCompanionBuilder,
-          $$CachedUsersTableTableUpdateCompanionBuilder,
+          $PhotoUploadsTable,
+          PhotoUpload,
+          $$PhotoUploadsTableFilterComposer,
+          $$PhotoUploadsTableOrderingComposer,
+          $$PhotoUploadsTableAnnotationComposer,
+          $$PhotoUploadsTableCreateCompanionBuilder,
+          $$PhotoUploadsTableUpdateCompanionBuilder,
           (
-            CachedUsersTableData,
-            BaseReferences<
-              _$AppDatabase,
-              $CachedUsersTableTable,
-              CachedUsersTableData
-            >,
+            PhotoUpload,
+            BaseReferences<_$AppDatabase, $PhotoUploadsTable, PhotoUpload>,
           ),
-          CachedUsersTableData,
+          PhotoUpload,
           PrefetchHooks Function()
         > {
-  $$CachedUsersTableTableTableManager(
-    _$AppDatabase db,
-    $CachedUsersTableTable table,
-  ) : super(
+  $$PhotoUploadsTableTableManager(_$AppDatabase db, $PhotoUploadsTable table)
+    : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$CachedUsersTableTableFilterComposer($db: db, $table: table),
+              $$PhotoUploadsTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$CachedUsersTableTableOrderingComposer($db: db, $table: table),
+              $$PhotoUploadsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$CachedUsersTableTableAnnotationComposer($db: db, $table: table),
+              $$PhotoUploadsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
-                Value<String?> name = const Value.absent(),
-                Value<String?> phone = const Value.absent(),
-                Value<String> role = const Value.absent(),
-                Value<String?> district = const Value.absent(),
-                Value<String> preferredLanguage = const Value.absent(),
-                Value<DateTime> syncedAt = const Value.absent(),
+                Value<String> pondId = const Value.absent(),
+                Value<String?> logClientId = const Value.absent(),
+                Value<String> filePath = const Value.absent(),
+                Value<int> attempts = const Value.absent(),
+                Value<DateTime?> nextAttemptAt = const Value.absent(),
+                Value<bool> rejected = const Value.absent(),
+                Value<String?> lastError = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
-              }) => CachedUsersTableCompanion(
+              }) => PhotoUploadsCompanion(
                 id: id,
-                name: name,
-                phone: phone,
-                role: role,
-                district: district,
-                preferredLanguage: preferredLanguage,
-                syncedAt: syncedAt,
+                pondId: pondId,
+                logClientId: logClientId,
+                filePath: filePath,
+                attempts: attempts,
+                nextAttemptAt: nextAttemptAt,
+                rejected: rejected,
+                lastError: lastError,
+                createdAt: createdAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String id,
-                Value<String?> name = const Value.absent(),
-                Value<String?> phone = const Value.absent(),
-                required String role,
-                Value<String?> district = const Value.absent(),
-                Value<String> preferredLanguage = const Value.absent(),
-                required DateTime syncedAt,
+                required String pondId,
+                Value<String?> logClientId = const Value.absent(),
+                required String filePath,
+                Value<int> attempts = const Value.absent(),
+                Value<DateTime?> nextAttemptAt = const Value.absent(),
+                Value<bool> rejected = const Value.absent(),
+                Value<String?> lastError = const Value.absent(),
+                required DateTime createdAt,
                 Value<int> rowid = const Value.absent(),
-              }) => CachedUsersTableCompanion.insert(
+              }) => PhotoUploadsCompanion.insert(
                 id: id,
-                name: name,
-                phone: phone,
-                role: role,
-                district: district,
-                preferredLanguage: preferredLanguage,
-                syncedAt: syncedAt,
+                pondId: pondId,
+                logClientId: logClientId,
+                filePath: filePath,
+                attempts: attempts,
+                nextAttemptAt: nextAttemptAt,
+                rejected: rejected,
+                lastError: lastError,
+                createdAt: createdAt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -7546,45 +2796,166 @@ class $$CachedUsersTableTableTableManager
       );
 }
 
-typedef $$CachedUsersTableTableProcessedTableManager =
+typedef $$PhotoUploadsTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
-      $CachedUsersTableTable,
-      CachedUsersTableData,
-      $$CachedUsersTableTableFilterComposer,
-      $$CachedUsersTableTableOrderingComposer,
-      $$CachedUsersTableTableAnnotationComposer,
-      $$CachedUsersTableTableCreateCompanionBuilder,
-      $$CachedUsersTableTableUpdateCompanionBuilder,
+      $PhotoUploadsTable,
+      PhotoUpload,
+      $$PhotoUploadsTableFilterComposer,
+      $$PhotoUploadsTableOrderingComposer,
+      $$PhotoUploadsTableAnnotationComposer,
+      $$PhotoUploadsTableCreateCompanionBuilder,
+      $$PhotoUploadsTableUpdateCompanionBuilder,
       (
-        CachedUsersTableData,
-        BaseReferences<
-          _$AppDatabase,
-          $CachedUsersTableTable,
-          CachedUsersTableData
-        >,
+        PhotoUpload,
+        BaseReferences<_$AppDatabase, $PhotoUploadsTable, PhotoUpload>,
       ),
-      CachedUsersTableData,
+      PhotoUpload,
+      PrefetchHooks Function()
+    >;
+typedef $$SettingsTableCreateCompanionBuilder =
+    SettingsCompanion Function({
+      required String key,
+      required String value,
+      Value<int> rowid,
+    });
+typedef $$SettingsTableUpdateCompanionBuilder =
+    SettingsCompanion Function({
+      Value<String> key,
+      Value<String> value,
+      Value<int> rowid,
+    });
+
+class $$SettingsTableFilterComposer
+    extends Composer<_$AppDatabase, $SettingsTable> {
+  $$SettingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SettingsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SettingsTable> {
+  $$SettingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SettingsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SettingsTable> {
+  $$SettingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumn<String> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => column);
+}
+
+class $$SettingsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SettingsTable,
+          Setting,
+          $$SettingsTableFilterComposer,
+          $$SettingsTableOrderingComposer,
+          $$SettingsTableAnnotationComposer,
+          $$SettingsTableCreateCompanionBuilder,
+          $$SettingsTableUpdateCompanionBuilder,
+          (Setting, BaseReferences<_$AppDatabase, $SettingsTable, Setting>),
+          Setting,
+          PrefetchHooks Function()
+        > {
+  $$SettingsTableTableManager(_$AppDatabase db, $SettingsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SettingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SettingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SettingsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> key = const Value.absent(),
+                Value<String> value = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SettingsCompanion(key: key, value: value, rowid: rowid),
+          createCompanionCallback:
+              ({
+                required String key,
+                required String value,
+                Value<int> rowid = const Value.absent(),
+              }) => SettingsCompanion.insert(
+                key: key,
+                value: value,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SettingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SettingsTable,
+      Setting,
+      $$SettingsTableFilterComposer,
+      $$SettingsTableOrderingComposer,
+      $$SettingsTableAnnotationComposer,
+      $$SettingsTableCreateCompanionBuilder,
+      $$SettingsTableUpdateCompanionBuilder,
+      (Setting, BaseReferences<_$AppDatabase, $SettingsTable, Setting>),
+      Setting,
       PrefetchHooks Function()
     >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
-  $$PondsTableTableTableManager get pondsTable =>
-      $$PondsTableTableTableManager(_db, _db.pondsTable);
-  $$LogsTableTableTableManager get logsTable =>
-      $$LogsTableTableTableManager(_db, _db.logsTable);
-  $$AlertsTableTableTableManager get alertsTable =>
-      $$AlertsTableTableTableManager(_db, _db.alertsTable);
-  $$DashboardCacheTableTableTableManager get dashboardCacheTable =>
-      $$DashboardCacheTableTableTableManager(_db, _db.dashboardCacheTable);
-  $$OutboxTableTableTableManager get outboxTable =>
-      $$OutboxTableTableTableManager(_db, _db.outboxTable);
-  $$LocalLogsTableTableTableManager get localLogsTable =>
-      $$LocalLogsTableTableTableManager(_db, _db.localLogsTable);
-  $$PendingMediaTableTableTableManager get pendingMediaTable =>
-      $$PendingMediaTableTableTableManager(_db, _db.pendingMediaTable);
-  $$CachedUsersTableTableTableManager get cachedUsersTable =>
-      $$CachedUsersTableTableTableManager(_db, _db.cachedUsersTable);
+  $$RecordsTableTableManager get records =>
+      $$RecordsTableTableManager(_db, _db.records);
+  $$OutboxTableTableManager get outbox =>
+      $$OutboxTableTableManager(_db, _db.outbox);
+  $$PhotoUploadsTableTableManager get photoUploads =>
+      $$PhotoUploadsTableTableManager(_db, _db.photoUploads);
+  $$SettingsTableTableManager get settings =>
+      $$SettingsTableTableManager(_db, _db.settings);
 }

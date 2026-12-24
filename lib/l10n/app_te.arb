@@ -1,217 +1,539 @@
 {
   "@@locale": "te",
-  "appTitle": "AquaVerse AI",
-  "betterDecisionsBetterHarvest": "మంచి నిర్ణయాలు, మెరుగైన దిగుబడి",
+  "tagline": "మంచి నిర్ణయాలు, మంచి పంట",
   "getStarted": "ప్రారంభించండి",
-
-  "navToday": "నేడు",
-  "navLog": "చెరువు తనిఖీ",
-  "navAsk": "AI అడగండి",
-  "navAlerts": "హెచ్చరికలు",
-  "navCrop": "పంట",
-  "navProfile": "ప్రొఫైల్",
-  "navSettings": "సెట్టింగ్స్",
-  "signOut": "సైన్ అవుట్",
-  "back": "వెనుకకు",
-  "cancel": "రద్దు",
-  "confirm": "నిర్ధారించండి",
+  "continueBtn": "కొనసాగించండి",
+  "cancel": "రద్దు చేయండి",
   "save": "సేవ్ చేయండి",
-  "retry": "మళ్ళీ ప్రయత్నించండి",
-  "loading": "లోడవుతోంది…",
-  "unknown": "తెలియదు",
-
-  "selectLanguage": "భాష ఎంచుకోండి",
-  "selectLanguageSubtitle": "మీకు ఇష్టమైన భాషను ఎంచుకోండి",
-  "continueBtn": "కొనసాగించు",
-  "phoneNumberLabel": "మొబైల్ నంబర్",
-  "phoneNumberHint": "10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి",
-  "roleSelectionTitle": "మీరు ఎవరు?",
-  "roleSelectionSubtitle": "ప్రారంభించడానికి మీ పాత్రను ఎంచుకోండి",
-  "roleLabel": "నేను…",
+  "retry": "మళ్లీ ప్రయత్నించండి",
+  "optional": "{label} (ఐచ్ఛికం)",
+  "@optional": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "yes": "అవును",
+  "no": "కాదు",
+  "navToday": "ఈ రోజు",
+  "navPonds": "చెరువు",
+  "navPhoto": "ఫోటో",
+  "navAsk": "Aqua AI",
+  "navCrop": "పంట",
+  "navOverview": "అవలోకనం",
+  "navFarms": "పొలాలు",
+  "navTriage": "ప్రాధాన్యత",
+  "navVisits": "సందర్శనలు",
+  "navAssistant": "Aqua AI",
+  "welcomeTitle": "చెరువు పరిస్థితిని ముందే తెలుసుకోండి",
+  "welcomeBody": "రొయ్యలు, చేపల చెరువులకు కొలతలు, హెచ్చరికలు, సలహాలు. ఇంటర్నెట్ లేకున్నా పనిచేస్తుంది.",
+  "languageTitle": "మీ భాషను ఎంచుకోండి",
+  "languageNote": "దీన్ని తర్వాత సెట్టింగ్‌లలో మార్చవచ్చు.",
+  "introTitle": "ఈ యాప్ ఏమి చేస్తుంది",
+  "intro1": "చెరువులోని సెన్సార్లు కొలతలను పంపుతాయి. మీరు నీటి ఫోటో తీస్తే చాలు; అది ఈ ఫోన్‌లో ఉండి, ఇంటర్నెట్ వచ్చినప్పుడు పంపబడుతుంది.",
+  "intro2": "ముందుగా ఏ చెరువును చూడాలో తెలుసుకోండి. ఇటీవలి కొలత లేకపోతే యాప్ అదే చెబుతుంది.",
+  "intro3": "మీ భాషలో మాట్లాడి అడగండి. సమాధానాలు మీ చెరువు రికార్డుల నుండే వస్తాయి.",
+  "listen": "వినండి",
+  "stopListening": "ఆపండి",
+  "roleTitle": "మీరు ఎవరు?",
   "roleFarmer": "రైతు",
-  "farmerSublabel": "మీ చెరువును నిర్వహించండి మరియు రోజువారీ సిఫార్సులను పొందండి",
+  "roleFarmerHint": "నా చెరువులను నేనే చూసుకుంటాను",
   "roleOfficer": "విస్తరణ అధికారి",
-  "officerSublabel": "బహుళ చెరువులను పర్యవేక్షించండి మరియు క్షేత్ర పర్యటనలను నమోదు చేయండి",
-  "selectRolePrompt": "కొనసాగించడానికి దయచేసి ఒక పాత్రను ఎంచుకోండి",
-  "selectedRoleLabel": "ఎంచుకున్న పాత్ర",
-  "changeRole": "మార్చు",
-  "phoneTitle": "మీ మొబైల్ నంబర్ నమోదు చేయండి",
-  "phoneSubtitle": "మేము ఈ నంబర్‌కు ధృవీకరణ కోడ్‌ను పంపుతాము",
-  "phoneNumberLabel": "మొబైల్ నంబర్",
-  "phoneNumberHint": "10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి",
-  "phoneValidationError": "దయచేసి సరైన 10 అంకెల మొబైల్ నంబర్‌ను నమోదు చేయండి",
-  "sendOtp": "OTP పంపండి",
-  "otpTitle": "OTP ధృవీకరించండి",
-  "otpSubtitle": "ఈ నంబర్‌కు పంపిన 6 అంకెల కోడ్ నమోదు చేయండి",
-  "otpHint": "6 అంకెల OTP",
-  "verifyOtp": "ధృవీకరించండి",
-  "resendOtp": "OTP మళ్ళీ పంపండి",
-  "resendIn": "{seconds}సెకన్లలో మళ్ళీ పంపండి",
+  "roleOfficerHint": "రైతులను సందర్శించి సలహా ఇస్తాను",
+  "officerNote": "అధికారి ఖాతాలను మీ శాఖ ఏర్పాటు చేస్తుంది. వారు నమోదు చేసిన నంబర్‌తో సైన్ ఇన్ చేయండి.",
+  "phoneTitle": "మీ మొబైల్ నంబర్‌తో సైన్ ఇన్ చేయండి",
+  "phoneLabel": "మొబైల్ నంబర్",
+  "phoneNote": "SMS ద్వారా 6 అంకెల కోడ్ పంపుతాము.",
+  "phoneInvalid": "6, 7, 8 లేదా 9తో మొదలయ్యే 10 అంకెల నంబర్ నమోదు చేయండి.",
+  "sendCode": "కోడ్ పంపండి",
+  "codeTitle": "కోడ్ నమోదు చేయండి",
+  "codeSentTo": "{phone}కు పంపబడింది",
+  "@codeSentTo": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "codeWrong": "ఆ కోడ్ తప్పు లేదా గడువు ముగిసింది.",
+  "verify": "సైన్ ఇన్",
+  "resend": "కొత్త కోడ్ పంపండి",
+  "resendIn": "{n} సెకన్లలో కొత్త కోడ్",
   "@resendIn": {
     "placeholders": {
-      "seconds": { "type": "int" }
+      "n": {
+        "type": "int"
+      }
     }
   },
-  "otpExpired": "OTP గడువు తీరింది. కొత్తది అభ్యర్థించండి.",
-  "otpInvalid": "చెల్లని OTP. మళ్ళీ ప్రయత్నించండి.",
-  "authError": "ప్రమాణీకరణ విఫలమైంది. మళ్ళీ ప్రయత్నించండి.",
-  "networkError": "నెట్‌వర్క్ కనెక్షన్ లేదు. కనెక్షన్ తనిఖీ చేసి మళ్ళీ ప్రయత్నించండి.",
-  "sessionExpired": "మీ సెషన్ ముగిసింది. మళ్ళీ లాగిన్ చేయండి.",
-
-  "vanakkam": "నమస్కారం,",
-  "overallPondRisk": "మొత్తం చెరువు ప్రమాద స్థాయి",
-  "lowRisk": "తక్కువ ప్రమాదం",
-  "mediumRisk": "మధ్యస్థ ప్రమాదం",
-  "highRisk": "అధిక ప్రమాదం",
-  "lowRiskDesc": "చెరువు వాతావరణం స్థిరంగా మరియు పంటకు అనుకూలంగా ఉంది.",
-  "mediumRiskDesc": "పారామీటర్లలో కొంత మార్పు ఉంది. నేడు జాగ్రత్తగా గమనించండి.",
-  "highRiskDesc": "శ్రద్ధ అవసరం. వెంటనే చెరువు తనిఖీ చేయండి.",
-  "latestParameters": "తాజా జల పారామీటర్లు",
-  "fieldCheck": "క్షేత్ర తనిఖీ",
-  "recentEvents": "ఇటీవలి సంఘటనలు",
-  "todayFarmAction": "నేటి వ్యవసాయ కార్యాచరణ",
-  "pondHealthIndex": "చెరువు ఆరోగ్య సూచిక",
-  "doForecastChart": "DO అంచనా",
-  "feedRecommendation": "ఆహారం సిఫారసు",
-  "sensorReadings": "సెన్సార్ రీడింగ్‌లు",
-  "waterQualityGood": "జల నాణ్యత అద్భుతంగా ఉంది",
-  "advisories": "వ్యవసాయ సలహాలు",
-  "noAdvisories": "నేడు సలహాలు లేవు",
-  "offlineNotice": "సమాధానాలు పొందడానికి ఇంటర్నెట్ కనెక్షన్ అవసరం.",
-  "pullToRefresh": "రిఫ్రెష్ చేయడానికి లాగండి",
-  "dataUnavailable": "డేటా అందుబాటులో లేదు",
-  "blindState": "మూల్యాంకనానికి తగిన డేటా లేదు",
-  "blindStateDetail": "సిఫారసులు మెరుగుపరచడానికి చెరువు డేటా నమోదు చేయండి.",
-
-  "pondCheckTitle": "చెరువు తనిఖీ",
-  "feedGiven": "ఇచ్చిన ఆహారం (కిలో)",
-  "feedGivenHint": "కిలోలలో మొత్తం నమోదు చేయండి",
-  "mortality": "మరణాల సంఖ్య",
-  "mortalityHint": "చనిపోయిన చేపల సంఖ్య",
-  "feedTray": "ఆహారం ట్రే స్థితి",
-  "feedTrayEmpty": "ఖాళీ — చేపలు అన్నీ తిన్నాయి",
-  "feedTraySome": "కొంచెం మిగిలింది",
-  "feedTrayFull": "నిండి ఉంది — చేపలు తినడం లేదు",
-  "waterColor": "నీటి రూపం",
-  "waterColorGood": "మంచిది (పచ్చ/స్వచ్ఛమైన)",
-  "waterColorMuddy": "మేలిమి / గోధుమ రంగు",
-  "waterColorFoamy": "నురుగు / అసాధారణం",
-  "notes": "పరిశీలనలు (ఐచ్ఛికం)",
-  "notesHint": "ఏవైనా అసాధారణ పరిశీలనలు…",
-  "addPhoto": "ఫోటో జోడించండి",
-  "submitLog": "సమర్పించండి",
-  "logSaved": "లాగ్ సేవ్ అయింది",
-  "logQueued": "ఆఫ్‌లైన్‌లో సేవ్ అయింది — కనెక్ట్ అయినప్పుడు సమకాలీకరించబడుతుంది",
-  "logError": "లాగ్ సేవ్ చేయలేకపోయాం. మళ్ళీ ప్రయత్నించండి.",
-  "dissolvedOxygen": "కరిగిన ఆక్సిజన్ (mg/L)",
-  "pHLevel": "pH స్థాయి",
-  "temperature": "నీటి ఉష్ణోగ్రత (°C)",
-  "salinity": "లవణీయత (ppt)",
-  "ammonia": "అమోనియా (mg/L)",
-
-  "askTitle": "Aqua AI అడగండి",
-  "tapToAsk": "గోళాన్ని తాకి మీ ప్రశ్న అడగండి",
-  "listeningText": "వింటోంది… ఇప్పుడు మాట్లాడండి",
-  "thinkingText": "మీ ప్రశ్న ప్రాసెస్ అవుతోంది…",
-  "responsePrompt": "కొత్త ప్రశ్నకు గోళాన్ని తాకండి",
-  "typeQuestion": "మీ ప్రశ్న టైప్ చేయండి…",
-  "recentQuestions": "ఇటీవలి ప్రశ్నలు",
-  "aquaAnswer": "Aqua జవాబు",
-  "callOfficer": "విస్తరణ అధికారిని కాల్ చేయండి",
-  "askOffline": "Ask AI కు ఇంటర్నెట్ కనెక్షన్ అవసరం.",
-  "audioUnavailable": "ఆడియో అందుబాటులో లేదు",
-  "sampleQuery1": "నేడు చేపలకు ఎంత ఆహారం ఇవ్వాలి?",
-  "sampleQuery2": "DO 4 mg/L కంటే తగ్గితే ఏమి చేయాలి?",
-  "sampleQuery3": "వర్షాకాలంలో pH సమతుల్యత ఎలా నిర్వహించాలి?",
-  "sampleQuery4": "అమోనియా స్థాయిని ఎలా నియంత్రించాలి?",
-
-  "alertsTitle": "హెచ్చరికలు",
-  "noAlerts": "క్రియాశీల హెచ్చరికలు లేవు",
-  "noAlertsDetail": "మీ చెరువులు పర్యవేక్షించబడుతున్నాయి. హెచ్చరికలు ఇక్కడ కనిపిస్తాయి.",
-  "acknowledge": "గుర్తించండి",
-  "acknowledged": "గుర్తించబడింది",
-  "alertSuppressed": "హెచ్చరిక అణచివేయబడింది",
-  "feedbackCorrect": "ఈ హెచ్చరిక సరైనది",
-  "feedbackIncorrect": "ఈ హెచ్చరిక తప్పు",
-  "alertsLoadError": "హెచ్చరికలు లోడ్ కాలేదు. రిఫ్రెష్ చేయండి.",
-
-  "cropTitle": "పంట చక్రం",
-  "stocking": "నిల్వ",
-  "milestones": "మైలురాళ్ళు",
-  "treatments": "చికిత్సలు",
-  "mortalityTotal": "మొత్తం మరణాలు",
-  "cumulativeFeed": "మొత్తం ఆహారం",
-  "fcr": "FCR",
-  "spending": "వ్యయం",
-  "projectedHarvest": "అంచనా పంట",
-  "projectedSize": "అంచనా పరిమాణం",
-  "costPerKg": "కిలో వ్యయం",
-  "marketPrice": "స్థానిక మార్కెట్ ధర",
-  "cropDataUnavailable": "పంట డేటా అందుబాటులో లేదు",
-  "estimatedLabel": "అంచనా",
-  "unavailableLabel": "అందుబాటులో లేదు",
-
-  "myPondsTitle": "నా చెరువులు",
-  "noPonds": "చెరువులు కనుగొనబడలేదు",
-  "noPondsDetail": "చెరువు నమోదు చేయడానికి మీ విస్తరణ అధికారిని సంప్రదించండి.",
-  "pondDetails": "చెరువు వివరాలు",
-  "pondArea": "విస్తీర్ణం",
-  "pondDepth": "లోతు",
-  "pondSpecies": "జాతి",
-  "pondLocation": "స్థానం",
-  "pondLastUpdated": "చివరిగా నవీకరించబడింది",
-
-  "profileTitle": "ప్రొఫైల్",
-  "language": "భాష",
-  "notifications": "నోటిఫికేషన్లు",
-  "notificationsOn": "ప్రారంభించబడింది",
-  "notificationsOff": "నిలిపివేయబడింది",
-  "helpCenter": "సహాయ కేంద్రం",
-  "aboutApp": "AquaVerse AI గురించి",
-  "version": "వెర్షన్",
-  "signOutConfirmTitle": "సైన్ అవుట్?",
-  "signOutConfirmMessage": "మీరు మీ మొబైల్ నంబర్‌తో మళ్ళీ లాగిన్ చేయాలి.",
-
-  "officerPortal": "అధికారి పోర్టల్",
-  "officerDashboard": "డాష్‌బోర్డ్",
-  "officerPonds": "కేటాయించిన చెరువులు",
-  "officerAlerts": "క్రియాశీల హెచ్చరికలు",
-  "officerVisits": "క్షేత్ర సందర్శనలు",
-  "addVisit": "క్షేత్ర సందర్శన నమోదు చేయండి",
-  "visitDate": "సందర్శన తేదీ",
-  "visitObservations": "పరిశీలనలు",
-  "visitWater": "నీటి పరిశీలనలు",
-  "visitMortality": "గమనించిన మరణాలు",
-  "visitAction": "తీసుకున్న చర్య",
-  "visitAdvice": "ఇచ్చిన సలహా",
-  "visitFollowUp": "ఫాలో-అప్ అవసరం",
-  "visitFollowUpDate": "ఫాలో-అప్ తేదీ",
-  "callFarmer": "రైతుకు కాల్ చేయండి",
-  "farmerInfo": "రైతు సమాచారం",
-  "visitSaved": "సందర్శన నమోదు అయింది",
-  "visitQueued": "ఆఫ్‌లైన్‌లో సేవ్ అయింది — కనెక్ట్ అయినప్పుడు సమకాలీకరించబడుతుంది",
-  "visitError": "సందర్శన సేవ్ చేయలేకపోయాం. మళ్ళీ ప్రయత్నించండి.",
-  "officerLogout": "లాగ్‌అవుట్",
-
-  "helpTitle": "సహాయ కేంద్రం",
-  "faqTitle": "తరచుగా అడిగే ప్రశ్నలు",
-  "contactTitle": "మద్దతును సంప్రదించండి",
-  "contactDetail": "మద్దతు కోసం మీ జిల్లా విస్తరణ కార్యాలయాన్ని కాల్ చేయండి.",
-
-  "offline": "ఆఫ్‌లైన్",
-  "offlineMessage": "మీరు ఆఫ్‌లైన్‌లో ఉన్నారు. చూపిన డేటా పాతది కావచ్చు.",
-  "syncPending": "సమకాలీకరణ పెండింగ్",
-  "syncing": "సమకాలీకరిస్తోంది…",
-  "synced": "సమకాలీకరించబడింది",
-  "syncFailed": "సమకాలీకరణ విఫలమైంది",
-  "staleData": "డేటా పాతది కావచ్చు",
-  "lastUpdated": "{time}కు నవీకరించబడింది",
-  "@lastUpdated": {
+  "changeNumber": "నంబర్ మార్చండి",
+  "demoCode": "డెమో సర్వర్, SMS పంపలేదు. కోడ్: {code}",
+  "@demoCode": {
     "placeholders": {
-      "time": { "type": "String" }
+      "code": {
+        "type": "String"
+      }
     }
   },
-  "loadError": "డేటా లోడ్ కాలేదు",
-  "permissionDenied": "అనుమతి తిరస్కరించబడింది",
-  "unauthorised": "మీకు దీన్ని చూసే అనుమతి లేదు."
+  "sessionExpired": "మీరు సైన్ అవుట్ అయ్యారు. మళ్లీ సైన్ ఇన్ చేయండి; ఈ ఫోన్‌లోని నమోదులు అలాగే ఉన్నాయి.",
+  "failOffline": "కనెక్షన్ లేదు. మొబైల్ డేటా లేదా Wi-Fi చూడండి.",
+  "failServer": "సర్వర్ సరిగా స్పందించలేదు. కొన్ని నిమిషాల్లో మళ్లీ ప్రయత్నించండి.",
+  "failBusy": "చాలాసార్లు ప్రయత్నించారు. కొద్దిసేపు ఆగి ప్రయత్నించండి.",
+  "failForbidden": "ఈ ఖాతాకు అనుమతి లేదు.",
+  "failConflict": "మరొకరు దీన్ని ముందే మార్చారు.",
+  "failInvalid": "సర్వర్ ఈ వివరాలను అంగీకరించలేదు.",
+  "failNotFound": "ఇది ఇప్పుడు లేదు.",
+  "profileTitle": "మీ గురించి",
+  "profileWhy": "మీ పేరు, గ్రామం అధికారికి కనిపిస్తాయి. జిల్లా హెచ్చరికలు మీ జిల్లాపై ఆధారపడతాయి.",
+  "name": "పేరు",
+  "village": "గ్రామం",
+  "district": "జిల్లా",
+  "required": "దీన్ని నింపండి.",
+  "restrictedTitle": "ఈ ఖాతా యాప్‌ను వాడలేదు",
+  "restrictedBody": "ఈ యాప్ రైతులు, విస్తరణ అధికారుల కోసం. మీ ఖాతా పాత్రను పరిశీలించమని మీ శాఖను అడగండి.",
+  "statusGood": "బాగుంది",
+  "statusWatch": "గమనించండి",
+  "statusCritical": "వెంటనే చర్య",
+  "statusUnknown": "తెలియదు",
+  "statusGoodLine": "ఇటీవలి కొలతలు పరిమితుల్లో ఉన్నాయి.",
+  "statusWatchLine": "ఒక కొలత పరిమితికి దగ్గరగా ఉంది లేదా దాటింది. త్వరలో మళ్లీ చూడండి.",
+  "statusCriticalLine": "ఒక కొలత సురక్షిత పరిమితి దాటింది. వెంటనే చెరువుకు వెళ్లండి.",
+  "statusUnknownLine": "ఇటీవలి సెన్సార్ కొలత లేదు, అందుకే పరిస్థితి తెలియదు.",
+  "oxygen": "ఆక్సిజన్",
+  "ph": "pH",
+  "temperature": "నీటి ఉష్ణోగ్రత",
+  "salinity": "ఉప్పదనం",
+  "ammonia": "అమ్మోనియా",
+  "turbidity": "మడ్డితనం",
+  "limitLabel": "పరిమితి {value}",
+  "@limitLabel": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "oxygenBelowLimit": "{species}కు {limit} mg/L పరిమితి కంటే తక్కువ. ఏరేటర్లు నడపండి, మేత వేయకండి.",
+  "@oxygenBelowLimit": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      },
+      "species": {
+        "type": "String"
+      }
+    }
+  },
+  "justNow": "ఇప్పుడే",
+  "minutesAgo": "{n} నిమిషాల క్రితం",
+  "@minutesAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAgo": "{n} గంటల క్రితం",
+  "@hoursAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "daysAgo": "{n} రోజుల క్రితం",
+  "@daysAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sourceManual": "చేతితో నమోదు",
+  "sourceSensor": "సెన్సార్",
+  "sourceImport": "దిగుమతి",
+  "sourceSimulated": "నమూనా డేటా",
+  "simulatedBanner": "నమూనా డేటా, నిజమైన చెరువు కొలతలు కావు",
+  "offlineSince": "ఆఫ్‌లైన్. చివరి నవీకరణ {time}.",
+  "@offlineSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineNever": "ఆఫ్‌లైన్. ఇంకా ఏదీ డౌన్‌లోడ్ కాలేదు.",
+  "updatedAt": "నవీకరించబడింది {time}",
+  "@updatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "updating": "నవీకరిస్తోంది…",
+  "updateFailed": "నవీకరించలేకపోయింది. మళ్లీ ప్రయత్నిస్తుంది.",
+  "waitingCount": "{n} పంపడానికి వేచి ఉన్నాయి",
+  "@waitingCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "refusedCount": "{n} అంగీకరించలేదు",
+  "@refusedCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "waiting": "పంపడానికి వేచి ఉంది",
+  "refused": "అంగీకరించలేదు",
+  "greeting": "నమస్కారం, {name}",
+  "@greeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "otherPonds": "ఇతర చెరువులు",
+  "tasksTitle": "మీ అధికారి నుండి",
+  "markDone": "పూర్తయినట్లు గుర్తించండి",
+  "cannotDo": "ఇది చేయలేను",
+  "adviceTitle": "మీ జిల్లాకు సలహా",
+  "noPonds": "ఇంకా చెరువు లేదు",
+  "noPondsBody": "సెన్సార్ కొలతలు చూడటానికి మీ చెరువును జోడించండి.",
+  "noPondsOfficer": "మీకు చెరువులు కేటాయించలేదు. మీ జిల్లాను ఏర్పాటు చేయమని శాఖను అడగండి.",
+  "addPond": "చెరువు జోడించండి",
+  "pondName": "చెరువు పేరు",
+  "species": "జాతి",
+  "speciesVannamei": "వనామీ రొయ్య",
+  "speciesTilapia": "గిఫ్ట్ తిలాపియా",
+  "speciesMagur": "మాగూర్",
+  "areaHectares": "విస్తీర్ణం (హెక్టార్లు)",
+  "depthMeters": "లోతు (మీటర్లు)",
+  "checkPond": "నీటి ఫోటో తీయండి",
+  "readings": "తాజా కొలతలు",
+  "notMeasured": "కొలవలేదు",
+  "oxygenChart": "గత 3 రోజుల ఆక్సిజన్",
+  "chartEmpty": "గత 3 రోజుల్లో ఆక్సిజన్ కొలతలు లేవు.",
+  "forecastTitle": "వచ్చే 24 గంటల్లో అంచనా కనిష్ఠ ఆక్సిజన్",
+  "forecastRange": "{low} నుండి {high} mg/L, సుమారు {time}",
+  "@forecastRange": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "forecastNote": "ఈ చెరువు గత కొలతల ఆధారంగా అంచనా. కొలవడానికి ప్రత్యామ్నాయం కాదు.",
+  "forecastNone": "అంచనా లేదు. మరిన్ని ఆక్సిజన్ కొలతలు లేదా కనెక్షన్ కావాలి.",
+  "riskTitle": "వ్యాధి ఒత్తిడి ప్రమాదం",
+  "riskLow": "తక్కువ",
+  "riskMedium": "మధ్యస్థం",
+  "riskHigh": "ఎక్కువ",
+  "riskNone": "ఇటీవలి కొలతలు లేకుండా అంచనా వేయలేము.",
+  "riskNote": "చెరువు కొలతల నుండి సర్వర్‌లోని ప్రమాద మోడల్ లెక్కించింది.",
+  "feed7d": "మేత, గత 7 రోజులు",
+  "deaths7d": "మరణాలు, గత 7 రోజులు",
+  "notRecorded": "నమోదు లేదు",
+  "history": "రికార్డులు",
+  "historyEmpty": "ఇంకా ఏమీ నమోదు కాలేదు.",
+  "callFarmer": "రైతుకు కాల్ చేయండి",
+  "callFailed": "ఈ ఫోన్ కాల్ చేయలేదు.",
+  "photoTitle": "నీటి ఫోటో",
+  "choosePond": "ఏ చెరువు?",
+  "pond": "చెరువు",
+  "sectionFeed": "మేత",
+  "sectionDeaths": "మరణాలు",
+  "tray": "చెక్ ట్రే",
+  "trayEmpty": "ఖాళీ",
+  "trayPartial": "కొంత మిగిలింది",
+  "trayFull": "తినలేదు",
+  "notes": "గమనికలు",
+  "takePhoto": "ఫోటో తీయండి",
+  "takeAgain": "మళ్లీ తీయండి",
+  "sendPhoto": "ఫోటో పంపండి",
+  "photoNote": "ఆ సమయంలోని సెన్సార్ కొలతలతో పాటు ఫోటో ఉంచబడుతుంది; మీరు, మీ అధికారి చూడవచ్చు. ఫోటోను బట్టి యాప్ నీటిని అంచనా వేయదు.",
+  "photosTitle": "నీటి ఫోటోలు",
+  "photosEmpty": "ఇంకా ఫోటోలు లేవు.",
+  "photosFailed": "పంపిన ఫోటోలు తెరవలేకపోయాం. ఇంటర్నెట్ కావాలి.",
+  "photoNoReadings": "ఆ సమయంలో సెన్సార్ కొలత లేదు.",
+  "photoFailed": "ఫోటోను తెరవలేకపోయాం.",
+  "savedOnPhone": "ఈ ఫోన్‌లో సేవ్ అయింది. కనెక్షన్ ఉన్నప్పుడు పంపబడుతుంది.",
+  "outOfRange": "{min} నుండి {max} మధ్య ఉండాలి.",
+  "@outOfRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "numberInvalid": "ఒక సంఖ్య నమోదు చేయండి.",
+  "askTitle": "Aqua AI",
+  "askHint": "ప్రశ్న టైప్ చేయండి",
+  "askSend": "అడగండి",
+  "askTapToSpeak": "నొక్కి మాట్లాడండి",
+  "listening": "వింటోంది…",
+  "thinking": "రికార్డులు చూస్తోంది…",
+  "askOxygen": "ఈ రాత్రి ఆక్సిజన్ సరిపోతుందా?",
+  "askFeed": "ఈ రోజు ఎంత మేత వేయాలి?",
+  "askDeaths": "జీవులు చనిపోతున్నాయి. ఏం చేయాలి?",
+  "askAmmonia": "అమ్మోనియా ఎక్కువగా ఉందా?",
+  "allPonds": "సాధారణ ప్రశ్న",
+  "fromRecords": "చెరువు రికార్డుల నుండి",
+  "fromPhone": "ఈ ఫోన్‌లోనే, సేవ్ చేసిన రికార్డులు, అంతర్గత గైడ్ నుండి",
+  "fromNano": "ఈ ఫోన్‌లోని Gemini Nano రాసింది",
+  "fromAqua": "చెరువు రికార్డుల నుండి Aqua AI రాసింది. తప్పు కావచ్చు.",
+  "missingData": "కొలవలేదు: {list}",
+  "@missingData": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "contactOfficer": "దీని గురించి మీ విస్తరణ అధికారితో మాట్లాడండి.",
+  "sttUnavailable": "ఈ ఫోన్‌లో ఈ భాషకు వాయిస్ ఇన్‌పుట్ లేదు. ప్రశ్న టైప్ చేయండి.",
+  "micRefused": "మైక్రోఫోన్ వాడటానికి AquaVerse‌కు అనుమతి లేదు. ఫోన్ సెట్టింగ్‌లలో అనుమతించండి, లేదా టైప్ చేయండి.",
+  "ttsUnavailable": "ఈ భాషకు ఈ ఫోన్‌లో స్వరం లేదు. ఫోన్ text-to-speech సెట్టింగ్‌లలో ఇన్‌స్టాల్ చేయండి.",
+  "cropDay": "{n}వ రోజు",
+  "@cropDay": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "stockedOn": "{date}న వేశారు",
+  "@stockedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "stockCount": "వేసిన సంఖ్య",
+  "stockingDate": "వేసిన తేదీ",
+  "noCrop": "ఈ చెరువులో పంట లేదు",
+  "startCrop": "పంట ప్రారంభించండి",
+  "feedRecorded": "నమోదైన మేత",
+  "deathsRecorded": "నమోదైన మరణాలు",
+  "last90days": "ఈ ఫోన్‌లో ఉన్నవి మాత్రమే: గరిష్ఠంగా గత 90 రోజులు.",
+  "growthMissing": "బరువు, మనుగడ, పట్టుబడి అంచనాకు నమూనా బరువు కావాలి; అది నమోదు కాలేదు.",
+  "alertsTitle": "హెచ్చరికలు",
+  "noAlerts": "తెరిచి ఉన్న హెచ్చరికలు లేవు",
+  "noAlertsBody": "హెచ్చరికలు కొలతల నుండి వస్తాయి. కొలవని చెరువుకు హెచ్చరిక రాదు.",
+  "acknowledge": "నేను చూశాను",
+  "seen": "చూశారు",
+  "heldBack": "నిలిపివేయబడింది: {reason}",
+  "@heldBack": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "alertOxygen": "తక్కువ ఆక్సిజన్",
+  "alertAmmonia": "ఎక్కువ అమ్మోనియా",
+  "alertPh": "pH పరిమితి దాటింది",
+  "alertMeasured": "కొలత {value}, పరిమితి {limit}",
+  "@alertMeasured": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsTitle": "నోటిఫికేషన్లు",
+  "noNotifications": "ఇంకా నోటిఫికేషన్లు లేవు",
+  "unsentTitle": "ఇంకా పంపనివి",
+  "unsentEmpty": "అన్నీ పంపబడ్డాయి",
+  "sendAgain": "మళ్లీ పంపండి",
+  "discard": "తొలగించండి",
+  "discardTitle": "ఈ నమోదును తొలగించాలా?",
+  "discardBody": "ఇది ఈ ఫోన్‌లోనే ఉంది. తిరిగి పొందలేరు.",
+  "kindLog": "నీటి కొలత",
+  "kindFeeding": "మేత నమోదు",
+  "kindMortality": "మరణాల లెక్క",
+  "kindPond": "కొత్త చెరువు",
+  "kindCrop": "కొత్త పంట",
+  "kindVisit": "క్షేత్ర సందర్శన",
+  "kindTask": "పని",
+  "kindPhoto": "ఫోటో",
+  "settingsTitle": "సెట్టింగ్‌లు",
+  "language": "భాష",
+  "appearance": "రూపం",
+  "themeSystem": "ఫోన్ లాగే",
+  "themeLight": "లైట్",
+  "themeDark": "డార్క్",
+  "pushOn": "యాప్ మూసి ఉన్నా హెచ్చరికలు వస్తాయి.",
+  "pushChecked": "యాప్ మూసి ఉన్నప్పుడు సుమారు 15 నిమిషాలకోసారి చూస్తుంది. తక్షణ హెచ్చరికలు ఈ బిల్డ్‌లో లేవు.",
+  "pushDenied": "ఆఫ్. ఈ ఫోన్‌లో హెచ్చరికలు కనిపించవు.",
+  "allowNotifications": "నోటిఫికేషన్లను అనుమతించండి",
+  "onDeviceAi": "ఈ ఫోన్‌లో AI",
+  "aiDownloadable": "ఆఫ్‌లైన్ సమాధానాలకు Gemini Nano డౌన్‌లోడ్ చేయవచ్చు. Wi-Fi వాడండి.",
+  "aiDownloading": "Gemini Nano డౌన్‌లోడ్ అవుతోంది.",
+  "aiUnavailable": "ఈ ఫోన్ Gemini Nanoకు మద్దతు ఇవ్వదు. ఆఫ్‌లైన్ సమాధానాలు అంతర్గత గైడ్ నుండి వస్తాయి.",
+  "download": "డౌన్‌లోడ్",
+  "signOut": "సైన్ అవుట్",
+  "signOutTitle": "సైన్ అవుట్ చేయాలా?",
+  "signOutBody": "పొలం డేటా ఈ ఫోన్ నుండి తీసివేయబడుతుంది. మళ్లీ సైన్ ఇన్‌కు కొత్త కోడ్ కావాలి.",
+  "signOutUnsent": "{n} నమోదులు ఇంకా పంపలేదు. మళ్లీ సైన్ ఇన్ చేసేవరకు ఈ ఫోన్‌లోనే ఉంటాయి.",
+  "@signOutUnsent": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "helpTitle": "చెరువు గైడ్",
+  "helpNote": "ఇంటర్నెట్ లేకున్నా పనిచేస్తుంది. ఇది సాధారణ మార్గదర్శకం; మీ చెరువు మీ అధికారికి తెలుసు.",
+  "guideOxygenTitle": "ఆక్సిజన్ తక్కువ",
+  "guideOxygen": "అన్ని ఏరేటర్లను వెంటనే నడపండి. ఆక్సిజన్ కోలుకునే వరకు మేత ఆపండి. సూర్యోదయానికి ముందు ఆక్సిజన్ అతి తక్కువగా ఉంటుంది; అప్పుడు కొలతను చూడండి. ఉపరితలంపై ఊపిరాడకపోవడం, గట్టు వద్ద గుమిగూడడం అత్యవసర పరిస్థితి.",
+  "guideAmmoniaTitle": "అమ్మోనియా ఎక్కువ",
+  "guideAmmonia": "మేత తగ్గించండి; తినని మేత అమ్మోనియాగా మారుతుంది. ఏరేటర్ నడుపుతూ ఉండండి. pH, ఉష్ణోగ్రత ఎక్కువైతే అమ్మోనియా మరింత హానికరం. ఎక్కువ నీరు మార్చే ముందు అధికారిని అడగండి.",
+  "guideFeedTitle": "ఎంత మేత",
+  "guideFeed": "చెక్ ట్రే చూసి నిర్ణయించండి. ట్రే ఖాళీగా ఉంటే కొద్దిగా పెంచవచ్చు; మిగిలితే తగ్గించండి. ఆక్సిజన్ తక్కువగా ఉన్నప్పుడు, భారీ వర్షంలో మేత వేయకండి. కచ్చితమైన పరిమాణానికి నమూనా బరువు కావాలి.",
+  "guideDeathsTitle": "జీవులు చనిపోతున్నాయి",
+  "guideDeaths": "ముందుగా ఆక్సిజన్ కొలతను చూడండి. చనిపోయిన వాటిని లెక్కించి, తొలగించండి. నీరు, వలలు, జీవులను మరో చెరువుకు మార్చకండి. ల్యాబ్ పరీక్షకు కొన్నింటిని మంచులో ఉంచి, అదే రోజు అధికారికి కాల్ చేయండి.",
+  "guideWaterTitle": "pH, ఉప్పదనం, వర్షం",
+  "guideWater": "pHను తెల్లవారుజామున, మళ్లీ మధ్యాహ్నం చూడండి; పెద్ద మార్పు జీవులకు ఒత్తిడి. భారీ వర్షం ఉప్పదనం, pH, ఉష్ణోగ్రతను త్వరగా తగ్గిస్తుంది; వర్షం తర్వాత కొలతలు చూసి ఏరేటర్లు నడపండి.",
+  "guideHarvestTitle": "ఎప్పుడు పట్టుబడి",
+  "guideHarvest": "నమూనా బరువు, ఆ పరిమాణానికి కొనుగోలుదారు ధర, జీవుల ఆరోగ్యం చూసి నిర్ణయించండి. ఈ యాప్‌లో మార్కెట్ ధరలు లేవు. నమూనా తీయడానికి అధికారి సహాయం అడగండి.",
+  "guideTreatmentTitle": "మందులు, రసాయనాలు",
+  "guideTreatment": "ఈ యాప్ మందులు లేదా మోతాదులు సూచించదు. తప్పు మందు పంటను చంపవచ్చు లేదా అమ్మలేనిదిగా చేయవచ్చు. విస్తరణ అధికారిని లేదా చేపల ఆరోగ్య ల్యాబ్‌ను అడగండి.",
+  "localReading": "{pond}: {name} {value}, {time}.",
+  "@localReading": {
+    "placeholders": {
+      "pond": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "localStale": "ఈ కొలత పాతది; ఇప్పటి పరిస్థితిని చూపదు. సెన్సార్ పనిచేస్తోందో చూడండి.",
+  "overviewNeeds": "ముందుగా చూడాల్సినవి",
+  "overviewCalm": "ఉన్న కొలతల ప్రకారం ఏ చెరువూ పరిమితికి దగ్గరగా లేదు.",
+  "countFarmers": "రైతులు",
+  "countPonds": "చెరువులు",
+  "countVisitsToday": "ఈ రోజు సందర్శనలు",
+  "countOverdue": "ఆలస్యమైన సందర్శనలు",
+  "countTasks": "పెండింగ్ పనులు",
+  "searchFarms": "రైతు, చెరువు లేదా గ్రామం వెతకండి",
+  "noMatches": "సరిపోయేవి లేవు.",
+  "triageNote": "అత్యవసరమైనవి ముందు. ఇటీవలి కొలత లేనివి బాగున్న వాటికంటే ముందు వస్తాయి.",
+  "planVisit": "సందర్శన ప్లాన్ చేయండి",
+  "visitWhen": "తేదీ, సమయం",
+  "visitPurpose": "ఉద్దేశం",
+  "visitPlanned": "ప్లాన్ చేసింది",
+  "visitOverdue": "ఆలస్యం",
+  "visitCompleted": "పూర్తయింది",
+  "visitCancelled": "రద్దు",
+  "completeVisit": "సందర్శన పూర్తి చేయండి",
+  "cancelVisit": "సందర్శన రద్దు చేయండి",
+  "observations": "మీరు చూసింది",
+  "recommendations": "మీరు ఇచ్చిన సలహా",
+  "followUp": "తదుపరి తేదీ",
+  "noVisits": "ప్లాన్ చేసిన సందర్శనలు లేవు",
+  "noVisitsBody": "చెరువు పేజీ నుండి ప్లాన్ చేయండి.",
+  "giveTask": "పని ఇవ్వండి",
+  "taskKind": "రకం",
+  "taskAeration": "గాలి నింపడం",
+  "taskFeeding": "మేత",
+  "taskWater": "నీటి మార్పిడి",
+  "taskSampling": "నమూనా సేకరణ",
+  "taskOther": "ఇతర",
+  "instructions": "రైతు చేయాల్సింది",
+  "dueBy": "{date} లోపు",
+  "@dueBy": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "taskOpen": "పెండింగ్",
+  "taskDone": "పూర్తయింది",
+  "taskDeclined": "చేయలేకపోయారు",
+  "tasksForPond": "ఈ చెరువుకు పనులు",
+  "version": "వెర్షన్ {version}",
+  "@version": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aiAvailable": "Gemini Nano సిద్ధం. ఆఫ్‌లైన్ సమాధానాలను ఇంగ్లీషులో రాస్తుంది.",
+  "alertRight": "ఈ హెచ్చరిక సరైనదేనా?",
+  "thanks": "నమోదు చేశాం. హెచ్చరికలు మెరుగవడానికి సహాయపడుతుంది.",
+  "finishCrop": "పంట పట్టుబడి అయింది",
+  "finishCropTitle": "ఈ పంటను ముగించాలా?",
+  "finishCropBody": "దీని రికార్డులు ఉంటాయి. తర్వాత ఈ చెరువులో కొత్త పంట ప్రారంభించవచ్చు.",
+  "clear": "తొలగించండి",
+  "openAlerts": "తెరిచి ఉన్న హెచ్చరికలు: {n}",
+  "@openAlerts": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "legacyCount": "మునుపటి వెర్షన్ నుండి {n}, పంపలేదు",
+  "@legacyCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "legacyLeft": "ఈ యాప్ మునుపటి వెర్షన్‌లో పంపని నమోదులు: {n}. అవి ఈ ఖాతాలో లేని చెరువులవి. అవి ఇంకా ఈ ఫోన్‌లో ఉన్నాయి.",
+  "@legacyLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "widgetName": "నా చెరువు",
+  "widgetDescription": "మీ చెరువు ఆక్సిజన్ మరియు పరిస్థితి",
+  "widgetEmpty": "మీ చెరువును ఇక్కడ చూడటానికి AquaVerse తెరవండి.",
+  "widgetAdd": "నా చెరువును హోమ్ స్క్రీన్‌పై చూపించు",
+  "widgetAddBody": "యాప్ తెరవకుండానే ఆక్సిజన్, పరిస్థితి",
+  "batteryTitle": "హెచ్చరికలు ఆలస్యంగా రావచ్చు",
+  "batteryBody": "బ్యాటరీ సేవర్ వాటిని ఆపవచ్చు. ఇక్కడ నొక్కి, బ్యాటరీలో బ్యాక్‌గ్రౌండ్ యాక్టివిటీని అనుమతించండి.",
+  "widgetOxygenLow": "{limit} mg/L కంటే తక్కువ. ఏరేటర్లు నడపండి; మేత వేయకండి.",
+  "@widgetOxygenLow": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetTemperature": "నీరు"
 }

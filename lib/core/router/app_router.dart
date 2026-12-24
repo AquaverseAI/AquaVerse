@@ -1,178 +1,80 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../shared/widgets/iris_transition.dart';
-import '../../shared/widgets/smooth_page_transition.dart';
-
-// Splash
-import '../../features/splash/splash_screen.dart';
-
-// Onboarding
-import '../../features/onboarding/presentation/language_select_screen.dart';
-import '../../features/onboarding/presentation/role_selection_screen.dart';
-import '../../features/onboarding/presentation/phone_entry_screen.dart';
-import '../../features/onboarding/presentation/otp_verify_screen.dart';
-
-// Farmer Main
-import '../../features/today/presentation/today_screen.dart';
-import '../../features/log/presentation/log_entry_screen.dart';
-import '../../features/ask/presentation/ask_screen.dart';
-import '../../features/alerts/presentation/alerts_screen.dart';
-import '../../features/crop/presentation/crop_screen.dart';
-
-// Secondary
-import '../../features/profile/presentation/profile_screen.dart';
-import '../../features/ponds/presentation/my_ponds_screen.dart';
-import '../../features/ponds/presentation/pond_details_screen.dart';
-import '../../features/help/presentation/help_center_screen.dart';
-
-// Extension Officer
-import '../../features/officer/presentation/officer_dashboard_screen.dart';
-import '../../features/officer/presentation/officer_visit_log_screen.dart';
-import '../../features/officer/presentation/officer_profile_screen.dart';
-
+import '../../features/alerts/alerts_screen.dart';
+import '../../features/ask/ask_screen.dart';
+import '../../features/farmer/crop_screen.dart';
+import '../../features/farmer/photo_screen.dart';
+import '../../features/farmer/today_screen.dart';
+import '../../features/launch/introduction.dart';
+import '../../features/launch/splash_screen.dart';
+import '../../features/officer/officer_screens.dart';
+import '../../features/pond/pond_screen.dart';
+import '../../features/settings/settings_screens.dart';
+import '../../features/shell/shell.dart';
+import '../../features/sign_in/sign_in.dart';
+import '../session/session.dart';
 import 'route_guard.dart';
 
-final GoRouter appRouter = GoRouter(
-  initialLocation: '/',
-  redirect: (context, state) async {
-    if (state.matchedLocation == '/') return null;
-    final guard = await RouteGuard.getInstance();
-    return guard.redirect(state.matchedLocation);
-  },
-  routes: [
-    // ── Splash ──────────────────────────────────────────────────────────────
-    GoRoute(
-      path: '/',
-      builder: (context, state) => const SplashScreen(),
-    ),
+GoRoute _page(String path, Widget screen, {List<RouteBase> routes = const []}) =>
+    GoRoute(path: path, builder: (_, _) => screen, routes: routes);
 
-    // ── Onboarding ───────────────────────────────────────────────────────────
-    GoRoute(
-      path: '/login',
-      pageBuilder: (context, state) => buildIrisTransitionPage(
-        key: state.pageKey,
-        child: const RoleSelectionScreen(),
-      ),
-    ),
-    GoRoute(
-      path: '/onboarding/language',
-      pageBuilder: (context, state) => buildIrisTransitionPage(
-        key: state.pageKey,
-        child: const LanguageSelectScreen(),
-      ),
-    ),
-    // ── NEW: Role Selection — Step 1 of 2-screen auth flow ────────────────────
-    GoRoute(
-      path: '/onboarding/role',
-      pageBuilder: (context, state) => buildSmoothPushPage(
-        key: state.pageKey,
-        child: const RoleSelectionScreen(),
-      ),
-    ),
-    GoRoute(
-      path: '/onboarding/mobile',
-      pageBuilder: (context, state) => buildSmoothPushPage(
-        key: state.pageKey,
-        child: const PhoneEntryScreen(),
-      ),
-    ),
-    GoRoute(
-      path: '/onboarding/otp',
-      pageBuilder: (context, state) => buildSmoothPushPage(
-        key: state.pageKey,
-        child: const OtpVerifyScreen(),
-      ),
-    ),
+StatefulShellRoute _tabs(List<Destination> destinations, List<GoRoute> routes) =>
+    StatefulShellRoute.indexedStack(
+      builder: (_, _, tabs) => Shell(tabs: tabs, destinations: destinations),
+      branches: [for (final route in routes) StatefulShellBranch(routes: [route])],
+    );
 
+GoRoute _pond(String path) => GoRoute(
+      path: path,
+      builder: (_, state) => PondScreen(pondId: state.pathParameters['id']!),
+    );
 
-    // ── Farmer Main Screens (Smooth Fade-Through Tab Transitions) ─────────────
-    GoRoute(
-      path: '/today',
-      pageBuilder: (context, state) => buildSmoothFadeThroughPage(
-        key: state.pageKey,
-        child: const TodayScreen(),
-      ),
-    ),
-    GoRoute(
-      path: '/log',
-      pageBuilder: (context, state) => buildSmoothSlideUpPage(
-        key: state.pageKey,
-        child: const LogEntryScreen(),
-      ),
-    ),
-    GoRoute(
-      path: '/ask',
-      pageBuilder: (context, state) => buildSmoothFadeThroughPage(
-        key: state.pageKey,
-        child: const AskScreen(),
-      ),
-    ),
-    GoRoute(
-      path: '/alerts',
-      pageBuilder: (context, state) => buildSmoothFadeThroughPage(
-        key: state.pageKey,
-        child: const AlertsScreen(),
-      ),
-    ),
-    GoRoute(
-      path: '/crop',
-      pageBuilder: (context, state) => buildSmoothFadeThroughPage(
-        key: state.pageKey,
-        child: const CropScreen(),
-      ),
-    ),
+final routerProvider = Provider<GoRouter>((ref) {
+  // Going through the guard again whenever the session changes is what moves
+  // people on after signing in, and out when a session ends.
+  final changed = ValueNotifier(0);
+  ref
+    ..listen(sessionProvider, (_, _) => changed.value++)
+    ..onDispose(changed.dispose);
 
-    // ── Secondary Screens (Smooth Push & Slide Transitions) ───────────────────
-    GoRoute(
-      path: '/profile',
-      pageBuilder: (context, state) => buildSmoothPushPage(
-        key: state.pageKey,
-        child: const ProfileScreen(),
-      ),
-    ),
-    GoRoute(
-      path: '/ponds',
-      pageBuilder: (context, state) => buildSmoothPushPage(
-        key: state.pageKey,
-        child: const MyPondsScreen(),
-      ),
-    ),
-    GoRoute(
-      path: '/pond-details',
-      pageBuilder: (context, state) => buildSmoothPushPage(
-        key: state.pageKey,
-        child: const PondDetailsScreen(),
-      ),
-    ),
-    GoRoute(
-      path: '/help',
-      pageBuilder: (context, state) => buildSmoothSlideUpPage(
-        key: state.pageKey,
-        child: const HelpCenterScreen(),
-      ),
-    ),
-
-    // ── Extension Officer Suite (Smooth Push & Slide Transitions) ────────────
-    GoRoute(
-      path: '/officer/dashboard',
-      pageBuilder: (context, state) => buildSmoothFadeThroughPage(
-        key: state.pageKey,
-        child: const OfficerDashboardScreen(),
-      ),
-    ),
-    GoRoute(
-      path: '/officer/visit-log',
-      pageBuilder: (context, state) => buildSmoothSlideUpPage(
-        key: state.pageKey,
-        child: const OfficerVisitLogScreen(),
-      ),
-    ),
-    GoRoute(
-      path: '/officer/profile',
-      pageBuilder: (context, state) => buildSmoothPushPage(
-        key: state.pageKey,
-        child: const OfficerProfileScreen(),
-      ),
-    ),
-  ],
-);
+  final router = GoRouter(
+    initialLocation: '/',
+    refreshListenable: changed,
+    redirect: (_, state) => redirectFor(ref.read(sessionProvider), state.matchedLocation),
+    routes: [
+      _page('/', const SplashScreen()),
+      _page('/onboarding/welcome', const WelcomeScreen()),
+      _page('/onboarding/language', const LanguageScreen()),
+      _page('/onboarding/about', const AboutScreen()),
+      _page('/onboarding/role', const RoleScreen()),
+      _page('/login', const PhoneScreen(), routes: [_page('code', const CodeScreen())]),
+      _page('/profile/setup', const ProfileSetupScreen()),
+      _page('/restricted', const RestrictedScreen()),
+      _tabs(farmerDestinations, [
+        _page('/today', const TodayScreen()),
+        _page('/ponds', const PondsScreen()),
+        _page('/photo', const PhotoScreen()),
+        _page('/ask', const AskScreen()),
+        _page('/crop', const CropScreen()),
+      ]),
+      _tabs(officerDestinations, [
+        _page('/officer/overview', const OverviewScreen()),
+        _page('/officer/farms', const FarmsScreen()),
+        _page('/officer/triage', const TriageScreen()),
+        _page('/officer/visits', const VisitsScreen()),
+        _page('/officer/assistant', const AskScreen()),
+      ]),
+      _pond('/ponds/:id'),
+      _pond('/officer/farms/:id'),
+      _page('/alerts', const AlertsScreen()),
+      _page('/notifications', const NotificationsScreen()),
+      _page('/unsent', const UnsentScreen()),
+      _page('/settings', const SettingsScreen()),
+      _page('/help', const HelpScreen()),
+    ],
+  );
+  ref.onDispose(router.dispose);
+  return router;
+});

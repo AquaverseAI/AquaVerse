@@ -1,0 +1,309 @@
+tagline|Better decisions, better harvest|சரியான முடிவு, சிறந்த அறுவடை|మంచి నిర్ణయాలు, మంచి పంట|सही फैसले, बेहतर फसल
+getStarted|Get started|தொடங்குங்கள்|ప్రారంభించండి|शुरू करें
+continueBtn|Continue|தொடரவும்|కొనసాగించండి|आगे बढ़ें
+cancel|Cancel|ரத்து செய்|రద్దు చేయండి|रद्द करें
+save|Save|சேமி|సేవ్ చేయండి|सहेजें
+retry|Try again|மீண்டும் முயலவும்|మళ్లీ ప్రయత్నించండి|फिर कोशिश करें
+optional|{label} (optional)|{label} (விருப்பம்)|{label} (ఐచ్ఛికం)|{label} (वैकल्पिक)
+yes|Yes|ஆம்|అవును|हाँ
+no|No|இல்லை|కాదు|नहीं
+navToday|Today|இன்று|ఈ రోజు|आज
+navPonds|Pond|குளம்|చెరువు|तालाब
+navPhoto|Photo|படம்|ఫోటో|फ़ोटो
+navAsk|Aqua AI|Aqua AI|Aqua AI|Aqua AI
+navCrop|Crop|பயிர்|పంట|फसल
+navOverview|Overview|சுருக்கம்|అవలోకనం|सारांश
+navFarms|Farms|பண்ணை|పొలాలు|फार्म
+navTriage|Triage|அவசரம்|ప్రాధాన్యత|प्राथमिकता
+navVisits|Visits|வருகை|సందర్శనలు|दौरे
+navAssistant|Aqua AI|Aqua AI|Aqua AI|Aqua AI
+welcomeTitle|Know your pond before it tells you the hard way|குளத்தின் நிலையை முன்கூட்டியே அறியுங்கள்|చెరువు పరిస్థితిని ముందే తెలుసుకోండి|तालाब की हालत पहले से जानें
+welcomeBody|Readings, alerts and advice for shrimp and fish ponds. Works without a connection.|இறால், மீன் குளங்களுக்கான அளவீடுகள், எச்சரிக்கைகள், ஆலோசனைகள். இணையம் இல்லாமலும் இயங்கும்.|రొయ్యలు, చేపల చెరువులకు కొలతలు, హెచ్చరికలు, సలహాలు. ఇంటర్నెట్ లేకున్నా పనిచేస్తుంది.|झींगा और मछली तालाबों के लिए माप, चेतावनी और सलाह। बिना इंटरनेट भी चलता है।
+languageTitle|Choose your language|மொழியைத் தேர்ந்தெடுங்கள்|మీ భాషను ఎంచుకోండి|अपनी भाषा चुनें
+languageNote|You can change this later in Settings.|இதை அமைப்புகளில் பிறகு மாற்றலாம்.|దీన్ని తర్వాత సెట్టింగ్‌లలో మార్చవచ్చు.|इसे बाद में सेटिंग्स में बदल सकते हैं।
+introTitle|What this app does|இந்தச் செயலி என்ன செய்கிறது|ఈ యాప్ ఏమి చేస్తుంది|यह ऐप क्या करता है
+intro1|The pond's sensors send the readings. You only take a photo of the water; it is kept on this phone and sent when there is a connection.|குளத்தின் சென்சார்கள் அளவீடுகளை அனுப்பும். நீங்கள் தண்ணீரைப் படம் எடுத்தால் போதும்; அது இந்தப் போனில் இருந்து, இணையம் கிடைத்ததும் அனுப்பப்படும்.|చెరువులోని సెన్సార్లు కొలతలను పంపుతాయి. మీరు నీటి ఫోటో తీస్తే చాలు; అది ఈ ఫోన్‌లో ఉండి, ఇంటర్నెట్ వచ్చినప్పుడు పంపబడుతుంది.|तालाब के सेंसर माप भेजते हैं। आपको बस पानी की फ़ोटो लेनी है; वह इस फ़ोन में रहती है और इंटरनेट मिलने पर भेजी जाती है।
+intro2|See which pond needs you first. When there is no recent reading, the app says so.|எந்தக் குளத்தை முதலில் கவனிக்க வேண்டும் என்று காணுங்கள். சமீபத்திய அளவீடு இல்லையென்றால் செயலி அதைச் சொல்லும்.|ముందుగా ఏ చెరువును చూడాలో తెలుసుకోండి. ఇటీవలి కొలత లేకపోతే యాప్ అదే చెబుతుంది.|देखें कि किस तालाब पर पहले ध्यान देना है। हाल की माप न हो तो ऐप साफ़ बताता है।
+intro3|Ask questions by voice in your language. Answers use your pond's own records.|உங்கள் மொழியில் பேசிக் கேளுங்கள். பதில்கள் உங்கள் குளத்தின் பதிவுகளைக் கொண்டே தரப்படும்.|మీ భాషలో మాట్లాడి అడగండి. సమాధానాలు మీ చెరువు రికార్డుల నుండే వస్తాయి.|अपनी भाषा में बोलकर पूछें। जवाब आपके तालाब के रिकॉर्ड से ही आते हैं।
+listen|Listen|கேளுங்கள்|వినండి|सुनें
+stopListening|Stop|நிறுத்து|ఆపండి|रोकें
+roleTitle|Who are you?|நீங்கள் யார்?|మీరు ఎవరు?|आप कौन हैं?
+roleFarmer|Farmer|விவசாயி|రైతు|किसान
+roleFarmerHint|I look after my own ponds|என் குளங்களை நானே கவனிக்கிறேன்|నా చెరువులను నేనే చూసుకుంటాను|मैं अपने तालाब सँभालता हूँ
+roleOfficer|Extension officer|மீன்வள விரிவாக்க அலுவலர்|విస్తరణ అధికారి|विस्तार अधिकारी
+roleOfficerHint|I visit and advise farmers|விவசாயிகளைச் சந்தித்து ஆலோசனை தருகிறேன்|రైతులను సందర్శించి సలహా ఇస్తాను|मैं किसानों से मिलकर सलाह देता हूँ
+officerNote|Officer accounts are set up by your department. Sign in with the number they registered.|அலுவலர் கணக்குகளை உங்கள் துறை உருவாக்கும். அவர்கள் பதிவு செய்த எண்ணில் உள்நுழையுங்கள்.|అధికారి ఖాతాలను మీ శాఖ ఏర్పాటు చేస్తుంది. వారు నమోదు చేసిన నంబర్‌తో సైన్ ఇన్ చేయండి.|अधिकारी खाते आपका विभाग बनाता है। उनके दर्ज नंबर से साइन इन करें।
+phoneTitle|Sign in with your mobile number|உங்கள் மொபைல் எண்ணில் உள்நுழையுங்கள்|మీ మొబైల్ నంబర్‌తో సైన్ ఇన్ చేయండి|अपने मोबाइल नंबर से साइन इन करें
+phoneLabel|Mobile number|மொபைல் எண்|మొబైల్ నంబర్|मोबाइल नंबर
+phoneNote|We send a 6-digit code by SMS.|SMS மூலம் 6 இலக்கக் குறியீடு அனுப்புவோம்.|SMS ద్వారా 6 అంకెల కోడ్ పంపుతాము.|हम SMS से 6 अंकों का कोड भेजते हैं।
+phoneInvalid|Enter a 10-digit mobile number that starts with 6, 7, 8 or 9.|6, 7, 8 அல்லது 9-ல் தொடங்கும் 10 இலக்க எண்ணை உள்ளிடுங்கள்.|6, 7, 8 లేదా 9తో మొదలయ్యే 10 అంకెల నంబర్ నమోదు చేయండి.|6, 7, 8 या 9 से शुरू होने वाला 10 अंकों का नंबर डालें।
+sendCode|Send code|குறியீடு அனுப்பு|కోడ్ పంపండి|कोड भेजें
+codeTitle|Enter the code|குறியீட்டை உள்ளிடுங்கள்|కోడ్ నమోదు చేయండి|कोड डालें
+codeSentTo|Sent to {phone}|{phone} எண்ணுக்கு அனுப்பப்பட்டது|{phone}కు పంపబడింది|{phone} पर भेजा गया
+codeWrong|That code is not correct or has expired.|குறியீடு தவறு அல்லது காலாவதியாகிவிட்டது.|ఆ కోడ్ తప్పు లేదా గడువు ముగిసింది.|कोड गलत है या उसकी समय सीमा खत्म हो गई।
+verify|Sign in|உள்நுழை|సైన్ ఇన్|साइन इन करें
+resend|Send a new code|புதிய குறியீடு அனுப்பு|కొత్త కోడ్ పంపండి|नया कोड भेजें
+resendIn|New code in {n} s|{n} வினாடியில் புதிய குறியீடு|{n} సెకన్లలో కొత్త కోడ్|{n} सेकंड में नया कोड
+changeNumber|Change number|எண்ணை மாற்று|నంబర్ మార్చండి|नंबर बदलें
+demoCode|Demo server, no SMS sent. Code: {code}|டெமோ சர்வர்; SMS அனுப்பப்படவில்லை. குறியீடு: {code}|డెమో సర్వర్, SMS పంపలేదు. కోడ్: {code}|डेमो सर्वर, SMS नहीं भेजा गया। कोड: {code}
+sessionExpired|You were signed out. Sign in again; entries saved on this phone are still here.|நீங்கள் வெளியேற்றப்பட்டீர்கள். மீண்டும் உள்நுழையுங்கள்; இந்தப் போனில் சேமித்த பதிவுகள் அப்படியே உள்ளன.|మీరు సైన్ అవుట్ అయ్యారు. మళ్లీ సైన్ ఇన్ చేయండి; ఈ ఫోన్‌లోని నమోదులు అలాగే ఉన్నాయి.|आप साइन आउट हो गए। फिर साइन इन करें; इस फ़ोन में सहेजी जानकारी सुरक्षित है।
+failOffline|No connection. Check mobile data or Wi-Fi.|இணைப்பு இல்லை. மொபைல் டேட்டா அல்லது Wi-Fi-ஐச் சரிபாருங்கள்.|కనెక్షన్ లేదు. మొబైల్ డేటా లేదా Wi-Fi చూడండి.|कनेक्शन नहीं है। मोबाइल डेटा या Wi-Fi जाँचें।
+failServer|The server did not answer properly. Try again in a few minutes.|சர்வர் சரியாகப் பதிலளிக்கவில்லை. சில நிமிடங்களில் மீண்டும் முயலுங்கள்.|సర్వర్ సరిగా స్పందించలేదు. కొన్ని నిమిషాల్లో మళ్లీ ప్రయత్నించండి.|सर्वर ने ठीक से जवाब नहीं दिया। कुछ मिनट बाद कोशिश करें।
+failBusy|Too many tries. Wait a little, then try again.|பல முறை முயன்றுவிட்டீர்கள். சிறிது நேரம் கழித்து முயலுங்கள்.|చాలాసార్లు ప్రయత్నించారు. కొద్దిసేపు ఆగి ప్రయత్నించండి.|बहुत बार कोशिश हुई। थोड़ा रुककर फिर कोशिश करें।
+failForbidden|This account is not allowed to do that.|இந்தக் கணக்கிற்கு அனுமதி இல்லை.|ఈ ఖాతాకు అనుమతి లేదు.|इस खाते को इसकी अनुमति नहीं है।
+failConflict|Someone else changed this first.|வேறொருவர் இதை முன்பே மாற்றிவிட்டார்.|మరొకరు దీన్ని ముందే మార్చారు.|किसी और ने इसे पहले बदल दिया।
+failInvalid|The server did not accept these details.|சர்வர் இந்த விவரங்களை ஏற்கவில்லை.|సర్వర్ ఈ వివరాలను అంగీకరించలేదు.|सर्वर ने यह जानकारी स्वीकार नहीं की।
+failNotFound|This no longer exists.|இது இப்போது இல்லை.|ఇది ఇప్పుడు లేదు.|यह अब मौजूद नहीं है।
+profileTitle|About you|உங்களைப் பற்றி|మీ గురించి|आपके बारे में
+profileWhy|Your officer sees your name and village. District alerts depend on your district.|உங்கள் பெயரும் ஊரும் அலுவலருக்குத் தெரியும். மாவட்ட எச்சரிக்கைகள் உங்கள் மாவட்டத்தைப் பொறுத்தவை.|మీ పేరు, గ్రామం అధికారికి కనిపిస్తాయి. జిల్లా హెచ్చరికలు మీ జిల్లాపై ఆధారపడతాయి.|आपका नाम और गाँव अधिकारी को दिखता है। ज़िले की चेतावनियाँ आपके ज़िले पर निर्भर हैं।
+name|Name|பெயர்|పేరు|नाम
+village|Village|ஊர்|గ్రామం|गाँव
+district|District|மாவட்டம்|జిల్లా|ज़िला
+required|Fill this in.|இதை நிரப்பவும்.|దీన్ని నింపండి.|इसे भरें।
+restrictedTitle|This account cannot use the app|இந்தக் கணக்கால் செயலியைப் பயன்படுத்த முடியாது|ఈ ఖాతా యాప్‌ను వాడలేదు|यह खाता ऐप इस्तेमाल नहीं कर सकता
+restrictedBody|The app is for farmers and extension officers. Ask your department to check the role on your account.|இந்தச் செயலி விவசாயிகளுக்கும் விரிவாக்க அலுவலர்களுக்கும் உரியது. உங்கள் கணக்கின் பொறுப்பைச் சரிபார்க்கத் துறையிடம் கேளுங்கள்.|ఈ యాప్ రైతులు, విస్తరణ అధికారుల కోసం. మీ ఖాతా పాత్రను పరిశీలించమని మీ శాఖను అడగండి.|यह ऐप किसानों और विस्तार अधिकारियों के लिए है। अपने खाते की भूमिका जाँचने के लिए विभाग से कहें।
+statusGood|Good|நன்று|బాగుంది|अच्छा
+statusWatch|Watch|கவனம்|గమనించండి|ध्यान दें
+statusCritical|Act now|உடனே செயல்படு|వెంటనే చర్య|तुरंत करें
+statusUnknown|Not known|தெரியவில்லை|తెలియదు|पता नहीं
+statusGoodLine|Recent readings are within the limits.|சமீபத்திய அளவீடுகள் வரம்புக்குள் உள்ளன.|ఇటీవలి కొలతలు పరిమితుల్లో ఉన్నాయి.|हाल की माप सीमा के भीतर हैं।
+statusWatchLine|Something is near or past a limit. Check again soon.|ஒரு அளவீடு வரம்பை நெருங்குகிறது அல்லது தாண்டியுள்ளது. விரைவில் மீண்டும் பாருங்கள்.|ఒక కొలత పరిమితికి దగ్గరగా ఉంది లేదా దాటింది. త్వరలో మళ్లీ చూడండి.|कोई माप सीमा के पास है या उसे पार कर चुका है। जल्द फिर जाँचें।
+statusCriticalLine|Something is past a safe limit. Go to the pond now.|ஒரு அளவீடு பாதுகாப்பு வரம்பைத் தாண்டிவிட்டது. உடனே குளத்திற்குச் செல்லுங்கள்.|ఒక కొలత సురక్షిత పరిమితి దాటింది. వెంటనే చెరువుకు వెళ్లండి.|कोई माप सुरक्षित सीमा पार कर गई है। तुरंत तालाब पर जाएँ।
+statusUnknownLine|There is no recent sensor reading, so its condition is not known.|சமீபத்திய சென்சார் அளவீடு இல்லை; அதனால் நிலை தெரியவில்லை.|ఇటీవలి సెన్సార్ కొలత లేదు, అందుకే పరిస్థితి తెలియదు.|सेंसर की हाल की कोई माप नहीं है, इसलिए हालत पता नहीं है।
+oxygen|Oxygen|ஆக்சிஜன்|ఆక్సిజన్|ऑक्सीजन
+ph|pH|pH|pH|pH
+temperature|Water temperature|நீர் வெப்பநிலை|నీటి ఉష్ణోగ్రత|पानी का तापमान
+salinity|Salinity|உப்புத்தன்மை|ఉప్పదనం|खारापन
+ammonia|Ammonia|அம்மோனியா|అమ్మోనియా|अमोनिया
+turbidity|Turbidity|கலங்கல்|మడ్డితనం|गंदलापन
+limitLabel|Limit {value}|வரம்பு {value}|పరిమితి {value}|सीमा {value}
+oxygenBelowLimit|Below the {limit} mg/L limit for {species}. Run the aerators and do not feed.|{species} வகைக்கான {limit} mg/L வரம்பை விடக் குறைவு. ஏரேட்டரை இயக்குங்கள்; தீவனம் போடாதீர்கள்.|{species}కు {limit} mg/L పరిమితి కంటే తక్కువ. ఏరేటర్లు నడపండి, మేత వేయకండి.|{species} के लिए {limit} mg/L सीमा से कम। एरेटर चलाएँ और चारा न दें।
+justNow|just now|இப்போது|ఇప్పుడే|अभी
+minutesAgo|{n} min ago|{n} நிமிடம் முன்|{n} నిమిషాల క్రితం|{n} मिनट पहले
+hoursAgo|{n} h ago|{n} மணி நேரம் முன்|{n} గంటల క్రితం|{n} घंटे पहले
+daysAgo|{n} days ago|{n} நாள் முன்|{n} రోజుల క్రితం|{n} दिन पहले
+sourceManual|entered by hand|கையால் பதிவு|చేతితో నమోదు|हाथ से दर्ज
+sourceSensor|sensor|சென்சார்|సెన్సార్|सेंसर
+sourceImport|imported|இறக்குமதி|దిగుమతి|आयातित
+sourceSimulated|simulated|மாதிரி தரவு|నమూనా డేటా|नमूना डेटा
+simulatedBanner|Demo data, not measurements from a real pond|மாதிரி தரவு; உண்மையான குளத்தின் அளவீடு அல்ல|నమూనా డేటా, నిజమైన చెరువు కొలతలు కావు|नमूना डेटा, असली तालाब की माप नहीं
+offlineSince|Offline. Last updated {time}.|இணைப்பு இல்லை. கடைசியாகப் புதுப்பித்தது {time}.|ఆఫ్‌లైన్. చివరి నవీకరణ {time}.|ऑफ़लाइन। आखिरी अपडेट {time}।
+offlineNever|Offline. Nothing has been downloaded yet.|இணைப்பு இல்லை. இன்னும் எதுவும் பதிவிறக்கப்படவில்லை.|ఆఫ్‌లైన్. ఇంకా ఏదీ డౌన్‌లోడ్ కాలేదు.|ऑफ़लाइन। अभी कुछ भी डाउनलोड नहीं हुआ है।
+updatedAt|Updated {time}|புதுப்பித்தது {time}|నవీకరించబడింది {time}|अपडेट {time}
+updating|Updating…|புதுப்பிக்கிறது…|నవీకరిస్తోంది…|अपडेट हो रहा है…
+updateFailed|Could not update. It will try again.|புதுப்பிக்க முடியவில்லை. மீண்டும் முயலும்.|నవీకరించలేకపోయింది. మళ్లీ ప్రయత్నిస్తుంది.|अपडेट नहीं हो सका। फिर कोशिश होगी।
+waitingCount|{n} waiting to send|{n} அனுப்பக் காத்திருக்கிறது|{n} పంపడానికి వేచి ఉన్నాయి|{n} भेजना बाकी
+refusedCount|{n} not accepted|{n} ஏற்கப்படவில்லை|{n} అంగీకరించలేదు|{n} स्वीकार नहीं हुए
+waiting|Waiting to send|அனுப்பக் காத்திருக்கிறது|పంపడానికి వేచి ఉంది|भेजना बाकी
+refused|Not accepted|ஏற்கப்படவில்லை|అంగీకరించలేదు|स्वीकार नहीं हुआ
+greeting|Vanakkam, {name}|வணக்கம், {name}|నమస్కారం, {name}|नमस्ते, {name}
+otherPonds|Other ponds|மற்ற குளங்கள்|ఇతర చెరువులు|दूसरे तालाब
+tasksTitle|From your officer|உங்கள் அலுவலரிடமிருந்து|మీ అధికారి నుండి|आपके अधिकारी की ओर से
+markDone|Mark as done|முடிந்தது எனக் குறி|పూర్తయినట్లు గుర్తించండి|पूरा हुआ
+cannotDo|Cannot do this|இதைச் செய்ய இயலாது|ఇది చేయలేను|यह नहीं कर सकता
+adviceTitle|Advice for your district|உங்கள் மாவட்டத்திற்கான ஆலோசனை|మీ జిల్లాకు సలహా|आपके ज़िले के लिए सलाह
+noPonds|No pond yet|இன்னும் குளம் இல்லை|ఇంకా చెరువు లేదు|अभी कोई तालाब नहीं
+noPondsBody|Add your pond to see its sensor readings.|சென்சார் அளவீடுகளைக் காண உங்கள் குளத்தைச் சேர்க்கவும்.|సెన్సార్ కొలతలు చూడటానికి మీ చెరువును జోడించండి.|सेंसर की माप देखने के लिए अपना तालाब जोड़ें।
+noPondsOfficer|No ponds are assigned to you. Ask your department to set your district.|உங்களுக்குக் குளங்கள் ஒதுக்கப்படவில்லை. மாவட்டத்தை அமைக்கத் துறையிடம் கேளுங்கள்.|మీకు చెరువులు కేటాయించలేదు. మీ జిల్లాను ఏర్పాటు చేయమని శాఖను అడగండి.|आपको कोई तालाब नहीं सौंपा गया। विभाग से अपना ज़िला तय करने को कहें।
+addPond|Add pond|குளம் சேர்|చెరువు జోడించండి|तालाब जोड़ें
+pondName|Pond name|குளத்தின் பெயர்|చెరువు పేరు|तालाब का नाम
+species|Species|இனம்|జాతి|प्रजाति
+speciesVannamei|Vannamei shrimp|வனாமி இறால்|వనామీ రొయ్య|वनामी झींगा
+speciesTilapia|GIFT tilapia|கிஃப்ட் திலேப்பியா|గిఫ్ట్ తిలాపియా|गिफ्ट तिलापिया
+speciesMagur|Magur catfish|நாட்டுக் கெளுத்தி (மாகூர்)|మాగూర్|मांगुर
+areaHectares|Area in hectares|பரப்பு (ஹெக்டேர்)|విస్తీర్ణం (హెక్టార్లు)|क्षेत्रफल (हेक्टेयर)
+depthMeters|Depth in metres|ஆழம் (மீட்டர்)|లోతు (మీటర్లు)|गहराई (मीटर)
+checkPond|Photograph the water|தண்ணீரைப் படம் எடு|నీటి ఫోటో తీయండి|पानी की फ़ोटो लें
+readings|Latest readings|சமீபத்திய அளவீடுகள்|తాజా కొలతలు|ताज़ा माप
+notMeasured|Not measured|அளவிடவில்லை|కొలవలేదు|मापा नहीं गया
+oxygenChart|Oxygen over the last 3 days|கடந்த 3 நாட்களில் ஆக்சிஜன்|గత 3 రోజుల ఆక్సిజన్|पिछले 3 दिनों की ऑक्सीजन
+chartEmpty|No oxygen readings in the last 3 days.|கடந்த 3 நாட்களில் ஆக்சிஜன் அளவீடு இல்லை.|గత 3 రోజుల్లో ఆక్సిజన్ కొలతలు లేవు.|पिछले 3 दिनों में ऑक्सीजन की माप नहीं।
+forecastTitle|Lowest oxygen expected in the next 24 hours|அடுத்த 24 மணி நேரத்தில் எதிர்பார்க்கும் குறைந்த ஆக்சிஜன்|వచ్చే 24 గంటల్లో అంచనా కనిష్ఠ ఆక్సిజన్|अगले 24 घंटों में सबसे कम ऑक्सीजन का अनुमान
+forecastRange|{low} to {high} mg/L, around {time}|{low} முதல் {high} mg/L வரை, சுமார் {time}|{low} నుండి {high} mg/L, సుమారు {time}|{low} से {high} mg/L, करीब {time}
+forecastNote|An estimate from this pond's own past readings. It does not replace measuring.|இந்தக் குளத்தின் முந்தைய அளவீடுகளைக் கொண்ட மதிப்பீடு. நேரடி அளவீட்டுக்கு மாற்றல்ல.|ఈ చెరువు గత కొలతల ఆధారంగా అంచనా. కొలవడానికి ప్రత్యామ్నాయం కాదు.|इस तालाब की पिछली माप से बना अनुमान। यह मापने का विकल्प नहीं है।
+forecastNone|No forecast. It needs more oxygen readings, or a connection.|கணிப்பு இல்லை. கூடுதல் ஆக்சிஜன் அளவீடுகள் அல்லது இணைப்பு தேவை.|అంచనా లేదు. మరిన్ని ఆక్సిజన్ కొలతలు లేదా కనెక్షన్ కావాలి.|अनुमान नहीं है। और ऑक्सीजन माप या कनेक्शन चाहिए।
+riskTitle|Disease stress risk|நோய் அழுத்த அபாயம்|వ్యాధి ఒత్తిడి ప్రమాదం|रोग तनाव का जोखिम
+riskLow|Low|குறைவு|తక్కువ|कम
+riskMedium|Medium|நடுத்தரம்|మధ్యస్థం|मध्यम
+riskHigh|High|அதிகம்|ఎక్కువ|ज़्यादा
+riskNone|Cannot be estimated without recent readings.|சமீபத்திய அளவீடுகள் இல்லாமல் மதிப்பிட முடியாது.|ఇటీవలి కొలతలు లేకుండా అంచనా వేయలేము.|हाल की माप के बिना अनुमान नहीं लग सकता।
+riskNote|Worked out by the risk model on the server from the pond's readings.|குளத்தின் அளவீடுகளைக் கொண்டு சர்வரில் உள்ள ஆபத்து மாதிரி கணித்தது.|చెరువు కొలతల నుండి సర్వర్‌లోని ప్రమాద మోడల్ లెక్కించింది.|तालाब की माप से सर्वर के जोखिम मॉडल ने निकाला।
+feed7d|Feed, last 7 days|தீவனம், கடந்த 7 நாள்|మేత, గత 7 రోజులు|चारा, पिछले 7 दिन
+deaths7d|Deaths, last 7 days|இறப்பு, கடந்த 7 நாள்|మరణాలు, గత 7 రోజులు|मौतें, पिछले 7 दिन
+notRecorded|Not recorded|பதிவு இல்லை|నమోదు లేదు|दर्ज नहीं
+history|Records|பதிவுகள்|రికార్డులు|रिकॉर्ड
+historyEmpty|Nothing recorded yet.|இன்னும் பதிவு இல்லை.|ఇంకా ఏమీ నమోదు కాలేదు.|अभी कुछ दर्ज नहीं है।
+callFarmer|Call farmer|விவசாயியை அழை|రైతుకు కాల్ చేయండి|किसान को कॉल करें
+callFailed|This phone cannot place the call.|இந்தப் போனில் அழைக்க முடியவில்லை.|ఈ ఫోన్ కాల్ చేయలేదు.|यह फ़ोन कॉल नहीं कर सका।
+photoTitle|Water photo|தண்ணீர் படம்|నీటి ఫోటో|पानी की फ़ोटो
+choosePond|Which pond is it?|எந்தக் குளம்?|ఏ చెరువు?|कौन सा तालाब?
+pond|Pond|குளம்|చెరువు|तालाब
+sectionFeed|Feed|தீவனம்|మేత|चारा
+sectionDeaths|Deaths|இறப்பு|మరణాలు|मौतें
+tray|Check tray|தீவனத் தட்டு|చెక్ ట్రే|चेक ट्रे
+trayEmpty|Empty|காலி|ఖాళీ|खाली
+trayPartial|Some left|சிறிது மீதம்|కొంత మిగిలింది|कुछ बचा
+trayFull|Not eaten|உண்ணவில்லை|తినలేదు|नहीं खाया
+notes|Notes|குறிப்பு|గమనికలు|नोट
+takePhoto|Take photo|படம் எடு|ఫోటో తీయండి|फ़ोटो लें
+takeAgain|Take again|மீண்டும் எடு|మళ్లీ తీయండి|फिर से लें
+sendPhoto|Send photo|படத்தை அனுப்பு|ఫోటో పంపండి|फ़ोटो भेजें
+photoNote|The photo is kept next to the sensor readings of that moment, for you and your officer. The app does not judge the water from the photo.|படம் அந்த நேரத்தின் சென்சார் அளவீடுகளுடன் சேர்த்து வைக்கப்படும்; நீங்களும் உங்கள் அலுவலரும் பார்க்கலாம். படத்தை வைத்துச் செயலி தண்ணீரை மதிப்பிடாது.|ఆ సమయంలోని సెన్సార్ కొలతలతో పాటు ఫోటో ఉంచబడుతుంది; మీరు, మీ అధికారి చూడవచ్చు. ఫోటోను బట్టి యాప్ నీటిని అంచనా వేయదు.|फ़ोटो उस समय की सेंसर माप के साथ रखी जाती है; आप और आपके अधिकारी देख सकते हैं। ऐप फ़ोटो से पानी का आकलन नहीं करता।
+photosTitle|Water photos|தண்ணீர் படங்கள்|నీటి ఫోటోలు|पानी की फ़ोटो
+photosEmpty|No photos yet.|இன்னும் படங்கள் இல்லை.|ఇంకా ఫోటోలు లేవు.|अभी कोई फ़ोटो नहीं है।
+photosFailed|Sent photos could not be loaded. They need a connection.|அனுப்பிய படங்களைக் காட்ட முடியவில்லை. இணையம் தேவை.|పంపిన ఫోటోలు తెరవలేకపోయాం. ఇంటర్నెట్ కావాలి.|भेजी गई फ़ोटो नहीं खुलीं। इंटरनेट चाहिए।
+photoNoReadings|No sensor reading from that time.|அந்த நேரத்தில் சென்சார் அளவீடு இல்லை.|ఆ సమయంలో సెన్సార్ కొలత లేదు.|उस समय की कोई सेंसर माप नहीं है।
+photoFailed|The photo could not be opened.|படத்தைத் திறக்க முடியவில்லை.|ఫోటోను తెరవలేకపోయాం.|फ़ोटो नहीं खुल सकी।
+savedOnPhone|Saved on this phone. It is sent when there is a connection.|இந்தப் போனில் சேமிக்கப்பட்டது. இணைப்பு கிடைத்ததும் அனுப்பப்படும்.|ఈ ఫోన్‌లో సేవ్ అయింది. కనెక్షన్ ఉన్నప్పుడు పంపబడుతుంది.|इस फ़ोन में सहेजा गया। कनेक्शन मिलने पर भेजा जाएगा।
+outOfRange|Must be between {min} and {max}.|{min} முதல் {max} வரை இருக்க வேண்டும்.|{min} నుండి {max} మధ్య ఉండాలి.|{min} और {max} के बीच होना चाहिए।
+numberInvalid|Enter a number.|ஒரு எண்ணை உள்ளிடுங்கள்.|ఒక సంఖ్య నమోదు చేయండి.|एक संख्या डालें।
+askTitle|Aqua AI|Aqua AI|Aqua AI|Aqua AI
+askHint|Type a question|கேள்வியைத் தட்டச்சு செய்யுங்கள்|ప్రశ్న టైప్ చేయండి|सवाल लिखें
+askSend|Ask|கேள்|అడగండి|पूछें
+askTapToSpeak|Tap and speak|தொட்டுப் பேசுங்கள்|నొక్కి మాట్లాడండి|दबाकर बोलें
+listening|Listening…|கேட்கிறது…|వింటోంది…|सुन रहा है…
+thinking|Checking the records…|பதிவுகளைப் பார்க்கிறது…|రికార్డులు చూస్తోంది…|रिकॉर्ड देख रहा है…
+askOxygen|Is the oxygen safe tonight?|இன்றிரவு ஆக்சிஜன் போதுமா?|ఈ రాత్రి ఆక్సిజన్ సరిపోతుందా?|क्या आज रात ऑक्सीजन ठीक रहेगी?
+askFeed|How much should I feed today?|இன்று எவ்வளவு தீவனம் போடலாம்?|ఈ రోజు ఎంత మేత వేయాలి?|आज कितना चारा दूँ?
+askDeaths|Animals are dying. What should I do?|இறப்பு ஏற்படுகிறது. என்ன செய்வது?|జీవులు చనిపోతున్నాయి. ఏం చేయాలి?|जीव मर रहे हैं। क्या करूँ?
+askAmmonia|Is the ammonia too high?|அம்மோனியா அதிகமா?|అమ్మోనియా ఎక్కువగా ఉందా?|क्या अमोनिया ज़्यादा है?
+allPonds|General question|பொதுக் கேள்வி|సాధారణ ప్రశ్న|सामान्य सवाल
+fromRecords|From the pond's records|குளத்தின் பதிவுகளிலிருந்து|చెరువు రికార్డుల నుండి|तालाब के रिकॉर्ड से
+fromPhone|Answered on this phone, from saved records and the built-in guide|இந்தப் போனிலேயே, சேமித்த பதிவுகளும் உள்ளமைந்த வழிகாட்டியும் கொண்டு தரப்பட்டது|ఈ ఫోన్‌లోనే, సేవ్ చేసిన రికార్డులు, అంతర్గత గైడ్ నుండి|इसी फ़ोन पर, सहेजे रिकॉर्ड और अंदर की गाइड से
+fromNano|Worded by Gemini Nano on this phone|இந்தப் போனில் உள்ள Gemini Nano எழுதியது|ఈ ఫోన్‌లోని Gemini Nano రాసింది|इस फ़ोन के Gemini Nano ने लिखा
+fromAqua|Written by Aqua AI from the pond's records. It can be wrong.|குளத்தின் பதிவுகளைக் கொண்டு Aqua AI எழுதியது. தவறாக இருக்கலாம்.|చెరువు రికార్డుల నుండి Aqua AI రాసింది. తప్పు కావచ్చు.|तालाब के रिकॉर्ड से Aqua AI ने लिखा। गलत हो सकता है।
+missingData|Not measured: {list}|அளவிடவில்லை: {list}|కొలవలేదు: {list}|मापा नहीं गया: {list}
+contactOfficer|Speak to your extension officer about this.|இதைப் பற்றி உங்கள் விரிவாக்க அலுவலரிடம் பேசுங்கள்.|దీని గురించి మీ విస్తరణ అధికారితో మాట్లాడండి.|इस बारे में अपने विस्तार अधिकारी से बात करें।
+sttUnavailable|Voice input is not available for this language on this phone. Type your question.|இந்த மொழியில் குரல் உள்ளீடு இந்தப் போனில் இல்லை. கேள்வியைத் தட்டச்சு செய்யுங்கள்.|ఈ ఫోన్‌లో ఈ భాషకు వాయిస్ ఇన్‌పుట్ లేదు. ప్రశ్న టైప్ చేయండి.|इस फ़ोन पर इस भाषा में आवाज़ से लिखना उपलब्ध नहीं है। सवाल लिखें।
+micRefused|AquaVerse may not use the microphone. Allow it in the phone's settings, or type.|மைக்ரோஃபோனைப் பயன்படுத்த AquaVerse-க்கு அனுமதி இல்லை. போன் அமைப்புகளில் அனுமதியுங்கள், அல்லது தட்டச்சு செய்யுங்கள்.|మైక్రోఫోన్ వాడటానికి AquaVerse‌కు అనుమతి లేదు. ఫోన్ సెట్టింగ్‌లలో అనుమతించండి, లేదా టైప్ చేయండి.|AquaVerse को माइक्रोफ़ोन की अनुमति नहीं है। फ़ोन की सेटिंग में अनुमति दें, या लिखें।
+ttsUnavailable|This phone has no voice for this language. Install one in the phone's text-to-speech settings.|இந்த மொழிக்கான குரல் இந்தப் போனில் இல்லை. போனின் text-to-speech அமைப்பில் நிறுவுங்கள்.|ఈ భాషకు ఈ ఫోన్‌లో స్వరం లేదు. ఫోన్ text-to-speech సెట్టింగ్‌లలో ఇన్‌స్టాల్ చేయండి.|इस भाषा की आवाज़ इस फ़ोन में नहीं है। फ़ोन की text-to-speech सेटिंग में इंस्टॉल करें।
+cropDay|Day {n}|நாள் {n}|{n}వ రోజు|दिन {n}
+stockedOn|Stocked on {date}|இருப்பு செய்த நாள் {date}|{date}న వేశారు|{date} को डाला गया
+stockCount|Number stocked|இருப்பு எண்ணிக்கை|వేసిన సంఖ్య|डाली गई संख्या
+stockingDate|Stocking date|இருப்பு செய்த தேதி|వేసిన తేదీ|डालने की तारीख
+noCrop|No crop is running in this pond|இந்தக் குளத்தில் பயிர் இல்லை|ఈ చెరువులో పంట లేదు|इस तालाब में कोई फसल नहीं
+startCrop|Start a crop|பயிரைத் தொடங்கு|పంట ప్రారంభించండి|फसल शुरू करें
+feedRecorded|Feed recorded|பதிவான தீவனம்|నమోదైన మేత|दर्ज चारा
+deathsRecorded|Deaths recorded|பதிவான இறப்பு|నమోదైన మరణాలు|दर्ज मौतें
+last90days|Counts what this phone has: up to the last 90 days.|இந்தப் போனில் உள்ள பதிவுகள் மட்டும்: அதிகபட்சம் கடந்த 90 நாள்.|ఈ ఫోన్‌లో ఉన్నవి మాత్రమే: గరిష్ఠంగా గత 90 రోజులు.|केवल इस फ़ोन के रिकॉर्ड: अधिकतम पिछले 90 दिन।
+growthMissing|Weight, survival and harvest estimates need a sampled body weight, which is not recorded.|எடை, உயிர்வாழ்வு, அறுவடை மதிப்பீட்டுக்கு மாதிரி எடை தேவை; அது பதிவாகவில்லை.|బరువు, మనుగడ, పట్టుబడి అంచనాకు నమూనా బరువు కావాలి; అది నమోదు కాలేదు.|वज़न, जीवित दर और कटाई के अनुमान के लिए नमूना वज़न चाहिए, जो दर्ज नहीं है।
+alertsTitle|Alerts|எச்சரிக்கைகள்|హెచ్చరికలు|चेतावनियाँ
+noAlerts|No open alerts|திறந்த எச்சரிக்கை இல்லை|తెరిచి ఉన్న హెచ్చరికలు లేవు|कोई खुली चेतावनी नहीं
+noAlertsBody|Alerts come from readings. A pond that is not measured cannot raise one.|எச்சரிக்கைகள் அளவீடுகளிலிருந்து வருகின்றன. அளவிடாத குளத்திற்கு எச்சரிக்கை வராது.|హెచ్చరికలు కొలతల నుండి వస్తాయి. కొలవని చెరువుకు హెచ్చరిక రాదు.|चेतावनी माप से आती है। जो तालाब मापा नहीं गया, उसकी चेतावनी नहीं आएगी।
+acknowledge|I have seen this|பார்த்துவிட்டேன்|నేను చూశాను|मैंने देख लिया
+seen|Seen|பார்த்தது|చూశారు|देखा गया
+heldBack|Held back: {reason}|நிறுத்தி வைக்கப்பட்டது: {reason}|నిలిపివేయబడింది: {reason}|रोकी गई: {reason}
+alertOxygen|Low oxygen|குறைந்த ஆக்சிஜன்|తక్కువ ఆక్సిజన్|कम ऑक्सीजन
+alertAmmonia|High ammonia|அதிக அம்மோனியா|ఎక్కువ అమ్మోనియా|ज़्यादा अमोनिया
+alertPh|pH out of range|pH வரம்புக்கு வெளியே|pH పరిమితి దాటింది|pH सीमा से बाहर
+alertMeasured|Measured {value}, limit {limit}|அளவு {value}, வரம்பு {limit}|కొలత {value}, పరిమితి {limit}|माप {value}, सीमा {limit}
+notificationsTitle|Notifications|அறிவிப்புகள்|నోటిఫికేషన్లు|सूचनाएँ
+noNotifications|No notifications yet|இன்னும் அறிவிப்பு இல்லை|ఇంకా నోటిఫికేషన్లు లేవు|अभी कोई सूचना नहीं
+unsentTitle|Not sent yet|இன்னும் அனுப்பாதவை|ఇంకా పంపనివి|अभी नहीं भेजे
+unsentEmpty|Everything has been sent|அனைத்தும் அனுப்பப்பட்டது|అన్నీ పంపబడ్డాయి|सब भेज दिया गया
+sendAgain|Send again|மீண்டும் அனுப்பு|మళ్లీ పంపండి|फिर भेजें
+discard|Discard|நீக்கு|తొలగించండి|हटाएँ
+discardTitle|Discard this entry?|இந்தப் பதிவை நீக்கவா?|ఈ నమోదును తొలగించాలా?|यह जानकारी हटाएँ?
+discardBody|It is only on this phone. It cannot be brought back.|இது இந்தப் போனில் மட்டுமே உள்ளது. மீட்க முடியாது.|ఇది ఈ ఫోన్‌లోనే ఉంది. తిరిగి పొందలేరు.|यह केवल इस फ़ोन में है। वापस नहीं लाई जा सकती।
+kindLog|Water reading|நீர் அளவீடு|నీటి కొలత|पानी की माप
+kindFeeding|Feeding|தீவனப் பதிவு|మేత నమోదు|चारा
+kindMortality|Death count|இறப்புப் பதிவு|మరణాల లెక్క|मौतों की गिनती
+kindPond|New pond|புதிய குளம்|కొత్త చెరువు|नया तालाब
+kindCrop|New crop|புதிய பயிர்|కొత్త పంట|नई फसल
+kindVisit|Field visit|கள வருகை|క్షేత్ర సందర్శన|फील्ड दौरा
+kindTask|Task|பணி|పని|काम
+kindPhoto|Photo|படம்|ఫోటో|फ़ोटो
+settingsTitle|Settings|அமைப்புகள்|సెట్టింగ్‌లు|सेटिंग्स
+language|Language|மொழி|భాష|भाषा
+appearance|Appearance|தோற்றம்|రూపం|रूप
+themeSystem|Same as phone|போனைப் போல|ఫోన్ లాగే|फ़ोन जैसा
+themeLight|Light|ஒளி|లైట్|हल्का
+themeDark|Dark|இருள்|డార్క్|गहरा
+pushOn|Alerts reach this phone even when the app is closed.|செயலி மூடியிருந்தாலும் எச்சரிக்கைகள் வரும்.|యాప్ మూసి ఉన్నా హెచ్చరికలు వస్తాయి.|ऐप बंद होने पर भी चेतावनी आएगी।
+pushChecked|Checked about every 15 minutes while the app is closed. Instant alerts are not set up in this build.|செயலி மூடியிருக்கும்போது சுமார் 15 நிமிடத்திற்கு ஒருமுறை பார்க்கும். உடனடி எச்சரிக்கை இந்தப் பதிப்பில் அமைக்கப்படவில்லை.|యాప్ మూసి ఉన్నప్పుడు సుమారు 15 నిమిషాలకోసారి చూస్తుంది. తక్షణ హెచ్చరికలు ఈ బిల్డ్‌లో లేవు.|ऐप बंद होने पर करीब हर 15 मिनट में जाँच होती है। तुरंत चेतावनी इस बिल्ड में नहीं है।
+pushDenied|Off. Alerts will not appear on this phone.|அணைக்கப்பட்டுள்ளது. இந்தப் போனில் எச்சரிக்கைகள் காட்டப்படாது.|ఆఫ్. ఈ ఫోన్‌లో హెచ్చరికలు కనిపించవు.|बंद है। इस फ़ोन पर चेतावनी नहीं दिखेगी।
+allowNotifications|Allow notifications|அறிவிப்புகளை அனுமதி|నోటిఫికేషన్లను అనుమతించండి|सूचनाओं की अनुमति दें
+onDeviceAi|AI on this phone|இந்தப் போனில் AI|ఈ ఫోన్‌లో AI|इस फ़ोन पर AI
+aiDownloadable|Gemini Nano can be downloaded for offline answers. Use Wi-Fi.|ஆஃப்லைன் பதில்களுக்கு Gemini Nano-வைப் பதிவிறக்கலாம். Wi-Fi பயன்படுத்துங்கள்.|ఆఫ్‌లైన్ సమాధానాలకు Gemini Nano డౌన్‌లోడ్ చేయవచ్చు. Wi-Fi వాడండి.|ऑफ़लाइन जवाबों के लिए Gemini Nano डाउनलोड कर सकते हैं। Wi-Fi इस्तेमाल करें।
+aiDownloading|Gemini Nano is downloading.|Gemini Nano பதிவிறங்குகிறது.|Gemini Nano డౌన్‌లోడ్ అవుతోంది.|Gemini Nano डाउनलोड हो रहा है।
+aiUnavailable|This phone does not support Gemini Nano. Offline answers use the built-in guide.|இந்தப் போன் Gemini Nano-வை ஆதரிக்காது. ஆஃப்லைன் பதில்கள் உள்ளமைந்த வழிகாட்டியிலிருந்து வரும்.|ఈ ఫోన్ Gemini Nanoకు మద్దతు ఇవ్వదు. ఆఫ్‌లైన్ సమాధానాలు అంతర్గత గైడ్ నుండి వస్తాయి.|यह फ़ोन Gemini Nano नहीं चलाता। ऑफ़लाइन जवाब अंदर की गाइड से आते हैं।
+download|Download|பதிவிறக்கு|డౌన్‌లోడ్|डाउनलोड
+signOut|Sign out|வெளியேறு|సైన్ అవుట్|साइन आउट
+signOutTitle|Sign out?|வெளியேறவா?|సైన్ అవుట్ చేయాలా?|साइन आउट करें?
+signOutBody|Farm data is removed from this phone. You need a new code to sign in.|பண்ணைத் தரவு இந்தப் போனிலிருந்து நீக்கப்படும். மீண்டும் உள்நுழையப் புதிய குறியீடு தேவை.|పొలం డేటా ఈ ఫోన్ నుండి తీసివేయబడుతుంది. మళ్లీ సైన్ ఇన్‌కు కొత్త కోడ్ కావాలి.|फार्म का डेटा इस फ़ोन से हट जाएगा। फिर साइन इन के लिए नया कोड चाहिए।
+signOutUnsent|{n} entries are not sent yet. They stay on this phone until you sign in again.|{n} பதிவுகள் இன்னும் அனுப்பப்படவில்லை. மீண்டும் உள்நுழையும் வரை இந்தப் போனில் இருக்கும்.|{n} నమోదులు ఇంకా పంపలేదు. మళ్లీ సైన్ ఇన్ చేసేవరకు ఈ ఫోన్‌లోనే ఉంటాయి.|{n} जानकारियाँ अभी नहीं भेजी गईं। दोबारा साइन इन करने तक इसी फ़ोन में रहेंगी।
+helpTitle|Pond guide|குள வழிகாட்டி|చెరువు గైడ్|तालाब गाइड
+helpNote|Works without a connection. General guidance; your officer knows your pond.|இணையம் இல்லாமலும் இயங்கும். இது பொது வழிகாட்டுதல்; உங்கள் குளத்தை அலுவலர் அறிவார்.|ఇంటర్నెట్ లేకున్నా పనిచేస్తుంది. ఇది సాధారణ మార్గదర్శకం; మీ చెరువు మీ అధికారికి తెలుసు.|बिना इंटरनेट चलता है। यह सामान्य मार्गदर्शन है; आपका अधिकारी आपके तालाब को जानता है।
+guideOxygenTitle|Oxygen is low|ஆக்சிஜன் குறைவு|ఆక్సిజన్ తక్కువ|ऑक्सीजन कम है
+guideOxygen|Run every aerator at once. Stop feeding until oxygen recovers. Oxygen is lowest just before sunrise, so look at the reading then. Animals gasping at the surface or crowding the edge is an emergency.|எல்லா ஏரேட்டர்களையும் உடனே இயக்குங்கள். ஆக்சிஜன் சீராகும் வரை தீவனத்தை நிறுத்துங்கள். சூரிய உதயத்திற்கு முன் ஆக்சிஜன் மிகக் குறைவாக இருக்கும்; அப்போது அளவீட்டைப் பாருங்கள். மேற்பரப்பில் மூச்சுத் திணறுவதும் கரையோரம் கூடுவதும் அவசர நிலை.|అన్ని ఏరేటర్లను వెంటనే నడపండి. ఆక్సిజన్ కోలుకునే వరకు మేత ఆపండి. సూర్యోదయానికి ముందు ఆక్సిజన్ అతి తక్కువగా ఉంటుంది; అప్పుడు కొలతను చూడండి. ఉపరితలంపై ఊపిరాడకపోవడం, గట్టు వద్ద గుమిగూడడం అత్యవసర పరిస్థితి.|सभी एरेटर तुरंत चलाएँ। ऑक्सीजन सुधरने तक चारा रोक दें। सूर्योदय से ठीक पहले ऑक्सीजन सबसे कम होती है, तब माप देखें। सतह पर हाँफना या किनारे भीड़ लगाना आपात स्थिति है।
+guideAmmoniaTitle|Ammonia is high|அம்மோனியா அதிகம்|అమ్మోనియా ఎక్కువ|अमोनिया ज़्यादा है
+guideAmmonia|Cut feed, since uneaten feed becomes ammonia. Keep aerating. Ammonia is more harmful when pH and temperature are high. Ask your officer before a large water exchange.|தீவனத்தைக் குறைக்கவும்; உண்ணாத தீவனம் அம்மோனியாவாக மாறும். ஏரேட்டரைத் தொடர்ந்து இயக்குங்கள். pH, வெப்பநிலை உயரும்போது அம்மோனியா அதிகத் தீங்கு செய்யும். அதிக நீர் மாற்றத்திற்கு முன் அலுவலரிடம் கேளுங்கள்.|మేత తగ్గించండి; తినని మేత అమ్మోనియాగా మారుతుంది. ఏరేటర్ నడుపుతూ ఉండండి. pH, ఉష్ణోగ్రత ఎక్కువైతే అమ్మోనియా మరింత హానికరం. ఎక్కువ నీరు మార్చే ముందు అధికారిని అడగండి.|चारा घटाएँ, क्योंकि बचा चारा अमोनिया बनता है। एरेटर चलाते रहें। pH और तापमान ज़्यादा होने पर अमोनिया अधिक नुकसान करता है। ज़्यादा पानी बदलने से पहले अधिकारी से पूछें।
+guideFeedTitle|How much to feed|எவ்வளவு தீவனம்|ఎంత మేత|कितना चारा
+guideFeed|Let the check tray decide. An empty tray means the amount can go up a little; feed left on the tray means reduce it. Do not feed when oxygen is low or during heavy rain. An exact amount needs a sampled body weight.|தீவனத் தட்டைப் பார்த்து முடிவு செய்யுங்கள். தட்டு காலியாக இருந்தால் சிறிது கூட்டலாம்; மீதமிருந்தால் குறைக்கவும். ஆக்சிஜன் குறைவாக இருக்கும்போதும் கனமழையிலும் தீவனம் போடாதீர்கள். சரியான அளவுக்கு மாதிரி எடை தேவை.|చెక్ ట్రే చూసి నిర్ణయించండి. ట్రే ఖాళీగా ఉంటే కొద్దిగా పెంచవచ్చు; మిగిలితే తగ్గించండి. ఆక్సిజన్ తక్కువగా ఉన్నప్పుడు, భారీ వర్షంలో మేత వేయకండి. కచ్చితమైన పరిమాణానికి నమూనా బరువు కావాలి.|चेक ट्रे देखकर तय करें। ट्रे खाली हो तो थोड़ा बढ़ा सकते हैं; चारा बचे तो घटाएँ। ऑक्सीजन कम हो या तेज़ बारिश हो तो चारा न दें। सही मात्रा के लिए नमूना वज़न चाहिए।
+guideDeathsTitle|Animals are dying|இறப்பு ஏற்படுகிறது|జీవులు చనిపోతున్నాయి|जीव मर रहे हैं
+guideDeaths|Look at the oxygen reading first. Count and remove the dead. Do not move water, nets or animals to another pond. Keep a few fresh dead ones on ice for a lab test, and call your officer the same day.|முதலில் ஆக்சிஜன் அளவீட்டைப் பாருங்கள். இறந்தவற்றை எண்ணி அகற்றுங்கள். நீர், வலை, உயிரினங்களை வேறு குளத்திற்கு மாற்றாதீர்கள். ஆய்வகச் சோதனைக்குச் சிலவற்றைப் பனிக்கட்டியில் வைத்து, அன்றே அலுவலரை அழையுங்கள்.|ముందుగా ఆక్సిజన్ కొలతను చూడండి. చనిపోయిన వాటిని లెక్కించి, తొలగించండి. నీరు, వలలు, జీవులను మరో చెరువుకు మార్చకండి. ల్యాబ్ పరీక్షకు కొన్నింటిని మంచులో ఉంచి, అదే రోజు అధికారికి కాల్ చేయండి.|पहले ऑक्सीजन की माप देखें। मरे जीव गिनें और हटाएँ। पानी, जाल या जीव दूसरे तालाब में न ले जाएँ। लैब जाँच के लिए कुछ ताज़े नमूने बर्फ पर रखें और उसी दिन अधिकारी को बुलाएँ।
+guideWaterTitle|pH, salinity and rain|pH, உப்புத்தன்மை, மழை|pH, ఉప్పదనం, వర్షం|pH, खारापन और बारिश
+guideWater|Look at the pH in the early morning and again in the afternoon; a big swing stresses the animals. Heavy rain lowers salinity, pH and temperature quickly, so look at the readings after rain and keep the aerators on.|pH-ஐ அதிகாலையிலும் பிற்பகலிலும் பாருங்கள்; பெரிய மாற்றம் உயிரினங்களுக்கு அழுத்தம் தரும். கனமழை உப்புத்தன்மை, pH, வெப்பநிலையை விரைவாகக் குறைக்கும்; மழைக்குப் பின் அளவீடுகளைப் பார்த்து ஏரேட்டரை இயக்கத்தில் வையுங்கள்.|pHను తెల్లవారుజామున, మళ్లీ మధ్యాహ్నం చూడండి; పెద్ద మార్పు జీవులకు ఒత్తిడి. భారీ వర్షం ఉప్పదనం, pH, ఉష్ణోగ్రతను త్వరగా తగ్గిస్తుంది; వర్షం తర్వాత కొలతలు చూసి ఏరేటర్లు నడపండి.|pH सुबह-सुबह और फिर दोपहर बाद देखें; बड़ा अंतर जीवों पर दबाव डालता है। तेज़ बारिश खारापन, pH और तापमान जल्दी घटाती है, इसलिए बारिश के बाद माप देखें और एरेटर चालू रखें।
+guideHarvestTitle|When to harvest|எப்போது அறுவடை|ఎప్పుడు పట్టుబడి|कटाई कब करें
+guideHarvest|Decide from a sampled body weight, the buyer's price for that size and the animals' health. This app has no market prices. Ask your officer to help with sampling.|மாதிரி எடை, அந்த அளவுக்கு வாங்குபவர் தரும் விலை, உயிரினங்களின் நலம் ஆகியவற்றைக் கொண்டு முடிவு செய்யுங்கள். இந்தச் செயலியில் சந்தை விலை இல்லை. மாதிரி எடுக்க அலுவலரின் உதவியைக் கேளுங்கள்.|నమూనా బరువు, ఆ పరిమాణానికి కొనుగోలుదారు ధర, జీవుల ఆరోగ్యం చూసి నిర్ణయించండి. ఈ యాప్‌లో మార్కెట్ ధరలు లేవు. నమూనా తీయడానికి అధికారి సహాయం అడగండి.|नमूना वज़न, उस आकार पर खरीदार का दाम और जीवों की सेहत देखकर तय करें। इस ऐप में बाज़ार भाव नहीं हैं। नमूना लेने में अधिकारी की मदद लें।
+guideTreatmentTitle|Medicines and chemicals|மருந்துகளும் இரசாயனங்களும்|మందులు, రసాయనాలు|दवाएँ और रसायन
+guideTreatment|The app does not advise medicines or doses. A wrong one can kill the crop or make it unsellable. Ask your extension officer or a fish health lab.|மருந்து அல்லது அளவை இந்தச் செயலி பரிந்துரைக்காது. தவறான மருந்து பயிரை அழிக்கும் அல்லது விற்க முடியாமல் செய்யும். விரிவாக்க அலுவலரிடம் அல்லது மீன் நல ஆய்வகத்திடம் கேளுங்கள்.|ఈ యాప్ మందులు లేదా మోతాదులు సూచించదు. తప్పు మందు పంటను చంపవచ్చు లేదా అమ్మలేనిదిగా చేయవచ్చు. విస్తరణ అధికారిని లేదా చేపల ఆరోగ్య ల్యాబ్‌ను అడగండి.|ऐप दवा या खुराक नहीं बताता। गलत दवा फसल मार सकती है या बेचने लायक नहीं छोड़ती। विस्तार अधिकारी या मछली स्वास्थ्य लैब से पूछें।
+localReading|{pond}: {name} {value}, {time}.|{pond}: {name} {value}, {time}.|{pond}: {name} {value}, {time}.|{pond}: {name} {value}, {time}।
+localStale|That reading is too old to describe the pond now. Check that the sensor is working.|இந்த அளவீடு பழையது; இப்போதைய நிலையைக் காட்டாது. சென்சார் இயங்குகிறதா என்று பாருங்கள்.|ఈ కొలత పాతది; ఇప్పటి పరిస్థితిని చూపదు. సెన్సార్ పనిచేస్తోందో చూడండి.|यह माप पुरानी है; अभी की हालत नहीं बताती। देखें कि सेंसर चल रहा है।
+overviewNeeds|Needs attention first|முதலில் கவனிக்க வேண்டியவை|ముందుగా చూడాల్సినవి|पहले ध्यान दें
+overviewCalm|No pond is past or near a limit in the readings you have.|உள்ள அளவீடுகளின்படி எந்தக் குளமும் வரம்பை நெருங்கவில்லை.|ఉన్న కొలతల ప్రకారం ఏ చెరువూ పరిమితికి దగ్గరగా లేదు.|मौजूद माप के अनुसार कोई तालाब सीमा के पास नहीं है।
+countFarmers|Farmers|விவசாயிகள்|రైతులు|किसान
+countPonds|Ponds|குளங்கள்|చెరువులు|तालाब
+countVisitsToday|Visits today|இன்றைய வருகைகள்|ఈ రోజు సందర్శనలు|आज के दौरे
+countOverdue|Overdue visits|தாமதமான வருகைகள்|ఆలస్యమైన సందర్శనలు|बकाया दौरे
+countTasks|Open tasks|நிலுவைப் பணிகள்|పెండింగ్ పనులు|बाकी काम
+searchFarms|Search farmer, pond or village|விவசாயி, குளம் அல்லது ஊரைத் தேடு|రైతు, చెరువు లేదా గ్రామం వెతకండి|किसान, तालाब या गाँव खोजें
+noMatches|Nothing matches that search.|பொருந்துவது எதுவும் இல்லை.|సరిపోయేవి లేవు.|कोई मेल नहीं मिला।
+triageNote|Most urgent first. Ponds without a recent reading come before ponds known to be good.|மிக அவசரமானவை முதலில். சமீபத்திய அளவீடு இல்லாதவை, நன்றாக உள்ளவற்றுக்கு முன் வரும்.|అత్యవసరమైనవి ముందు. ఇటీవలి కొలత లేనివి బాగున్న వాటికంటే ముందు వస్తాయి.|सबसे ज़रूरी पहले। बिना हाल की माप वाले तालाब, अच्छे तालाबों से पहले आते हैं।
+planVisit|Plan visit|வருகை திட்டமிடு|సందర్శన ప్లాన్ చేయండి|दौरा तय करें
+visitWhen|Date and time|தேதியும் நேரமும்|తేదీ, సమయం|तारीख और समय
+visitPurpose|Purpose|நோக்கம்|ఉద్దేశం|उद्देश्य
+visitPlanned|Planned|திட்டமிட்டது|ప్లాన్ చేసింది|तय
+visitOverdue|Overdue|தாமதம்|ఆలస్యం|बकाया
+visitCompleted|Completed|முடிந்தது|పూర్తయింది|पूरा
+visitCancelled|Cancelled|ரத்து|రద్దు|रद्द
+completeVisit|Complete visit|வருகையை முடி|సందర్శన పూర్తి చేయండి|दौरा पूरा करें
+cancelVisit|Cancel visit|வருகையை ரத்து செய்|సందర్శన రద్దు చేయండి|दौरा रद्द करें
+observations|What you saw|நீங்கள் கண்டது|మీరు చూసింది|आपने क्या देखा
+recommendations|What you advised|நீங்கள் கூறிய ஆலோசனை|మీరు ఇచ్చిన సలహా|आपने क्या सलाह दी
+followUp|Follow-up date|அடுத்த வருகைத் தேதி|తదుపరి తేదీ|अगली तारीख
+noVisits|No visits planned|திட்டமிட்ட வருகை இல்லை|ప్లాన్ చేసిన సందర్శనలు లేవు|कोई दौरा तय नहीं
+noVisitsBody|Plan one from a pond's page.|குளத்தின் பக்கத்திலிருந்து திட்டமிடுங்கள்.|చెరువు పేజీ నుండి ప్లాన్ చేయండి.|तालाब के पेज से तय करें।
+giveTask|Give a task|பணி கொடு|పని ఇవ్వండి|काम दें
+taskKind|Type|வகை|రకం|प्रकार
+taskAeration|Aeration|காற்றூட்டல்|గాలి నింపడం|एरेशन
+taskFeeding|Feeding|தீவனம்|మేత|चारा
+taskWater|Water exchange|நீர் மாற்றம்|నీటి మార్పిడి|पानी बदलना
+taskSampling|Sampling|மாதிரி எடுத்தல்|నమూనా సేకరణ|नमूना लेना
+taskOther|Other|மற்றவை|ఇతర|अन्य
+instructions|What the farmer should do|விவசாயி செய்ய வேண்டியது|రైతు చేయాల్సింది|किसान को क्या करना है
+dueBy|Due by {date}|{date}-க்குள்|{date} లోపు|{date} तक
+taskOpen|Open|நிலுவை|పెండింగ్|बाकी
+taskDone|Done|முடிந்தது|పూర్తయింది|पूरा
+taskDeclined|Could not be done|செய்ய இயலவில்லை|చేయలేకపోయారు|नहीं हो सका
+tasksForPond|Tasks for this pond|இந்தக் குளத்திற்கான பணிகள்|ఈ చెరువుకు పనులు|इस तालाब के काम
+version|Version {version}|பதிப்பு {version}|వెర్షన్ {version}|संस्करण {version}
+aiAvailable|Gemini Nano is ready. It words offline answers in English.|Gemini Nano தயார். ஆங்கிலத்தில் ஆஃப்லைன் பதில்களை எழுதும்.|Gemini Nano సిద్ధం. ఆఫ్‌లైన్ సమాధానాలను ఇంగ్లీషులో రాస్తుంది.|Gemini Nano तैयार है। ऑफ़लाइन जवाब अंग्रेज़ी में लिखता है।
+alertRight|Was this alert right?|இந்த எச்சரிக்கை சரியா?|ఈ హెచ్చరిక సరైనదేనా?|क्या यह चेतावनी सही थी?
+thanks|Noted. It helps improve the alerts.|குறித்துக்கொண்டோம். எச்சரிக்கைகளை மேம்படுத்த உதவும்.|నమోదు చేశాం. హెచ్చరికలు మెరుగవడానికి సహాయపడుతుంది.|दर्ज किया। इससे चेतावनियाँ बेहतर होंगी।
+finishCrop|Crop is harvested|பயிர் அறுவடை முடிந்தது|పంట పట్టుబడి అయింది|फसल कट गई
+finishCropTitle|End this crop?|இந்தப் பயிரை முடிக்கவா?|ఈ పంటను ముగించాలా?|यह फसल खत्म करें?
+finishCropBody|Its records are kept. You can start a new crop in this pond afterwards.|இதன் பதிவுகள் பாதுகாக்கப்படும். பிறகு இந்தக் குளத்தில் புதிய பயிரைத் தொடங்கலாம்.|దీని రికార్డులు ఉంటాయి. తర్వాత ఈ చెరువులో కొత్త పంట ప్రారంభించవచ్చు.|इसके रिकॉर्ड रहेंगे। बाद में इस तालाब में नई फसल शुरू कर सकते हैं।
+clear|Clear|அழி|తొలగించండి|हटाएँ
+openAlerts|Open alerts: {n}|திறந்த எச்சரிக்கைகள்: {n}|తెరిచి ఉన్న హెచ్చరికలు: {n}|खुली चेतावनियाँ: {n}
+legacyCount|{n} from the earlier version, not sent|முந்தைய பதிப்பிலிருந்து {n}, அனுப்பப்படவில்லை|మునుపటి వెర్షన్ నుండి {n}, పంపలేదు|पुराने संस्करण से {n}, नहीं भेजी गईं
+legacyLeft|Entries from the earlier version of this app that were not sent: {n}. They are for ponds that are not in this account. They are still on this phone.|இந்தச் செயலியின் முந்தைய பதிப்பிலிருந்து அனுப்பப்படாத பதிவுகள்: {n}. அவை இந்தக் கணக்கில் இல்லாத குளங்களுக்கானவை. அவை இன்னும் இந்தப் போனில் உள்ளன.|ఈ యాప్ మునుపటి వెర్షన్‌లో పంపని నమోదులు: {n}. అవి ఈ ఖాతాలో లేని చెరువులవి. అవి ఇంకా ఈ ఫోన్‌లో ఉన్నాయి.|इस ऐप के पुराने संस्करण की बिना भेजी जानकारियाँ: {n}. वे उन तालाबों की हैं जो इस खाते में नहीं हैं। वे अभी भी इस फ़ोन में हैं।
+widgetName|My pond|என் குளம்|నా చెరువు|मेरा तालाब
+widgetDescription|Oxygen and condition of your pond|உங்கள் குளத்தின் ஆக்சிஜனும் நிலையும்|మీ చెరువు ఆక్సిజన్ మరియు పరిస్థితి|आपके तालाब की ऑक्सीजन और हालत
+widgetEmpty|Open AquaVerse to see your pond here.|உங்கள் குளத்தை இங்கே காண AquaVerse-ஐத் திறக்கவும்.|మీ చెరువును ఇక్కడ చూడటానికి AquaVerse తెరవండి.|अपना तालाब यहाँ देखने के लिए AquaVerse खोलें।
+widgetAdd|Show my pond on the home screen|என் குளத்தை முகப்புத் திரையில் காட்டு|నా చెరువును హోమ్ స్క్రీన్‌పై చూపించు|मेरा तालाब होम स्क्रीन पर दिखाएँ
+widgetAddBody|Oxygen and condition, without opening the app|செயலியைத் திறக்காமலே ஆக்சிஜனும் நிலையும்|యాప్ తెరవకుండానే ఆక్సిజన్, పరిస్థితి|ऐप खोले बिना ऑक्सीजन और हालत
+batteryTitle|Alerts may come late|எச்சரிக்கைகள் தாமதமாக வரலாம்|హెచ్చరికలు ఆలస్యంగా రావచ్చు|चेतावनी देर से आ सकती है
+batteryBody|The battery saver can hold them back. Tap here, open Battery, and allow background activity.|பேட்டரி சேமிப்பு அவற்றைத் தாமதிக்கலாம். இங்கே தட்டி, பேட்டரி பகுதியில் பின்னணிச் செயல்பாட்டை அனுமதியுங்கள்.|బ్యాటరీ సేవర్ వాటిని ఆపవచ్చు. ఇక్కడ నొక్కి, బ్యాటరీలో బ్యాక్‌గ్రౌండ్ యాక్టివిటీని అనుమతించండి.|बैटरी सेवर इन्हें रोक सकता है। यहाँ दबाएँ, बैटरी खोलें और बैकग्राउंड गतिविधि की अनुमति दें।
+widgetOxygenLow|Below {limit} mg/L. Run the aerators; do not feed.|{limit} mg/L-ஐ விடக் குறைவு. ஏரேட்டரை இயக்குங்கள்; தீவனம் போடாதீர்கள்.|{limit} mg/L కంటే తక్కువ. ఏరేటర్లు నడపండి; మేత వేయకండి.|{limit} mg/L से कम। एरेटर चलाएँ; चारा न दें।
+widgetTemperature|Water|நீர்|నీరు|पानी

@@ -1,95 +1,62 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-/// Handles secure storage of authentication tokens
+import '../models/models.dart';
+
+class StoredSession {
+  const StoredSession({required this.accessToken, required this.refreshToken, this.profile});
+
+  final String accessToken;
+  final String refreshToken;
+  final UserProfile? profile;
+}
+
+/// The signed-in session, in the Android Keystore-backed store.
+///
+/// Background sync runs in its own isolate, so this always reads through and
+/// never caches a token that the other isolate may have replaced.
 class SecureTokenStorage {
-  static const String _accessTokenKey = 'aquaverse_access_token';
-  static const String _refreshTokenKey = 'aquaverse_refresh_token';
-  static const String _tokenExpireTimeKey = 'aquaverse_token_expire_time';
-  static const String _userRoleKey = 'aquaverse_user_role';
+  const SecureTokenStorage(this._storage);
 
-  final FlutterSecureStorage secureStorage;
-  final SharedPreferences preferences;
+  static const _tokensKey = 'aquaverse_session_tokens';
+  static const _profileKey = 'aquaverse_session_profile';
 
-  SecureTokenStorage({
-    required this.secureStorage,
-    required this.preferences,
-  });
+  final FlutterSecureStorage _storage;
 
-  /// Save access and refresh tokens
-  Future<void> saveTokens({
-    required String accessToken,
-    required String refreshToken,
-    int? expiresInSeconds,
-    String? role,
-  }) async {
-    await secureStorage.write(
-      key: _accessTokenKey,
-      value: accessToken,
-    );
-    await secureStorage.write(
-      key: 'auth_token',
-      value: accessToken,
-    );
-    await secureStorage.write(
-      key: _refreshTokenKey,
-      value: refreshToken,
-    );
-
-    if (role != null) {
-      await secureStorage.write(
-        key: _userRoleKey,
-        value: role,
+  Future<StoredSession?> read() async {
+    try {
+      final raw = await _storage.read(key: _tokensKey);
+      if (raw == null) return null;
+      final tokens = jsonDecode(raw) as Map<String, dynamic>;
+      final profile = await _storage.read(key: _profileKey);
+      return StoredSession(
+        accessToken: tokens['access'] as String,
+        refreshToken: tokens['refresh'] as String,
+        profile: profile == null
+            ? null
+            : UserProfile.fromJson(jsonDecode(profile) as Map<String, dynamic>),
       );
-    }
-
-    // Store expiration time if provided
-    if (expiresInSeconds != null) {
-      final expirationTime = DateTime.now()
-          .add(Duration(seconds: expiresInSeconds))
-          .millisecondsSinceEpoch;
-      await preferences.setInt(_tokenExpireTimeKey, expirationTime);
+    } on PlatformException {
+      // The keystore key is gone (for example after a device restore), so what
+      // is stored can never be decrypted again.
+      await clear();
+      return null;
     }
   }
 
-  /// Get the access token
-  Future<String?> getAccessToken() async {
-    final token = await secureStorage.read(key: _accessTokenKey);
-    if (token != null && token.isNotEmpty) return token;
-    return await secureStorage.read(key: 'auth_token');
-  }
+  /// One write, so the pair can never be half updated.
+  Future<void> saveTokens(SessionTokens tokens) => _storage.write(
+        key: _tokensKey,
+        value: jsonEncode({'access': tokens.accessToken, 'refresh': tokens.refreshToken}),
+      );
 
-  /// Get the refresh token
-  Future<String?> getRefreshToken() async {
-    return await secureStorage.read(key: _refreshTokenKey);
-  }
+  Future<void> saveProfile(UserProfile profile) =>
+      _storage.write(key: _profileKey, value: jsonEncode(profile));
 
-  /// Get the verified user role
-  Future<String?> getUserRole() async {
-    return await secureStorage.read(key: _userRoleKey);
-  }
-
-  /// Check if access token is expired
-  Future<bool> isAccessTokenExpired() async {
-    final expirationTime = preferences.getInt(_tokenExpireTimeKey);
-    if (expirationTime == null) {
-      return false; // No expiration time set, assume not expired
-    }
-    return DateTime.now().millisecondsSinceEpoch > expirationTime;
-  }
-
-  /// Clear all tokens
-  Future<void> clearTokens() async {
-    await secureStorage.delete(key: _accessTokenKey);
-    await secureStorage.delete(key: _refreshTokenKey);
-    await secureStorage.delete(key: 'auth_token');
-    await secureStorage.delete(key: _userRoleKey);
-    await preferences.remove(_tokenExpireTimeKey);
-  }
-
-  /// Check if any token is stored
-  Future<bool> hasTokens() async {
-    final accessToken = await getAccessToken();
-    return accessToken != null && accessToken.isNotEmpty;
+  Future<void> clear() async {
+    await _storage.delete(key: _tokensKey);
+    await _storage.delete(key: _profileKey);
   }
 }

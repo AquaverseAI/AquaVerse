@@ -1,230 +1,539 @@
 {
   "@@locale": "en",
-  "appTitle": "AquaVerse AI",
-  "betterDecisionsBetterHarvest": "Better decisions, better harvest",
-  "getStarted": "Get Started",
-
-  "@@comment_nav": "── General Navigation ──────────────────────────────────────────────────────",
-  "navToday": "Today",
-  "navLog": "Pond Check",
-  "navAsk": "Ask AI",
-  "navAlerts": "Alerts",
-  "navCrop": "Crop",
-  "navProfile": "Profile",
-  "navSettings": "Settings",
-  "signOut": "Sign Out",
-  "back": "Back",
-  "cancel": "Cancel",
-  "confirm": "Confirm",
-  "save": "Save",
-  "retry": "Try Again",
-  "loading": "Loading…",
-  "unknown": "Unknown",
-
-  "@@comment_auth": "── Authentication ──────────────────────────────────────────────────────────",
-  "selectLanguage": "Select Language",
-  "selectLanguageSubtitle": "Choose your preferred language",
+  "tagline": "Better decisions, better harvest",
+  "getStarted": "Get started",
   "continueBtn": "Continue",
-  "phoneNumberLabel": "Mobile Number",
-  "phoneNumberHint": "Enter 10-digit mobile number",
-  "roleSelectionTitle": "Who are you?",
-  "roleSelectionSubtitle": "Select your role to get started",
-  "roleLabel": "I am a…",
+  "cancel": "Cancel",
+  "save": "Save",
+  "retry": "Try again",
+  "optional": "{label} (optional)",
+  "@optional": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "yes": "Yes",
+  "no": "No",
+  "navToday": "Today",
+  "navPonds": "Pond",
+  "navPhoto": "Photo",
+  "navAsk": "Aqua AI",
+  "navCrop": "Crop",
+  "navOverview": "Overview",
+  "navFarms": "Farms",
+  "navTriage": "Triage",
+  "navVisits": "Visits",
+  "navAssistant": "Aqua AI",
+  "welcomeTitle": "Know your pond before it tells you the hard way",
+  "welcomeBody": "Readings, alerts and advice for shrimp and fish ponds. Works without a connection.",
+  "languageTitle": "Choose your language",
+  "languageNote": "You can change this later in Settings.",
+  "introTitle": "What this app does",
+  "intro1": "The pond's sensors send the readings. You only take a photo of the water; it is kept on this phone and sent when there is a connection.",
+  "intro2": "See which pond needs you first. When there is no recent reading, the app says so.",
+  "intro3": "Ask questions by voice in your language. Answers use your pond's own records.",
+  "listen": "Listen",
+  "stopListening": "Stop",
+  "roleTitle": "Who are you?",
   "roleFarmer": "Farmer",
-  "farmerSublabel": "Manage your pond and get daily recommendations",
-  "roleOfficer": "Extension Officer",
-  "officerSublabel": "Oversee multiple ponds and log field visits",
-  "selectRolePrompt": "Please select a role to continue",
-  "selectedRoleLabel": "Selected role",
-  "changeRole": "Change",
-  "phoneTitle": "Enter your phone number",
-  "phoneSubtitle": "We'll send a verification code to this number",
-  "phoneNumberLabel": "Mobile Number",
-  "phoneNumberHint": "Enter 10-digit mobile number",
-  "phoneValidationError": "Please enter a valid 10-digit mobile number",
-  "sendOtp": "Send OTP",
-  "otpTitle": "Verify OTP",
-  "otpSubtitle": "Enter the 6-digit code sent to",
-  "otpHint": "6-digit OTP",
-  "verifyOtp": "Verify",
-  "resendOtp": "Resend OTP",
-  "resendIn": "Resend in {seconds}s",
+  "roleFarmerHint": "I look after my own ponds",
+  "roleOfficer": "Extension officer",
+  "roleOfficerHint": "I visit and advise farmers",
+  "officerNote": "Officer accounts are set up by your department. Sign in with the number they registered.",
+  "phoneTitle": "Sign in with your mobile number",
+  "phoneLabel": "Mobile number",
+  "phoneNote": "We send a 6-digit code by SMS.",
+  "phoneInvalid": "Enter a 10-digit mobile number that starts with 6, 7, 8 or 9.",
+  "sendCode": "Send code",
+  "codeTitle": "Enter the code",
+  "codeSentTo": "Sent to {phone}",
+  "@codeSentTo": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "codeWrong": "That code is not correct or has expired.",
+  "verify": "Sign in",
+  "resend": "Send a new code",
+  "resendIn": "New code in {n} s",
   "@resendIn": {
     "placeholders": {
-      "seconds": { "type": "int" }
+      "n": {
+        "type": "int"
+      }
     }
   },
-  "otpExpired": "OTP expired. Please request a new one.",
-  "otpInvalid": "Invalid OTP. Please try again.",
-  "authError": "Authentication failed. Please try again.",
-  "networkError": "No network connection. Check your connection and retry.",
-  "sessionExpired": "Your session has expired. Please log in again.",
-
-  "@@comment_today": "── Today / Farmer Dashboard ────────────────────────────────────────────────",
-  "vanakkam": "Hello,",
-  "overallPondRisk": "Overall Pond Risk",
-  "lowRisk": "Low Risk",
-  "mediumRisk": "Medium Risk",
-  "highRisk": "High Risk",
-  "lowRiskDesc": "Pond environment is stable and optimal for crop growth.",
-  "mediumRiskDesc": "Parameters show slight variance. Monitor closely today.",
-  "highRiskDesc": "Attention required. Environmental conditions need immediate check.",
-  "latestParameters": "Latest Water Parameters",
-  "fieldCheck": "Field Check",
-  "recentEvents": "Recent Pond Events",
-  "todayFarmAction": "Today's Farm Action",
-  "pondHealthIndex": "Pond Health Index",
-  "doForecastChart": "DO Forecast",
-  "feedRecommendation": "Feed Recommendation",
-  "sensorReadings": "Sensor Readings",
-  "waterQualityGood": "Water Quality Optimal",
-  "advisories": "Farm Advisories",
-  "noAdvisories": "No advisories today",
-  "offlineNotice": "Ask AI needs internet. Connect to get answers.",
-  "pullToRefresh": "Pull to refresh",
-  "dataUnavailable": "Data unavailable",
-  "blindState": "Not enough data to assess",
-  "blindStateDetail": "Log pond data to improve recommendations.",
-
-  "@@comment_log": "── Pond Check / Log Entry ──────────────────────────────────────────────────",
-  "pondCheckTitle": "Pond Check",
-  "feedGiven": "Feed Given (kg)",
-  "feedGivenHint": "Enter amount in kg",
-  "mortality": "Mortality Count",
-  "mortalityHint": "Number of dead fish",
-  "feedTray": "Feed Tray Status",
-  "feedTrayEmpty": "Empty — fish ate all",
-  "feedTraySome": "Some left",
-  "feedTrayFull": "Full — fish not eating",
-  "waterColor": "Water Appearance",
-  "waterColorGood": "Good (green/clear)",
-  "waterColorMuddy": "Muddy / Brown",
-  "waterColorFoamy": "Foamy / Unusual",
-  "notes": "Observations (optional)",
-  "notesHint": "Any unusual observations…",
-  "addPhoto": "Add Photo",
-  "submitLog": "Submit",
-  "logSaved": "Log saved",
-  "logQueued": "Saved offline — will sync when connected",
-  "logError": "Could not save log. Please try again.",
-  "dissolvedOxygen": "Dissolved Oxygen (mg/L)",
-  "pHLevel": "pH Level",
-  "temperature": "Water Temperature (°C)",
-  "salinity": "Salinity (ppt)",
-  "ammonia": "Ammonia (mg/L)",
-
-  "@@comment_ask": "── Ask AI ──────────────────────────────────────────────────────────────────",
-  "askTitle": "Ask Aqua AI",
-  "tapToAsk": "Tap the orb and speak your question",
-  "listeningText": "Listening… Speak now",
-  "thinkingText": "Processing your question…",
-  "responsePrompt": "Tap orb for a new question",
-  "typeQuestion": "Type your question…",
-  "recentQuestions": "Recent Questions",
-  "aquaAnswer": "Aqua's Answer",
-  "callOfficer": "Call Extension Officer",
-  "askOffline": "Ask AI requires internet connection.",
-  "audioUnavailable": "Audio read-aloud not available",
-  "sampleQuery1": "How much feed should I give today?",
-  "sampleQuery2": "What to do if DO drops below 4 mg/L?",
-  "sampleQuery3": "How to maintain pH balance in rainy season?",
-  "sampleQuery4": "What is the optimal ammonia level?",
-
-  "@@comment_alerts": "── Alerts ──────────────────────────────────────────────────────────────────",
-  "alertsTitle": "Alerts",
-  "noAlerts": "No active alerts",
-  "noAlertsDetail": "Your ponds are being monitored. Alerts will appear here.",
-  "acknowledge": "Acknowledge",
-  "acknowledged": "Acknowledged",
-  "alertSuppressed": "Alert suppressed",
-  "feedbackCorrect": "This alert was correct",
-  "feedbackIncorrect": "This alert was incorrect",
-  "alertsLoadError": "Could not load alerts. Pull to refresh.",
-
-  "@@comment_crop": "── Crop ────────────────────────────────────────────────────────────────────",
-  "cropTitle": "Crop Cycle",
-  "stocking": "Stocking",
-  "milestones": "Milestones",
-  "treatments": "Treatments",
-  "mortalityTotal": "Total Mortality",
-  "cumulativeFeed": "Cumulative Feed",
-  "fcr": "FCR",
-  "spending": "Spending",
-  "projectedHarvest": "Projected Harvest",
-  "projectedSize": "Projected Size",
-  "costPerKg": "Cost per kg",
-  "marketPrice": "Local Market Price",
-  "cropDataUnavailable": "Crop data not available",
-  "estimatedLabel": "Estimated",
-  "unavailableLabel": "Not available",
-
-  "@@comment_ponds": "── My Ponds ────────────────────────────────────────────────────────────────",
-  "myPondsTitle": "My Ponds",
-  "noPonds": "No ponds found",
-  "noPondsDetail": "Contact your extension officer to register a pond.",
-  "pondDetails": "Pond Details",
-  "pondArea": "Area",
-  "pondDepth": "Depth",
-  "pondSpecies": "Species",
-  "pondLocation": "Location",
-  "pondLastUpdated": "Last updated",
-
-  "@@comment_profile": "── Profile ─────────────────────────────────────────────────────────────────",
-  "profileTitle": "Profile",
-  "language": "Language",
-  "notifications": "Notifications",
-  "notificationsOn": "Enabled",
-  "notificationsOff": "Disabled",
-  "helpCenter": "Help Center",
-  "aboutApp": "About AquaVerse AI",
-  "version": "Version",
-  "signOutConfirmTitle": "Sign Out?",
-  "signOutConfirmMessage": "You will need to log in again with your mobile number.",
-
-  "@@comment_officer": "── Extension Officer ────────────────────────────────────────────────────────",
-  "officerPortal": "Officer Portal",
-  "officerDashboard": "Dashboard",
-  "officerPonds": "Assigned Ponds",
-  "officerAlerts": "Active Alerts",
-  "officerVisits": "Field Visits",
-  "addVisit": "Log Field Visit",
-  "visitDate": "Visit Date",
-  "visitObservations": "Observations",
-  "visitWater": "Water Observations",
-  "visitMortality": "Mortality Observed",
-  "visitAction": "Action Taken",
-  "visitAdvice": "Advice Given",
-  "visitFollowUp": "Follow-up Required",
-  "visitFollowUpDate": "Follow-up Date",
-  "callFarmer": "Call Farmer",
-  "farmerInfo": "Farmer Information",
-  "visitSaved": "Visit logged",
-  "visitQueued": "Visit saved offline — will sync when connected",
-  "visitError": "Could not save visit. Please try again.",
-  "officerLogout": "Logout",
-
-  "@@comment_help": "── Help Center ─────────────────────────────────────────────────────────────",
-  "helpTitle": "Help Center",
-  "faqTitle": "Frequently Asked Questions",
-  "contactTitle": "Contact Support",
-  "contactDetail": "For support, call your district extension office.",
-
-  "@@comment_states": "── Shared States ────────────────────────────────────────────────────────────",
-  "offline": "Offline",
-  "offlineMessage": "You are offline. Data shown may be outdated.",
-  "syncPending": "Pending sync",
-  "syncing": "Syncing…",
-  "synced": "Synced",
-  "syncFailed": "Sync failed",
-  "staleData": "Data may be outdated",
-  "lastUpdated": "Last updated {time}",
-  "@lastUpdated": {
+  "changeNumber": "Change number",
+  "demoCode": "Demo server, no SMS sent. Code: {code}",
+  "@demoCode": {
     "placeholders": {
-      "time": { "type": "String" }
+      "code": {
+        "type": "String"
+      }
     }
   },
-  "retry": "Retry",
-  "loadError": "Could not load data",
-  "permissionDenied": "Permission denied",
-  "unauthorised": "You are not authorised to view this."
+  "sessionExpired": "You were signed out. Sign in again; entries saved on this phone are still here.",
+  "failOffline": "No connection. Check mobile data or Wi-Fi.",
+  "failServer": "The server did not answer properly. Try again in a few minutes.",
+  "failBusy": "Too many tries. Wait a little, then try again.",
+  "failForbidden": "This account is not allowed to do that.",
+  "failConflict": "Someone else changed this first.",
+  "failInvalid": "The server did not accept these details.",
+  "failNotFound": "This no longer exists.",
+  "profileTitle": "About you",
+  "profileWhy": "Your officer sees your name and village. District alerts depend on your district.",
+  "name": "Name",
+  "village": "Village",
+  "district": "District",
+  "required": "Fill this in.",
+  "restrictedTitle": "This account cannot use the app",
+  "restrictedBody": "The app is for farmers and extension officers. Ask your department to check the role on your account.",
+  "statusGood": "Good",
+  "statusWatch": "Watch",
+  "statusCritical": "Act now",
+  "statusUnknown": "Not known",
+  "statusGoodLine": "Recent readings are within the limits.",
+  "statusWatchLine": "Something is near or past a limit. Check again soon.",
+  "statusCriticalLine": "Something is past a safe limit. Go to the pond now.",
+  "statusUnknownLine": "There is no recent sensor reading, so its condition is not known.",
+  "oxygen": "Oxygen",
+  "ph": "pH",
+  "temperature": "Water temperature",
+  "salinity": "Salinity",
+  "ammonia": "Ammonia",
+  "turbidity": "Turbidity",
+  "limitLabel": "Limit {value}",
+  "@limitLabel": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "oxygenBelowLimit": "Below the {limit} mg/L limit for {species}. Run the aerators and do not feed.",
+  "@oxygenBelowLimit": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      },
+      "species": {
+        "type": "String"
+      }
+    }
+  },
+  "justNow": "just now",
+  "minutesAgo": "{n} min ago",
+  "@minutesAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAgo": "{n} h ago",
+  "@hoursAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "daysAgo": "{n} days ago",
+  "@daysAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sourceManual": "entered by hand",
+  "sourceSensor": "sensor",
+  "sourceImport": "imported",
+  "sourceSimulated": "simulated",
+  "simulatedBanner": "Demo data, not measurements from a real pond",
+  "offlineSince": "Offline. Last updated {time}.",
+  "@offlineSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineNever": "Offline. Nothing has been downloaded yet.",
+  "updatedAt": "Updated {time}",
+  "@updatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "updating": "Updating…",
+  "updateFailed": "Could not update. It will try again.",
+  "waitingCount": "{n} waiting to send",
+  "@waitingCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "refusedCount": "{n} not accepted",
+  "@refusedCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "waiting": "Waiting to send",
+  "refused": "Not accepted",
+  "greeting": "Vanakkam, {name}",
+  "@greeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "otherPonds": "Other ponds",
+  "tasksTitle": "From your officer",
+  "markDone": "Mark as done",
+  "cannotDo": "Cannot do this",
+  "adviceTitle": "Advice for your district",
+  "noPonds": "No pond yet",
+  "noPondsBody": "Add your pond to see its sensor readings.",
+  "noPondsOfficer": "No ponds are assigned to you. Ask your department to set your district.",
+  "addPond": "Add pond",
+  "pondName": "Pond name",
+  "species": "Species",
+  "speciesVannamei": "Vannamei shrimp",
+  "speciesTilapia": "GIFT tilapia",
+  "speciesMagur": "Magur catfish",
+  "areaHectares": "Area in hectares",
+  "depthMeters": "Depth in metres",
+  "checkPond": "Photograph the water",
+  "readings": "Latest readings",
+  "notMeasured": "Not measured",
+  "oxygenChart": "Oxygen over the last 3 days",
+  "chartEmpty": "No oxygen readings in the last 3 days.",
+  "forecastTitle": "Lowest oxygen expected in the next 24 hours",
+  "forecastRange": "{low} to {high} mg/L, around {time}",
+  "@forecastRange": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "forecastNote": "An estimate from this pond's own past readings. It does not replace measuring.",
+  "forecastNone": "No forecast. It needs more oxygen readings, or a connection.",
+  "riskTitle": "Disease stress risk",
+  "riskLow": "Low",
+  "riskMedium": "Medium",
+  "riskHigh": "High",
+  "riskNone": "Cannot be estimated without recent readings.",
+  "riskNote": "Worked out by the risk model on the server from the pond's readings.",
+  "feed7d": "Feed, last 7 days",
+  "deaths7d": "Deaths, last 7 days",
+  "notRecorded": "Not recorded",
+  "history": "Records",
+  "historyEmpty": "Nothing recorded yet.",
+  "callFarmer": "Call farmer",
+  "callFailed": "This phone cannot place the call.",
+  "photoTitle": "Water photo",
+  "choosePond": "Which pond is it?",
+  "pond": "Pond",
+  "sectionFeed": "Feed",
+  "sectionDeaths": "Deaths",
+  "tray": "Check tray",
+  "trayEmpty": "Empty",
+  "trayPartial": "Some left",
+  "trayFull": "Not eaten",
+  "notes": "Notes",
+  "takePhoto": "Take photo",
+  "takeAgain": "Take again",
+  "sendPhoto": "Send photo",
+  "photoNote": "The photo is kept next to the sensor readings of that moment, for you and your officer. The app does not judge the water from the photo.",
+  "photosTitle": "Water photos",
+  "photosEmpty": "No photos yet.",
+  "photosFailed": "Sent photos could not be loaded. They need a connection.",
+  "photoNoReadings": "No sensor reading from that time.",
+  "photoFailed": "The photo could not be opened.",
+  "savedOnPhone": "Saved on this phone. It is sent when there is a connection.",
+  "outOfRange": "Must be between {min} and {max}.",
+  "@outOfRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "numberInvalid": "Enter a number.",
+  "askTitle": "Aqua AI",
+  "askHint": "Type a question",
+  "askSend": "Ask",
+  "askTapToSpeak": "Tap and speak",
+  "listening": "Listening…",
+  "thinking": "Checking the records…",
+  "askOxygen": "Is the oxygen safe tonight?",
+  "askFeed": "How much should I feed today?",
+  "askDeaths": "Animals are dying. What should I do?",
+  "askAmmonia": "Is the ammonia too high?",
+  "allPonds": "General question",
+  "fromRecords": "From the pond's records",
+  "fromPhone": "Answered on this phone, from saved records and the built-in guide",
+  "fromNano": "Worded by Gemini Nano on this phone",
+  "fromAqua": "Written by Aqua AI from the pond's records. It can be wrong.",
+  "missingData": "Not measured: {list}",
+  "@missingData": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "contactOfficer": "Speak to your extension officer about this.",
+  "sttUnavailable": "Voice input is not available for this language on this phone. Type your question.",
+  "micRefused": "AquaVerse may not use the microphone. Allow it in the phone's settings, or type.",
+  "ttsUnavailable": "This phone has no voice for this language. Install one in the phone's text-to-speech settings.",
+  "cropDay": "Day {n}",
+  "@cropDay": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "stockedOn": "Stocked on {date}",
+  "@stockedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "stockCount": "Number stocked",
+  "stockingDate": "Stocking date",
+  "noCrop": "No crop is running in this pond",
+  "startCrop": "Start a crop",
+  "feedRecorded": "Feed recorded",
+  "deathsRecorded": "Deaths recorded",
+  "last90days": "Counts what this phone has: up to the last 90 days.",
+  "growthMissing": "Weight, survival and harvest estimates need a sampled body weight, which is not recorded.",
+  "alertsTitle": "Alerts",
+  "noAlerts": "No open alerts",
+  "noAlertsBody": "Alerts come from readings. A pond that is not measured cannot raise one.",
+  "acknowledge": "I have seen this",
+  "seen": "Seen",
+  "heldBack": "Held back: {reason}",
+  "@heldBack": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "alertOxygen": "Low oxygen",
+  "alertAmmonia": "High ammonia",
+  "alertPh": "pH out of range",
+  "alertMeasured": "Measured {value}, limit {limit}",
+  "@alertMeasured": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsTitle": "Notifications",
+  "noNotifications": "No notifications yet",
+  "unsentTitle": "Not sent yet",
+  "unsentEmpty": "Everything has been sent",
+  "sendAgain": "Send again",
+  "discard": "Discard",
+  "discardTitle": "Discard this entry?",
+  "discardBody": "It is only on this phone. It cannot be brought back.",
+  "kindLog": "Water reading",
+  "kindFeeding": "Feeding",
+  "kindMortality": "Death count",
+  "kindPond": "New pond",
+  "kindCrop": "New crop",
+  "kindVisit": "Field visit",
+  "kindTask": "Task",
+  "kindPhoto": "Photo",
+  "settingsTitle": "Settings",
+  "language": "Language",
+  "appearance": "Appearance",
+  "themeSystem": "Same as phone",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "pushOn": "Alerts reach this phone even when the app is closed.",
+  "pushChecked": "Checked about every 15 minutes while the app is closed. Instant alerts are not set up in this build.",
+  "pushDenied": "Off. Alerts will not appear on this phone.",
+  "allowNotifications": "Allow notifications",
+  "onDeviceAi": "AI on this phone",
+  "aiDownloadable": "Gemini Nano can be downloaded for offline answers. Use Wi-Fi.",
+  "aiDownloading": "Gemini Nano is downloading.",
+  "aiUnavailable": "This phone does not support Gemini Nano. Offline answers use the built-in guide.",
+  "download": "Download",
+  "signOut": "Sign out",
+  "signOutTitle": "Sign out?",
+  "signOutBody": "Farm data is removed from this phone. You need a new code to sign in.",
+  "signOutUnsent": "{n} entries are not sent yet. They stay on this phone until you sign in again.",
+  "@signOutUnsent": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "helpTitle": "Pond guide",
+  "helpNote": "Works without a connection. General guidance; your officer knows your pond.",
+  "guideOxygenTitle": "Oxygen is low",
+  "guideOxygen": "Run every aerator at once. Stop feeding until oxygen recovers. Oxygen is lowest just before sunrise, so look at the reading then. Animals gasping at the surface or crowding the edge is an emergency.",
+  "guideAmmoniaTitle": "Ammonia is high",
+  "guideAmmonia": "Cut feed, since uneaten feed becomes ammonia. Keep aerating. Ammonia is more harmful when pH and temperature are high. Ask your officer before a large water exchange.",
+  "guideFeedTitle": "How much to feed",
+  "guideFeed": "Let the check tray decide. An empty tray means the amount can go up a little; feed left on the tray means reduce it. Do not feed when oxygen is low or during heavy rain. An exact amount needs a sampled body weight.",
+  "guideDeathsTitle": "Animals are dying",
+  "guideDeaths": "Look at the oxygen reading first. Count and remove the dead. Do not move water, nets or animals to another pond. Keep a few fresh dead ones on ice for a lab test, and call your officer the same day.",
+  "guideWaterTitle": "pH, salinity and rain",
+  "guideWater": "Look at the pH in the early morning and again in the afternoon; a big swing stresses the animals. Heavy rain lowers salinity, pH and temperature quickly, so look at the readings after rain and keep the aerators on.",
+  "guideHarvestTitle": "When to harvest",
+  "guideHarvest": "Decide from a sampled body weight, the buyer's price for that size and the animals' health. This app has no market prices. Ask your officer to help with sampling.",
+  "guideTreatmentTitle": "Medicines and chemicals",
+  "guideTreatment": "The app does not advise medicines or doses. A wrong one can kill the crop or make it unsellable. Ask your extension officer or a fish health lab.",
+  "localReading": "{pond}: {name} {value}, {time}.",
+  "@localReading": {
+    "placeholders": {
+      "pond": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "localStale": "That reading is too old to describe the pond now. Check that the sensor is working.",
+  "overviewNeeds": "Needs attention first",
+  "overviewCalm": "No pond is past or near a limit in the readings you have.",
+  "countFarmers": "Farmers",
+  "countPonds": "Ponds",
+  "countVisitsToday": "Visits today",
+  "countOverdue": "Overdue visits",
+  "countTasks": "Open tasks",
+  "searchFarms": "Search farmer, pond or village",
+  "noMatches": "Nothing matches that search.",
+  "triageNote": "Most urgent first. Ponds without a recent reading come before ponds known to be good.",
+  "planVisit": "Plan visit",
+  "visitWhen": "Date and time",
+  "visitPurpose": "Purpose",
+  "visitPlanned": "Planned",
+  "visitOverdue": "Overdue",
+  "visitCompleted": "Completed",
+  "visitCancelled": "Cancelled",
+  "completeVisit": "Complete visit",
+  "cancelVisit": "Cancel visit",
+  "observations": "What you saw",
+  "recommendations": "What you advised",
+  "followUp": "Follow-up date",
+  "noVisits": "No visits planned",
+  "noVisitsBody": "Plan one from a pond's page.",
+  "giveTask": "Give a task",
+  "taskKind": "Type",
+  "taskAeration": "Aeration",
+  "taskFeeding": "Feeding",
+  "taskWater": "Water exchange",
+  "taskSampling": "Sampling",
+  "taskOther": "Other",
+  "instructions": "What the farmer should do",
+  "dueBy": "Due by {date}",
+  "@dueBy": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "taskOpen": "Open",
+  "taskDone": "Done",
+  "taskDeclined": "Could not be done",
+  "tasksForPond": "Tasks for this pond",
+  "version": "Version {version}",
+  "@version": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aiAvailable": "Gemini Nano is ready. It words offline answers in English.",
+  "alertRight": "Was this alert right?",
+  "thanks": "Noted. It helps improve the alerts.",
+  "finishCrop": "Crop is harvested",
+  "finishCropTitle": "End this crop?",
+  "finishCropBody": "Its records are kept. You can start a new crop in this pond afterwards.",
+  "clear": "Clear",
+  "openAlerts": "Open alerts: {n}",
+  "@openAlerts": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "legacyCount": "{n} from the earlier version, not sent",
+  "@legacyCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "legacyLeft": "Entries from the earlier version of this app that were not sent: {n}. They are for ponds that are not in this account. They are still on this phone.",
+  "@legacyLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "widgetName": "My pond",
+  "widgetDescription": "Oxygen and condition of your pond",
+  "widgetEmpty": "Open AquaVerse to see your pond here.",
+  "widgetAdd": "Show my pond on the home screen",
+  "widgetAddBody": "Oxygen and condition, without opening the app",
+  "batteryTitle": "Alerts may come late",
+  "batteryBody": "The battery saver can hold them back. Tap here, open Battery, and allow background activity.",
+  "widgetOxygenLow": "Below {limit} mg/L. Run the aerators; do not feed.",
+  "@widgetOxygenLow": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetTemperature": "Water"
 }

@@ -157,7 +157,17 @@ def compose(
     elif topic == "oxygen":
         tell_oxygen()
         band = _night_band(logs, now)
-        if band is not None:
+        oxygen = summary.latest.get("dissolved_oxygen_mgl")
+        # The estimate knows past days only. Once the pond is below it, a
+        # farmer would read it as "it will be fine".
+        if (
+            band is not None
+            and oxygen is not None
+            and now - oxygen.recorded_at <= timedelta(hours=24)
+            and oxygen.value < band.p50
+        ):
+            lines.append(phrase("oxygen_night_unknown", lang))
+        elif band is not None:
             lines.append(phrase("oxygen_night", lang, low=band.p10, high=band.p90))
             answer.facts += [
                 Fact("night_oxygen_p10", band.p10, "mg/L", "forecast"),

@@ -237,6 +237,7 @@
     }
   },
   "forecastNote": "An estimate from this pond's own past readings. It does not replace measuring.",
+  "forecastBelow": "Oxygen is already lower than is usual for this pond, so its past readings cannot say how low it will go. Keep measuring.",
   "forecastNone": "No forecast. It needs more oxygen readings, or a connection.",
   "riskTitle": "Disease stress risk",
   "riskLow": "Low",

@@ -10,6 +10,7 @@ import pytest
 
 from app.advisory import assistant, phrases
 from app.core.timezones import utcnow
+from app.ml_inference.numeric import do_forecast
 from app.ml_inference.schemas import PondOut
 from app.operations.schemas import PondSummary, Reading, RiskSummary
 from app.operations.service import derive_status
@@ -111,3 +112,18 @@ def test_status_never_reports_missing_data_as_good():
     assert derive_status(True, scored, []) == "unknown"
     assert derive_status(False, RiskSummary(), []) == "unknown"
     assert derive_status(True, RiskSummary(), ["critical"]) == "critical"
+
+
+@pytest.mark.parametrize(("measured", "is_shown"), [(3.6, False), (6.4, True)])
+def test_no_estimate_that_promises_more_than_was_measured(monkeypatch, measured, is_shown):
+    band = do_forecast.DoBand(p10=5.8, p50=6.2, p90=6.7)
+    monkeypatch.setattr(assistant, "_night_band", lambda logs, now: band)
+    s = summary(
+        latest={
+            "dissolved_oxygen_mgl": Reading(value=measured, recorded_at=utcnow(), source="sensor")
+        }
+    )
+    answer = assistant.compose(s, [], "Is the oxygen safe tonight?", "en")
+    assert ("5.8 to 6.7" in answer.text) is is_shown
+    assert ("already lower" in answer.text) is not is_shown
+    assert any(f.key == "night_oxygen_p10" for f in answer.facts) is is_shown

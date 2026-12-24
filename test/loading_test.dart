@@ -83,9 +83,9 @@ void main() {
                 {
                   'forecasted_at':
                       DateTime.now().add(const Duration(hours: 6)).toUtc().toIso8601String(),
-                  'p10': 3.1,
-                  'p50': 3.8,
-                  'p90': 4.6,
+                  'p10': 1.7,
+                  'p50': 2.4,
+                  'p90': 3.3,
                 },
               ],
               'uncertainty_note': '',
@@ -97,13 +97,13 @@ void main() {
     );
     await app.settle();
     await app.open('/ponds');
-    await tester.scrollUntilVisible(find.textContaining('3.1'), 300,
+    await tester.scrollUntilVisible(find.textContaining('1.7 to'), 300,
         scrollable: find.byType(Scrollable).last);
     await app.open('/crop');
 
     app.backend.hold = Completer();
     await app.open('/ponds/01', push: true);
-    await tester.scrollUntilVisible(find.textContaining('3.1'), 300,
+    await tester.scrollUntilVisible(find.textContaining('1.7 to'), 300,
         scrollable: find.byType(Scrollable).last);
     expect(find.byType(Loading), findsNothing);
     app.backend.hold!.complete();

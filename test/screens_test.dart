@@ -166,4 +166,15 @@ void main() {
       });
     }
   }
+
+  testWidgets('no estimate is shown once the pond is lower than it', (tester) async {
+    // The farm fixture measures 2.9 mg/L; past days say 3.0.
+    final app = await AppHarness.start(tester, signedInAs: farmer, onRequest: server(farmer));
+    await app.settle();
+    await app.open('/ponds');
+    await tester.scrollUntilVisible(find.textContaining('already lower than is usual'), 300,
+        scrollable: find.byType(Scrollable).last);
+    expect(find.textContaining('mg/L, around'), findsNothing);
+    await app.close();
+  });
 }

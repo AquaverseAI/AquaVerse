@@ -200,7 +200,7 @@ class _PondBody extends ConsumerWidget {
       ),
       if (entry.state == SyncState.synced) ...[
         SectionTitle(l.forecastTitle),
-        _Forecast(pond.id, now),
+        _Forecast(pond.id, now, summary.latest[Parameter.oxygen.key]),
       ],
       SectionTitle(l.riskTitle),
       _Risk(summary, now),
@@ -318,10 +318,11 @@ class _ReadingRow extends StatelessWidget {
 }
 
 class _Forecast extends ConsumerWidget {
-  const _Forecast(this.pondId, this.now);
+  const _Forecast(this.pondId, this.now, this.measured);
 
   final String pondId;
   final DateTime now;
+  final Reading? measured;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -338,6 +339,12 @@ class _Forecast extends ConsumerWidget {
       return Text(l.forecastNone, style: context.texts.bodyMedium);
     }
     final low = ahead.reduce((a, b) => b.p50 < a.p50 ? b : a);
+    // The estimate knows past days only. Once the pond is below it, a farmer
+    // would read it as "it will be fine".
+    if (measured case Reading(:final value, :final recordedAt)
+        when value < low.p50 && now.difference(recordedAt) <= const Duration(hours: 24)) {
+      return Text(l.forecastBelow, style: context.texts.bodyLarge);
+    }
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(
         l.forecastRange(trim(low.p10), trim(low.p90), context.time(low.forecastedAt)),

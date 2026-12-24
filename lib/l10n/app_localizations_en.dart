@@ -423,6 +423,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'An estimate from this pond\'s own past readings. It does not replace measuring.';
 
   @override
+  String get forecastBelow =>
+      'Oxygen is already lower than is usual for this pond, so its past readings cannot say how low it will go. Keep measuring.';
+
+  @override
   String get forecastNone =>
       'No forecast. It needs more oxygen readings, or a connection.';
 

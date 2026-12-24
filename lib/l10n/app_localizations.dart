@@ -840,6 +840,12 @@ abstract class AppLocalizations {
   /// **'இந்தக் குளத்தின் முந்தைய அளவீடுகளைக் கொண்ட மதிப்பீடு. நேரடி அளவீட்டுக்கு மாற்றல்ல.'**
   String get forecastNote;
 
+  /// No description provided for @forecastBelow.
+  ///
+  /// In ta, this message translates to:
+  /// **'இந்தக் குளத்தில் வழக்கத்தை விட ஆக்சிஜன் ஏற்கனவே குறைவாக உள்ளது. எனவே அது எவ்வளவு குறையும் என்று முந்தைய அளவீடுகளால் கூற முடியாது. தொடர்ந்து அளவிடுங்கள்.'**
+  String get forecastBelow;
+
   /// No description provided for @forecastNone.
   ///
   /// In ta, this message translates to:

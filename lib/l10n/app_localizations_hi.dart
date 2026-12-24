@@ -423,6 +423,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'इस तालाब की पिछली माप से बना अनुमान। यह मापने का विकल्प नहीं है।';
 
   @override
+  String get forecastBelow =>
+      'इस तालाब में ऑक्सीजन पहले से ही सामान्य से कम है, इसलिए पिछली माप नहीं बता सकतीं कि यह कितनी घटेगी। मापते रहें।';
+
+  @override
   String get forecastNone => 'अनुमान नहीं है। और ऑक्सीजन माप या कनेक्शन चाहिए।';
 
   @override
